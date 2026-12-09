@@ -237,7 +237,8 @@ ol.steps li{margin:5px 0}
 .mleg{display:flex;flex-wrap:wrap;gap:10px;font-size:12.5px;color:var(--mute);margin:10px 0 4px}.mleg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
 .mrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mrow span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
 .sw{position:relative;overflow:hidden;border-radius:12px}.sw>.item{position:relative;z-index:1;background:var(--card);width:100%;transition:transform .22s ease;touch-action:pan-y}
-.sw.drag>.item{transition:none}.swdel{position:absolute;right:0;top:2px;bottom:2px;width:100px;background:#ff3b30;color:#fff;font-weight:700;font-size:15px;border-radius:12px}
+.sw.drag>.item{transition:none}.pbar{height:10px;border-radius:6px;background:#2a2a33;margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.swdel{position:absolute;right:0;top:2px;bottom:2px;width:100px;background:#ff3b30;color:#fff;font-weight:700;font-size:15px;border-radius:12px}
 .lift{display:flex;align-items:center;gap:12px}.lift svg{width:46px;height:46px;flex:none}.lift .bar{animation:lift 1.1s ease-in-out infinite}.lift .arm{transform-origin:24px 34px;animation:arm 1.1s ease-in-out infinite}
 @keyframes lift{0%,100%{transform:translateY(8px)}50%{transform:translateY(-6px)}}
 .ptr{position:fixed;left:0;right:0;top:0;z-index:58;background:linear-gradient(180deg,#1a0b2e,#2a0f3d 60%,#5b1550);border-bottom:2px solid var(--org);box-shadow:0 8px 24px rgba(0,0,0,.5);display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;pointer-events:none;height:0;overflow:hidden;color:#fff;font-weight:700;font-size:14px;padding-top:env(safe-area-inset-top)}
@@ -710,7 +711,7 @@ function rLog(){
   const ts=sessById(todaySid),td=getDay(today);
   let banner;
   if(ts){const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
-    banner=`<div class="mission"><svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">MISSION DU JOUR · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div><button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer la séance du jour</button></div>`;}
+    banner=`<div class="mission"><svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">MISSION DU JOUR · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Valider ma séance</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer la séance du jour</button></div>`;}
   else banner=`<div class="mission" style="background:linear-gradient(160deg,#0f1a3d,#1e3a5f 55%,#2a6f7a)"><svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">JOUR DE REPOS</div><div class="n">Recharge les batteries</div><div style="font-size:14px;color:#d6e4f0">Marche 8 000 pas, mange tes protéines, dors 8 h. Le muscle pousse aujourd'hui.</div><button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Je m'entraîne quand même</button></div>`;
   const s=sessById(ui.sess);
   const all=days(),now=Date.now(),wk=all.filter(d=>now-pd(d.date)<7*864e5);
@@ -746,6 +747,15 @@ function parseBonus(text){
     else{const n=seg.match(/\d+/);sets.push({w:0,r:n?Math.min(+n[0],1000):10})}
     out.push({id,sets})});
   return{out,unk};
+}
+function quickSheet(){
+  const ts=sessById(todayS());if(!ts)return;const td=getDay(dk());
+  const L=ts.ex.filter(e=>!(td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length)).map(e=>{const h=hist(exKey(e)).filter(x=>x.date<dk()),last=h[h.length-1];
+    return{id:e.id,n:exName(e),sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}});
+  sheetCtx={quick:L};
+  sheet(head('Valider ma séance',esc(ts.name)+' · décoche ce que tu n\'as pas fait, corrige si besoin')+`<div class="card list" style="padding:2px 14px">${L.map((x,i)=>`<div class="item" style="flex-wrap:wrap;gap:8px"><label class="row grow" style="gap:10px"><input type="checkbox" id="qc${i}" checked style="width:22px;height:22px;flex:none"><span class="t">${esc(x.n)}</span></label>
+    <div class="row" style="gap:6px;width:100%"><input id="qs${i}" inputmode="numeric" value="${x.sets}" aria-label="Séries" style="width:56px"><span class="mute">×</span><input id="qr${i}" inputmode="numeric" value="${x.r}" aria-label="Répétitions" style="width:60px"><span class="mute">à</span><input id="qw${i}" inputmode="decimal" value="${x.w?String(x.w).replace('.',','):''}" placeholder="0" aria-label="Charge" style="width:72px"><span class="mute">kg</span></div></div>`).join('')}</div>
+  <button class="btn" style="width:100%;margin-top:12px" data-a="quickSave">Tout valider</button>`);
 }
 function bonusSheet(text){
   const r=parseBonus(text);sheetCtx={bonus:r.out};
@@ -957,6 +967,15 @@ function rPts(){
   <div class="row" style="align-items:flex-end"><div class="lv num">${L.n}</div><div class="grow"><div class="hud" style="font-size:13px;color:var(--mute);letter-spacing:.08em">NIVEAU · RESPECT</div><div class="rn">${esc(L.rank)}</div></div></div>
   <div class="xp"><i style="width:${(L.cur/L.need*100).toFixed(1)}%"></i></div>
   <div class="row mute" style="justify-content:space-between;font-size:13px;margin-top:6px;flex-wrap:wrap;gap:4px"><span class="num">+${f0(wkPts)} cette semaine</span><span class="num">encore ${f0(L.need-L.cur)} pour « ${esc(RANKS[Math.min(L.n,RANKS.length-1)])} »</span></div></div>
+  ${(()=>{const ts=sessById(todayS()),td=getDay(dk()),T=targets(),t=dayTot(td);let sd=0,sp=0;if(ts)ts.ex.forEach(e=>{const x=td.lifts[exKey(e)];sp+=e.sets;sd+=Math.min(e.sets,x?x.s.length:0)});
+    const B=(l,v,m,u,c)=>{const pc=m?Math.min(100,v/m*100):0;return`<div style="margin-top:12px"><div class="row" style="justify-content:space-between;font-size:14px"><span>${l}</span><span class="num mute">${u}</span></div><div class="pbar"><i style="width:${pc.toFixed(0)}%;background:${pc>=100?'#3ddc84':c}"></i></div></div>`};
+    return`<div class="sec">Ma progression</div><div class="card" style="padding:4px 16px 16px">`+
+      (ts?B('Séance du jour · '+esc(ts.name),sd,sp,sd+' / '+sp+' séries','var(--pink)'):B('Repos aujourd\'hui',1,1,'récup','var(--pink)'))+
+      B('Séances de la semaine',w.s,planned,w.s+' / '+planned,'var(--gold)')+
+      B('Protéines du jour',t.p,T.p,f0(t.p)+' / '+T.p+' g','#5aa9ff')+
+      B('Calories du jour',t.kcal,T.kcal,f0(t.kcal)+' / '+f0(T.kcal)+' kcal','#ff8a3d')+
+      ((P.goals||[]).length?goals.slice(0,2).map(o=>B(esc(o.r.label),o.r.pct*100,100,f0(o.r.pct*100)+' %','#b07bff')).join(''):'')+
+      `</div>`})()}
   <div class="sec">Défi de la semaine <small>+200 points</small></div>
   <div class="mission" style="background:linear-gradient(160deg,#06281c,#0f5132 55%,#1f9d5c)"><svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">DÉFI SPÉCIAL · CHANGE CHAQUE LUNDI</div><div class="n" style="font-size:30px">${esc(c.n)}</div><div style="font-size:14px;color:#d8f5e5">${esc(c.d)}</div><div class="bar"><i style="width:${Math.min(cv/c.t,1)*100}%;background:var(--gold)"></i></div><div class="num" style="margin-top:6px;font-weight:700">${cv>=c.t?'Défi réussi, +200 !':f0(cv)+' / '+f0(c.t)}</div>
   ${(()=>{const ph={'Semaine des abdos':'Ex : 3x15 abdos, 20 relevés de jambes','Opération tractions':'Ex : 4x8 tractions','Pompes party':'Ex : 3x20 pompes'}[c.n];
@@ -1206,8 +1225,9 @@ function muscleSets(){const c={};for(const k in MUS)c[k]=0;
 const mLvl=(v,t)=>v<=0?0:v<t*.5?1:v<t?2:3,MCOL=['#34343f','#ff5c5c','#ffb020','#3ddc84'];
 function bodyMap(){const c=muscleSets(),col=k=>MCOL[mLvl(c[k],MUS[k][1])],N='#25252e',st='stroke="#0b0b10" stroke-width="1.2" stroke-linejoin="round"';
   const mir=d=>d.replace(/([ML]|Q) ?([\d.]+) ([\d.]+)(?: ([\d.]+) ([\d.]+))?/g,(m,c0,a,b2,c2,d2)=>c2!==undefined?`${c0}${120-a} ${b2} ${120-c2} ${d2}`:`${c0}${120-a} ${b2}`);
-  const P2=(d,f,t)=>`<path d="${d}" fill="${f}" ${st}><title>${t||''}</title></path><path d="${mir(d)}" fill="${f}" ${st}><title>${t||''}</title></path>`;
-  const E2=(cx,cy,rx,ry,f,t)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}><title>${t||''}</title></ellipse><ellipse cx="${120-cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}><title>${t||''}</title></ellipse>`;
+  const K=t=>{const k=Object.keys(MUS).find(x=>t&&t.startsWith(MUS[x][0]+' :'));return k?` data-a="mus" data-k="${k}" style="cursor:pointer"${ui.mus===k?' stroke="#fff" stroke-width="2.2"':''}`:''};
+  const P2=(d,f,t)=>`<path d="${d}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path><path d="${mir(d)}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path>`;
+  const E2=(cx,cy,rx,ry,f,t)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></ellipse><ellipse cx="${120-cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></ellipse>`;
   const T=k=>MUS[k][0]+' : '+c[k]+' séries';
   const base=`<circle cx="60" cy="17" r="11" fill="${N}" ${st}/><rect x="54" y="26" width="12" height="10" rx="3" fill="${N}" ${st}/>${E2(29,96,5,15,N)}${E2(27,116,4,4,N)}${E2(52,232,7,4,N)}`;
   const front=`<svg viewBox="0 0 120 242" role="img" aria-label="Muscles de face">${base}
@@ -1215,8 +1235,8 @@ function bodyMap(){const c=muscleSets(),col=k=>MCOL[mLvl(c[k],MUS[k][1])],N='#25
     ${E2(38,46,10,9,col('epaules'),T('epaules'))}
     ${P2('M48 41 Q56 42 60 43 L60 65 Q50 69 42 61 Q39 49 48 41 Z',col('pecs'),T('pecs'))}
     ${E2(32,68,6,13,col('biceps'),T('biceps'))}
-    <rect x="50.5" y="67" width="19" height="42" rx="6" fill="${col('abdos')}" ${st}><title>${T('abdos')}</title></rect>
-    <path d="M50.5 78 L69.5 78 M50.5 89 L69.5 89 M50.5 99 L69.5 99 M60 68 L60 108" stroke="#0b0b10" stroke-width="1" opacity=".5"/>
+    <rect x="50.5" y="67" width="19" height="42" rx="6" fill="${col('abdos')}" ${st}${K(T('abdos'))}><title>${T('abdos')}</title></rect>
+    <path d="M50.5 78 L69.5 78 M50.5 89 L69.5 89 M50.5 99 L69.5 99 M60 68 L60 108" stroke="#0b0b10" stroke-width="1" opacity=".5" pointer-events="none"/>
     ${P2('M42 64 L49.5 69 L49.5 108 L45 105 Q40 86 42 64 Z',col('obliques'),T('obliques'))}
     ${P2('M45 112 L58 114 L57 168 Q50 172 45 162 Q41 136 45 112 Z',col('quads'),T('quads'))}
     ${E2(57,130,2.6,13,col('adducteurs'),T('adducteurs'))}
@@ -1226,16 +1246,17 @@ function bodyMap(){const c=muscleSets(),col=k=>MCOL[mLvl(c[k],MUS[k][1])],N='#25
     ${E2(38,46,10,9,col('arriere'),T('arriere'))}
     ${P2('M53 50 L60 50 L60 66 L55 64 Z',col('dos'),T('dos'))}
     ${P2('M46 52 L53 51 L55 64 L60 67 L60 92 Q49 90 43 78 Q41 62 46 52 Z',col('dorsaux'),T('dorsaux'))}
-    <rect x="52" y="92" width="16" height="17" rx="5" fill="${col('lombaires')}" ${st}><title>${T('lombaires')}</title></rect>
+    <rect x="52" y="92" width="16" height="17" rx="5" fill="${col('lombaires')}" ${st}${K(T('lombaires'))}><title>${T('lombaires')}</title></rect>
     ${E2(32,68,6,13,col('triceps'),T('triceps'))}
     ${E2(52.5,120,8.5,10,col('fessiers'),T('fessiers'))}
     ${P2('M45 131 L58 132 L57 168 Q50 172 45 162 Q42 145 45 131 Z',col('ischios'),T('ischios'))}
     ${E2(51,196,7,20,col('mollets'),T('mollets'))}</svg>`;
-  const ks=Object.keys(MUS),low=ks.filter(k=>mLvl(c[k],MUS[k][1])<2),good=ks.filter(k=>mLvl(c[k],MUS[k][1])===3);
+  const ks=Object.keys(MUS),LV=['Pas travaillé','Pas assez','Presque','Bien travaillé'],grp=[3,2,1,0].map(l=>[l,ks.filter(k=>mLvl(c[k],MUS[k][1])===l)]).filter(g=>g[1].length);
+  const sel=ui.mus&&MUS[ui.mus]?ui.mus:null,sl=sel?mLvl(c[sel],MUS[sel][1]):0;
   return`<div class="body2"><div>${front}<div class="lbl">Face</div></div><div>${back}<div class="lbl">Dos</div></div></div>
   <div class="mleg"><span><i style="background:${MCOL[3]}"></i>Bien travaillé</span><span><i style="background:${MCOL[2]}"></i>Presque</span><span><i style="background:${MCOL[1]}"></i>Pas assez</span><span><i style="background:${MCOL[0]};border:1px solid #555"></i>Pas travaillé</span></div>
-  ${good.length?`<div style="font-weight:700;margin-top:10px">Bien travaillés</div><div class="mrow">${good.map(k=>`<span>${MUS[k][0]} · ${c[k]}</span>`).join('')}</div>`:''}
-  ${low.length?`<div style="font-weight:700;margin-top:10px">À travailler</div><div class="mrow">${low.map(k=>`<span>${MUS[k][0]} · ${c[k]}/${MUS[k][1]}</span>`).join('')}</div>`:''}
+  <div class="card" style="margin:10px 0 0;padding:12px 14px;background:var(--card2);${sel?`border-color:${MCOL[sl]}`:''}">${sel?`<div class="row"><span style="width:12px;height:12px;border-radius:4px;background:${MCOL[sl]};flex:none"></span><b class="grow">${MUS[sel][0]}</b><span class="num">${c[sel]} / ${MUS[sel][1]} séries</span></div><div class="mute" style="font-size:13px;margin-top:4px">${LV[sl]} cette semaine.${sl<3?' Encore '+Math.max(0,MUS[sel][1]-c[sel])+' série'+(MUS[sel][1]-c[sel]>1?'s':'')+' pour atteindre le volume conseillé.':''}</div>`:'<div class="mute" style="font-size:13px">Touche un muscle pour voir son nom et ses séries.</div>'}</div>
+  ${grp.map(([l,list])=>`<div style="font-weight:700;margin-top:12px;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${MCOL[l]}${l?'':';border:1px solid #555'}"></span>${LV[l]}${l===3?'s':l===0?'s':''}</div><div class="mrow">${list.map(k=>`<span data-a="mus" data-k="${k}" style="cursor:pointer">${MUS[k][0]} · ${c[k]}/${MUS[k][1]}</span>`).join('')}</div>`).join('')}
   <div class="mute" style="font-size:12px;margin-top:10px">Séries faites sur les 7 derniers jours, comparées au volume conseillé par semaine.</div>`}
 async function banImg(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
   const W=1080,H=400,sc=Math.max(W/img.width,H/img.height),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
@@ -1322,7 +1343,7 @@ Pesées : ${body||'aucune'}.
 Exercices de la bibliothèque : ${LIB.map(x=>x.n).join(' ; ')}.`;
 }
 const SYS=`Tu es « Coach Los Santos », coach de musculation et de nutrition dans l'appli Santos Fit. Tu parles français, tu tutoies, ton ton est motivant avec une petite touche GTA (Los Santos, missions, respect) sans en faire trop. Réponses courtes (120 mots maximum), concrètes, en texte simple avec des tirets si utile.
-Quand l'utilisateur dit ce qu'il a fait à la salle avec des charges, ou des exercices au poids du corps en bonus (tractions, pompes, abdos = « Crunchs au sol (abdos) », relevés de jambes, gainage en secondes), appelle log_sets une fois par exercice (kg = 0 pour le poids du corps), avec le nom exact de l'exercice du programme. Quand il dit ce qu'il a mangé, appelle add_meal avec tes estimations. Quand il veut changer la séance du jour, appelle set_today_session. Quand il veut enlever ou ajouter un exercice à une séance de son programme, appelle edit_session ; pour créer une nouvelle séance, appelle create_session. C'est l'utilisateur qui décide de son programme : tu proposes et tu conseilles, tu ne changes pas son programme sans qu'il le demande. Si un exercice dont il parle n'existe pas dans son programme, log_sets l'ajoute automatiquement : précise-le dans ta réponse. Pour le gainage, reps = secondes (3x45 = 3 séries de 45). Ensuite dis ce qui est enregistré, compare avec la séance précédente, dis ce qui manque (exercices pas faits, protéines restantes…) et conseille : progression de charge (+2,5 kg quand le haut de la fourchette est atteint sur toutes les séries), récupération, nutrition. N'invente pas de données.`;
+Quand l'utilisateur dit ce qu'il a fait à la salle avec des charges, ou des exercices au poids du corps en bonus (tractions, pompes, abdos = « Crunchs au sol (abdos) », relevés de jambes, gainage en secondes), appelle log_sets une fois par exercice (kg = 0 pour le poids du corps), avec le nom exact de l'exercice du programme. Quand il dit ce qu'il a mangé, appelle add_meal avec tes estimations. Quand il donne son poids ou ses mensurations, appelle log_body. Il peut tout dire en un seul message (séance, bonus, repas, poids) : enregistre chaque partie avec le bon outil. Quand il veut changer la séance du jour, appelle set_today_session. Quand il veut enlever ou ajouter un exercice à une séance de son programme, appelle edit_session ; pour créer une nouvelle séance, appelle create_session. C'est l'utilisateur qui décide de son programme : tu proposes et tu conseilles, tu ne changes pas son programme sans qu'il le demande. Si un exercice dont il parle n'existe pas dans son programme, log_sets l'ajoute automatiquement : précise-le dans ta réponse. Pour le gainage, reps = secondes (3x45 = 3 séries de 45). Ensuite dis ce qui est enregistré, compare avec la séance précédente, dis ce qui manque (exercices pas faits, protéines restantes…) et conseille : progression de charge (+2,5 kg quand le haut de la fourchette est atteint sur toutes les séries), récupération, nutrition. N'invente pas de données.`;
 function libSearch(q){const qt=norm(q).split(/[^a-z0-9]+/).filter(w=>w.length>1);if(!qt.length)return[];
   return LIB.map(x=>{const hay=norm([x.n,...x.m,...(x.v||[])].join(' '));const nn=norm(x.n);const sc=qt.filter(w=>hay.includes(w)).length*2+qt.filter(w=>nn.includes(w)).length;return{x,sc,all:qt.every(w=>hay.includes(w))}})
     .filter(o=>o.sc>0).sort((a,b)=>(b.all-a.all)||(b.sc-a.sc)).filter((o,i,arr)=>!arr[0].all||o.all).slice(0,12).map(o=>o.x)}
@@ -1371,6 +1392,9 @@ function chatTools(){return[
   {name:'create_session',description:"Crée une nouvelle séance dans le programme de l'utilisateur, avec ses exercices et éventuellement ses jours (Lun…Dim). Utilise-la quand il veut créer sa séance ou son programme.",inputSchema:{type:'object',properties:{nom:{type:'string'},exercices:{type:'array',items:{type:'string'}},jours:{type:'array',items:{type:'string'},description:'ex. ["lundi","jeudi"]'}},required:['nom','exercices']},
     execute:i=>{const id='s'+rid(),name=String(i.nom||'Séance').slice(0,40);P.sessions.push({id,code:'S'+(P.sessions.length+1),name,ex:[]});saveP();const r=editSessOps(name,[],(i.exercices||[]).slice(0,12));
       const js=(i.jours||[]).map(j=>DAYS.findIndex(d=>norm(d).slice(0,3)===norm(String(j)).slice(0,3))).filter(x=>x>=0);js.forEach(x=>P.week[x]=id);saveP();ui.sess=id;return{seance_creee:name,exercices:r.ajoutes,jours:js.map(x=>DAYS[x])}}},
+  {name:'log_body',description:"Enregistre une pesée ou des mensurations quand l'utilisateur donne son poids, son tour de taille ou de bras.",inputSchema:{type:'object',properties:{poids:{type:'number'},tour_taille:{type:'number'},tour_bras:{type:'number'},date:{type:'string'}},required:['poids']},
+    execute:i=>{const w=num(i.poids);if(w<25||w>300)throw new Error('Poids invalide');const d=/^\d{4}-\d{2}-\d{2}$/.test(i.date||'')&&i.date<=dk()?i.date:dk();const prev=(P.body||[]).filter(x=>x.d<d).sort((a,b)=>a.d<b.d?-1:1).pop();
+      P.body=(P.body||[]).filter(x=>x.d!==d);const o={d,w};if(num(i.tour_taille))o.waist=num(i.tour_taille);if(num(i.tour_bras))o.arm=num(i.tour_bras);P.body.push(o);saveP();return{pese:w,date:d,precedent:prev?{date:prev.d,poids:prev.w}:null}}},
   {name:'edit_session',description:"Modifie durablement le programme : retire et/ou ajoute des exercices dans une séance (ex. retirer hip thrust de la séance Jambes, ajouter squat incliné).",inputSchema:{type:'object',properties:{seance:{type:'string',description:"Code ou nom de la séance ; vide = séance du jour"},retirer:{type:'array',items:{type:'string'}},ajouter:{type:'array',items:{type:'string'}}}},execute:i=>editSessOps(i.seance,i.retirer,i.ajouter)},
   {name:'get_exercise_history',description:"Donne l'historique des séries d'un exercice.",inputSchema:{type:'object',properties:{exercice:{type:'string'}},required:['exercice']},
     execute:i=>{const m=matchEx(String(i.exercice||''));if(!m)throw new Error('Exercice introuvable');return{exercice:m.n,seances:hist(m.k).slice(-8).map(x=>({date:x.date,series:x.s.map(y=>y.w+'kg x'+y.r)}))}}}
@@ -1400,7 +1424,8 @@ function localEdit(text){const t=norm(text);
   catch(e){return e.message}}
 function localCoach(text){
   {const ed=localEdit(text||'');if(ed)return ed}
-  const T=targets(),td=getDay(dk()),ts=sessById(todayS()),L=[],r=parseWorkout(text||'');
+  let wLine='';{const t=norm(text||''),m=t.match(/(?:je pese|pese|poids|pesee|fais)\s*(?:de|a|:)?\s*(\d{2,3}(?:[.,]\d)?)\s*(?:kg|kilos?)?/);if(m&&/pes|poids|kilo|kg/.test(t)){const w=num(m[1]);if(w>=25&&w<=300){const prev=(P.body||[]).filter(x=>x.d<dk()).sort((a,b)=>a.d<b.d?-1:1).pop();P.body=(P.body||[]).filter(x=>x.d!==dk());P.body.push({d:dk(),w});saveP();wLine=`Pesée notée : ${f1(w)} kg`+(prev?` (${w-prev.w>=0?'+':''}${f1(w-prev.w)} kg depuis le ${dShort(prev.d)})`:'')+'.';text=String(text).replace(/(je\s+p[eè]se|p[eè]se|poids|pes[ée]e|je\s+fais)\s*(de|à|a|:)?\s*\d{2,3}([.,]\d)?\s*(kg|kilos?)?/i,'')}}}
+  const T=targets(),td=getDay(dk()),ts=sessById(todayS()),L=wLine?[wLine]:[],r=parseWorkout(text||'');
   if(r.out.length){
     r.out.forEach(x=>{const h=hist(x.k).filter(y=>y.date<dk()),prev=h[h.length-1],pb=h.length?Math.max(...h.map(y=>y.best)):null;
       td.lifts[x.k]=td.lifts[x.k]||{n:x.n,s:[]};td.lifts[x.k].s.push(...x.sets);
@@ -1574,6 +1599,7 @@ const A={
   ideas:()=>ideas(),
   swDel:el=>{const s=sessById(el.dataset.s);if(!s)return;const i=s.ex.findIndex(e=>e.id===el.dataset.id);if(i<0)return;const ex=s.ex.splice(i,1)[0];saveP();render();ui.undo={s:s.id,i,ex};toastUndo(exName(ex)+' retiré de '+s.name)},
   undo:()=>{const u=ui.undo;if(!u)return;const s=sessById(u.s);if(s){s.ex.splice(u.i,0,u.ex);saveP();render()}ui.undo=null;$('#toast').classList.remove('on')},
+  mus:el=>{ui.mus=ui.mus===el.dataset.k?null:el.dataset.k;const y=scrollY;render();scrollTo(0,y)},
   me:()=>{ui.prevTab=ui.tab==='me'?ui.prevTab:ui.tab;ui.tab='me';render();scrollTo(0,0)},
   pickBan:()=>{const i=$('#banIn');i.value='';i.click()},
   rmBan:()=>{delete P.banner;saveP();render()},
@@ -1599,6 +1625,12 @@ const A={
   logout:()=>{if(FB)FB.signOut().then(()=>{try{localStorage.removeItem('santosfit-last')}catch(e){}location.reload()})},
   exportData:()=>{try{const b=new Blob([JSON.stringify(S.docs)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='santos-fit-'+dk()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Sauvegarde téléchargée')}catch(e){toast('Téléchargement impossible ici')}},
   importData:()=>{const i=$('#impIn');i.value='';i.click()},
+  quickAll:()=>quickSheet(),
+  quickSave:()=>{const d=getDay(dk()),ts=sessById(todayS());let n=0,pr=null;(sheetCtx.quick||[]).forEach((x,i)=>{if(!$('#qc'+i).checked)return;const f=findEx(x.id);if(!f)return;const k=exKey(f.e),ns=Math.min(12,parseInt($('#qs'+i).value)||0),r=parseInt($('#qr'+i).value)||0,w=num($('#qw'+i).value);if(!ns||!r)return;
+      const pb=Math.max(0,...hist(k).filter(y=>y.date<dk()).map(y=>y.best));if(w>pb&&pb>0&&!pr)pr=[x.n,w,w-pb];
+      d.lifts[k]=d.lifts[k]||{n:x.n,s:[]};for(let j=0;j<ns;j++)d.lifts[k].s.push({w,r});n++});
+    if(!n){toast('Rien à valider');return}saveDay(d);closeSheet();render();
+    if(pr)gta('Nouveau record',`${pr[0]} : ${f1(pr[1])} kg · +${f1(pr[2])} kg`);else if(ts&&ts.ex.every(x=>d.lifts[exKey(x)]&&d.lifts[exKey(x)].s.length))gta('Mission accomplie',`${ts.name} terminée. Respect +`);else toast(n+' exercice'+(n>1?'s':'')+' validé'+(n>1?'s':''))},
   saveBonus:()=>{const d=getDay(dk());let reps=0;(sheetCtx.bonus||[]).forEach(b=>{d.lifts[b.id]=d.lifts[b.id]||{n:LB[b.id].n,s:[]};d.lifts[b.id].s.push(...b.sets);if(b.id!=='plank')reps+=b.sets.reduce((a,x)=>a+x.r,0)});saveDay(d);closeSheet();render();gta('Bonus validé',reps?reps+' reps en plus · +'+Math.floor(reps/10)+' pts bonus':'Gainage noté · respect +')},
   setFrame:el=>{P.frame=el.dataset.f;saveP();render()},
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
