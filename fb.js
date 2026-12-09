@@ -41,7 +41,7 @@ async function gen(req, extra, quick) {
   let err;
   for (const m of quick ? MODELS.slice(1).concat(MODELS[0]) : MODELS) {
     try { return (await AI.getGenerativeModel(ai, Object.assign({ model: m }, extra || {})).generateContent(req)).response; }
-    catch (e) { err = e; if (/40[013]|permission|api key|quota/i.test(String(e && e.message)) && !/404|not found|no longer/i.test(String(e && e.message))) throw e; }
+    catch (e) { err = e; const m = String(e && e.message); if (/\b40[013]\b|permission|api key|app check/i.test(m) && !/404|not found|no longer/i.test(m)) throw e; }
   }
   throw err;
 }

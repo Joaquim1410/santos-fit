@@ -1107,7 +1107,7 @@ async function initSample(){
     try{const l=await s.limits();SAMPLE_IMG=!!(l&&l.images)}catch(e){SAMPLE_IMG=false}
     if(P&&ui.tab==='food')render()}catch(e){}
 }
-function aiErr(e){if(e&&e.code==='not_granted'){SAMPLE=null;return"L'IA n'est pas autorisée sur cette page."}if(e&&e.code==='rate_limited')return'Trop de demandes, réessaie dans une minute.';return"L'analyse n'a pas abouti. Réessaie ou ajoute les aliments à la main."}
+function aiErr(e){const m=String((e&&e.message)||'');console.warn(m);if(/app check/i.test(m))return"L'IA est bloquée par App Check (réglage Firebase). Ajoute les aliments à la main en attendant.";if(/429|quota|exhausted|too many/i.test(m))return'Limite gratuite de l\'IA atteinte, réessaie dans une minute.';if(/503|overloaded|unavailable/i.test(m))return'L\'IA est surchargée, réessaie dans un instant.';if(e&&e.code==='not_granted'){SAMPLE=null;return"L'IA n'est pas autorisée sur cette page."}if(e&&e.code==='rate_limited')return'Trop de demandes, réessaie dans une minute.';return"L'analyse n'a pas abouti. Réessaie ou ajoute les aliments à la main."}
 const ctxTxt=()=>{const T=targets(),t=dayTot(getDay(ui.fdate));return`Objectif : ${P.goal==='masse'?'prise de masse propre en gardant des abdos visibles':P.goal==='seche'?'sèche':'maintien'}. Profil : ${P.sex==='f'?'femme':'homme'}, ${P.height} cm, ${f1(curW())} kg. Il reste aujourd'hui ${f0(T.kcal-t.kcal)} kcal, ${f0(T.p-t.p)} g de protéines, ${f0(T.c-t.c)} g de glucides, ${f0(T.f-t.f)} g de lipides.`};
 async function avImg(file,sz){
   const url=URL.createObjectURL(file);
