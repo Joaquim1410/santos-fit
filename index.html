@@ -434,7 +434,7 @@ L('db-hammer','biceps','Curl marteau haltères',['Brachial','Brachio-radial'],['
 L('skull','triceps','Barre front (skull crusher)',['Triceps (longue portion)'],[],['Haltères','Poulie basse'],'Coudes fixes vers le plafond, descends derrière le front.','Barre EZ'),
 L('tri-machine','triceps','Dips machine / extension triceps machine',['Triceps'],['Pectoraux (bas)'],['Dips assistés'],'Coudes serrés, verrouille en bas sans à-coup.','Machine'),
 L('tri-kickback','triceps','Kickback triceps (poulie ou haltère)',['Triceps (vaste latéral)'],[],['Poulie basse unilatérale','Haltère'],'Bras parallèle au sol, seul l\'avant-bras bouge.','Poulie / haltère'),
-L('hack-squat','jambes','Hack squat',['Quadriceps'],['Fessiers'],['Pieds bas pour les quadriceps','Pendulum squat'],'Dos plaqué, descends sous la parallèle si les genoux le permettent.','Machine'),
+L('hack-squat','jambes','Hack squat (squat incliné)',['Quadriceps'],['Fessiers'],['Pieds bas pour les quadriceps','Pendulum squat'],'Dos plaqué, descends sous la parallèle si les genoux le permettent.','Machine'),
 L('seated-curl','jambes','Leg curl assis',['Ischio-jambiers'],[],['Unilatéral'],'Cale bien les cuisses, ramène les talons sous le siège.','Machine'),
 L('cable-abduction','fessiers','Abduction à la poulie basse',['Moyen fessier'],[],['Élastique'],'Debout de profil, monte la jambe sur le côté sans pencher.','Poulie'),
 L('glute-bridge','fessiers','Pont fessier au sol',['Grand fessier'],['Ischio-jambiers'],['Lesté','Unilatéral'],'Serre fort en haut, 1 à 2 s.','Poids du corps'),
@@ -703,7 +703,8 @@ function rLog(){
   return banner+`<div class="grid3"><div class="stat"><div class="v num">${nS}</div><div class="l">Séances, 7 jours</div></div><div class="stat"><div class="v num">${ton>=1000?f1(ton/1000)+' t':f0(ton)+' kg'}</div><div class="l">Tonnage, 7 jours</div></div><div class="stat"><div class="v num" style="color:var(--gold)">${recs}</div><div class="l">Records, 30 jours</div></div></div>
 <div class="sec">Séances</div>
 <div class="chips">${P.sessions.map(x=>`<button class="chip ${x.id===ui.sess?'on':''}" data-a="sess" data-id="${x.id}">${esc(x.code)} · ${esc(x.name)}</button>`).join('')}</div>
-<div class="card list" style="padding:4px 14px">${rows||'<div class="empty">Aucun exercice. Ajoute-en dans l\'onglet Salle.</div>'}</div>
+<div class="card list" style="padding:4px 14px">${rows||'<div class="empty">Aucun exercice dans cette séance.</div>'}</div>
+${s?`<button class="btn wide" style="margin-bottom:12px" data-a="editSess" data-id="${s.id}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Ajouter, retirer ou déplacer des exercices</button>`:''}
 <p class="mute" style="font-size:13px;margin:0 4px">Touche un exercice pour noter tes séries et voir ta courbe. Les flèches comparent avec la séance précédente.</p>
 <div class="sec">Bonus de fin de séance</div>
 <div class="card"><div class="mute" style="font-size:14px;margin-bottom:10px">Tractions, pompes, abdos, relevés de jambes, gainage… en plus de ta séance : écris-les, ils comptent dans ta progression, tes points et tes défis.</div>
@@ -1241,7 +1242,21 @@ Pesées : ${body||'aucune'}.
 Exercices de la bibliothèque : ${LIB.map(x=>x.n).join(' ; ')}.`;
 }
 const SYS=`Tu es « Coach Los Santos », coach de musculation et de nutrition dans l'appli Santos Fit. Tu parles français, tu tutoies, ton ton est motivant avec une petite touche GTA (Los Santos, missions, respect) sans en faire trop. Réponses courtes (120 mots maximum), concrètes, en texte simple avec des tirets si utile.
-Quand l'utilisateur dit ce qu'il a fait à la salle avec des charges, ou des exercices au poids du corps en bonus (tractions, pompes, abdos = « Crunchs au sol (abdos) », relevés de jambes, gainage en secondes), appelle log_sets une fois par exercice (kg = 0 pour le poids du corps), avec le nom exact de l'exercice du programme. Quand il dit ce qu'il a mangé, appelle add_meal avec tes estimations. Quand il veut changer la séance du jour, appelle set_today_session. Ensuite dis ce qui est enregistré, compare avec la séance précédente, dis ce qui manque (exercices pas faits, protéines restantes…) et conseille : progression de charge (+2,5 kg quand le haut de la fourchette est atteint sur toutes les séries), récupération, nutrition. N'invente pas de données.`;
+Quand l'utilisateur dit ce qu'il a fait à la salle avec des charges, ou des exercices au poids du corps en bonus (tractions, pompes, abdos = « Crunchs au sol (abdos) », relevés de jambes, gainage en secondes), appelle log_sets une fois par exercice (kg = 0 pour le poids du corps), avec le nom exact de l'exercice du programme. Quand il dit ce qu'il a mangé, appelle add_meal avec tes estimations. Quand il veut changer la séance du jour, appelle set_today_session. Quand il veut enlever ou ajouter un exercice à une séance de son programme, appelle edit_session. Ensuite dis ce qui est enregistré, compare avec la séance précédente, dis ce qui manque (exercices pas faits, protéines restantes…) et conseille : progression de charge (+2,5 kg quand le haut de la fourchette est atteint sur toutes les séries), récupération, nutrition. N'invente pas de données.`;
+function libSearch(q){const qt=norm(q).split(/[^a-z0-9]+/).filter(w=>w.length>1);if(!qt.length)return[];
+  return LIB.map(x=>{const hay=norm([x.n,...x.m,...(x.v||[])].join(' '));const nn=norm(x.n);const sc=qt.filter(w=>hay.includes(w)).length*2+qt.filter(w=>nn.includes(w)).length;return{x,sc,all:qt.every(w=>hay.includes(w))}})
+    .filter(o=>o.sc>0).sort((a,b)=>(b.all-a.all)||(b.sc-a.sc)).filter((o,i,arr)=>!arr[0].all||o.all).slice(0,12).map(o=>o.x)}
+function findSess(q){const n=norm(q||'');if(!n)return sessById(todayS())||sessById(ui.sess)||P.sessions[0];
+  return P.sessions.find(x=>norm(x.code)===n||norm(x.name)===n)||P.sessions.find(x=>norm(x.name).includes(n)||n.includes(norm(x.name)))||P.sessions.find(x=>norm(x.name).split(/[^a-z0-9]+/).some(w=>w.length>3&&n.includes(w)))}
+function findInSess(s,q){const qt=norm(q).split(/[^a-z0-9]+/).filter(w=>w.length>2);let best=-1,bs=0;
+  s.ex.forEach((e,i)=>{const ct=norm(exName(e)).split(/[^a-z0-9]+/).filter(w=>w.length>2);const hit=qt.filter(w=>ct.some(t=>t.startsWith(w)||w.startsWith(t))).length;const sc=hit/Math.max(qt.length,1)+hit/Math.max(ct.length,1);if(hit&&sc>bs){bs=sc;best=i}});return bs>=.6?best:-1}
+function editSessOps(sq,rm,add){const s=findSess(sq);if(!s)throw new Error('Séance introuvable. Choix : '+P.sessions.map(x=>x.code+' '+x.name).join(', '));
+  const done={seance:s.name,retires:[],ajoutes:[],introuvables:[]};
+  (rm||[]).forEach(q=>{const i=findInSess(s,String(q));if(i<0)done.introuvables.push(String(q));else done.retires.push(exName(s.ex.splice(i,1)[0]))});
+  (add||[]).forEach(q=>{q=String(q).trim();if(!q)return;const x=libSearch(q)[0],nq=norm(q),ok=x&&(norm(x.n).includes(nq)||nq.split(/\s+/).filter(w=>w.length>2).every(w=>norm(x.n+' '+(x.v||[]).join(' ')).includes(w)));
+    if(ok){const isAbs=x.g==='abdos';s.ex.push(E(x.id,3,isAbs?'12-15':'10-12',isAbs?60:90));done.ajoutes.push(x.n)}
+    else{s.ex.push({id:rid(),lib:null,name:q.charAt(0).toUpperCase()+q.slice(1,40),sets:3,reps:'10-12',rest:90,w:0,note:''});done.ajoutes.push(q)}});
+  saveP();return done}
 function matchEx(q){
   const nq=norm(q),qt=nq.split(/[^a-z0-9]+/).filter(w=>w.length>2);
   const cands=[];P.sessions.forEach(s=>s.ex.forEach(e=>cands.push({k:exKey(e),n:exName(e),b:.3})));LIB.forEach(x=>cands.push({k:x.id,n:x.n,b:0}));
@@ -1267,6 +1282,7 @@ function chatTools(){return[
     execute:i=>{const slot=['pdj','dej','col','din'].includes(i.repas)?i.repas:defSlot(),prev=ui.fdate;ui.fdate=dk();addMeal({slot,name:String(i.nom||'Repas').slice(0,60),g:num(i.grammes),kcal:num(i.kcal),p:num(i.proteines),c:num(i.glucides),f:num(i.lipides)});ui.fdate=prev;const t=dayTot(getDay(dk())),T=targets();return{ajoute:i.nom,reste_kcal:Math.round(T.kcal-t.kcal),reste_proteines:Math.round(T.p-t.p)}}},
   {name:'set_today_session',description:"Change la séance prévue aujourd'hui (code, nom de séance, ou 'repos').",inputSchema:{type:'object',properties:{seance:{type:'string'}},required:['seance']},
     execute:i=>{const q=norm(i.seance||'');const s=/repos/.test(q)?null:P.sessions.find(x=>norm(x.code)===q||norm(x.name).includes(q)||q.includes(norm(x.name)));if(!s&&!/repos/.test(q))throw new Error('Séance introuvable. Choix : '+P.sessions.map(x=>x.code+' '+x.name).join(', '));const d=getDay(dk());d.sess=s?s.id:'';saveDay(d);if(s)ui.sess=s.id;return{seance_du_jour:s?s.name:'repos'}}},
+  {name:'edit_session',description:"Modifie durablement le programme : retire et/ou ajoute des exercices dans une séance (ex. retirer hip thrust de la séance Jambes, ajouter squat incliné).",inputSchema:{type:'object',properties:{seance:{type:'string',description:"Code ou nom de la séance ; vide = séance du jour"},retirer:{type:'array',items:{type:'string'}},ajouter:{type:'array',items:{type:'string'}}}},execute:i=>editSessOps(i.seance,i.retirer,i.ajouter)},
   {name:'get_exercise_history',description:"Donne l'historique des séries d'un exercice.",inputSchema:{type:'object',properties:{exercice:{type:'string'}},required:['exercice']},
     execute:i=>{const m=matchEx(String(i.exercice||''));if(!m)throw new Error('Exercice introuvable');return{exercice:m.n,seances:hist(m.k).slice(-8).map(x=>({date:x.date,series:x.s.map(y=>y.w+'kg x'+y.r)}))}}}
 ]}
@@ -1285,7 +1301,16 @@ function parseWorkout(text){
     if(ex&&sets.length)out.push({k:ex.k,n:ex.n,sets});else unk.push(seg)});
   return{out,unk};
 }
+function localEdit(text){const t=norm(text);
+  const rmM=t.match(/(?:enleve|enlever|supprime|supprimer|retire|retirer|vire|virer|plus de)\s+(?:le |la |les |l |du |de la )?(.+?)(?=\s+(?:et\s+)?(?:ajoute|rajoute|met|mets)\b|\s+(?:de|dans|a)\s+(?:ma |la )?(?:seance|programme)|$|[.,;])/);
+  const addM=t.match(/(?:ajoute|ajouter|rajoute|rajouter|mets|met)\s+(?:le |la |les |l |du |de la |un |une )?(.+?)(?=\s+(?:a|dans|en)\s+(?:ma |la )?(?:seance|programme)|\s+a la place|$|[.,;])/);
+  if(!rmM&&!addM)return null;if(!rmM&&!/seance|programme/.test(t))return null;
+  const sm=t.match(/seance\s+(?!du jour)([a-z0-9 &]+?)(?=\s+(?:et|je|j|pour)\b|$|[.,;])/);
+  try{const r=editSessOps(sm?sm[1]:'',rmM?[rmM[1]]:[],addM?[addM[1]]:[]);
+    return`Séance ${r.seance} mise à jour.`+(r.retires.length?'\n- Retiré : '+r.retires.join(', '):'')+(r.ajoutes.length?'\n- Ajouté : '+r.ajoutes.join(', ')+' (3 × 10-12, à régler dans Charges › Modifier)':'')+(r.introuvables.length?'\n- Pas trouvé dans la séance : '+r.introuvables.join(', '):'')}
+  catch(e){return e.message}}
 function localCoach(text){
+  {const ed=localEdit(text||'');if(ed)return ed}
   const T=targets(),td=getDay(dk()),ts=sessById(todayS()),L=[],r=parseWorkout(text||'');
   if(r.out.length){
     r.out.forEach(x=>{const h=hist(x.k).filter(y=>y.date<dk()),prev=h[h.length-1],pb=h.length?Math.max(...h.map(y=>y.best)):null;
@@ -1398,7 +1423,7 @@ const A={
   mv:el=>{const s=readSessForm(),i=+el.dataset.i,j=i+ +el.dataset.d;if(j<0||j>=s.ex.length)return;[s.ex[i],s.ex[j]]=[s.ex[j],s.ex[i]];saveP();editSess(s.id)},
   rmEx:el=>{const s=readSessForm();s.ex.splice(+el.dataset.i,1);saveP();editSess(s.id)},
   pickLib:()=>{const s=readSessForm();saveP();const id=s.id;
-    sheet(head('Choisir un exercice')+`<div class="chips">${GROUPS.map(([g,n])=>`<button class="chip ${ui.grp===g?'on':''}" data-a="pickGrp" data-g="${g}">${n}</button>`).join('')}</div><div class="list">${LIB.filter(x=>x.g===ui.grp).map(x=>`<button class="item" data-a="libAddTo" data-id="${x.id}" data-s="${id}"><div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.m.join(', '))}</div></div><span class="lnk">Ajouter</span></button>`).join('')}</div><button class="btn wide" style="margin-top:12px" data-a="backSess">Retour</button>`);sheetCtx={sess:id}},
+    sheet(head('Choisir un exercice')+`<input id="libQ" type="search" placeholder="Chercher : squat incliné, tirage, curl…" autocomplete="off" aria-label="Chercher un exercice" style="margin-bottom:12px"><div id="libRes"></div><div id="libGrp"><div class="chips">${GROUPS.map(([g,n])=>`<button class="chip ${ui.grp===g?'on':''}" data-a="pickGrp" data-g="${g}">${n}</button>`).join('')}</div><div class="list">${LIB.filter(x=>x.g===ui.grp).map(x=>`<button class="item" data-a="libAddTo" data-id="${x.id}" data-s="${id}"><div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.m.join(', '))}</div></div><span class="lnk">Ajouter</span></button>`).join('')}</div></div><button class="btn wide" style="margin-top:12px" data-a="backSess">Retour</button>`);sheetCtx={sess:id}},
   pickGrp:el=>{ui.grp=el.dataset.g;const id=sheetCtx.sess;A.backSess();A.pickLib()},
   backSess:()=>editSess(sheetCtx.sess),
   customEx:()=>{const s=readSessForm();s.ex.push({id:rid(),lib:null,name:'Exercice perso',sets:3,reps:'10-12',rest:90,w:0,note:''});saveP();editSess(s.id);toast('Renomme-le dans la note ou ci-dessous')},
@@ -1477,6 +1502,8 @@ const A={
 };
 document.addEventListener('click',e=>{const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el,e)}});
 document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='libQ'){const q=t.value.trim(),res=$('#libRes'),grp=$('#libGrp'),sid=sheetCtx&&sheetCtx.sess;grp.hidden=!!q;
+    res.innerHTML=q?(()=>{const L=libSearch(q);return`<div class="list">${L.map(x=>`<button class="item" data-a="libAddTo" data-id="${x.id}" data-s="${sid}"><div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${esc(x.m.join(', '))}</div></div><span class="lnk">Ajouter</span></button>`).join('')||`<div class="empty">Rien trouvé. Utilise « + Perso » pour créer « ${esc(q)} ».</div>`}</div>`})():''}
   if(t.id==='postTx')ui.postTx=t.value;
   if(t.id==='fq')listFoods(t.value);
   if(t.id==='fg')prevFood();
