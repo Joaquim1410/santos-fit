@@ -350,6 +350,9 @@ ol.steps li{margin:5px 0}
 .bcell.on .bprev{border-color:var(--org);box-shadow:0 0 0 2px var(--org)}.bcell.lock{opacity:.45}.bcell small{font-size:10.5px;margin-top:-3px}
 .phslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:130px;border-radius:14px;border:2px dashed var(--line);background:var(--card2);font-size:13px;font-weight:600;overflow:hidden;position:relative}.phslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.phslot span:last-child{position:relative;z-index:1;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:8px}
 .mexl{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.mut{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 2px}.mex{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.mex:last-child{border-bottom:0}.mex small{color:var(--mute);font-size:12px}
+.movc{display:flex;gap:12px;align-items:center;margin:10px 0 4px;padding:10px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.movsvg{width:46%;max-width:180px;flex:none;aspect-ratio:260/205;background:var(--card);border-radius:12px}.movt{min-width:0;font-size:14px}
+.bub .movc{background:rgba(0,0,0,.2)}
+@media (prefers-reduced-motion:reduce){.movsvg{opacity:.95}}
 .post.auto{border-color:var(--gold);background:linear-gradient(160deg,rgba(255,210,63,.12),var(--card) 55%)}
 .rkt{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.rkt.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.rkl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rkl.lock{opacity:.55}.rkl.here{font-weight:700}.emb.sm{width:44px;height:44px;margin:0}.emb.sm i{inset:5px}.emb.sm b{font-size:16px}
 .pr{border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}.prh{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 0 12px;cursor:pointer}.prh .chev{color:var(--mute);transition:transform .35s ease}.pr.open .chev{transform:rotate(180deg)}
@@ -700,7 +703,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=51; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=52; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -777,7 +780,7 @@ const dayLbl=D=>{const t=dk(),n=Math.round((pd(D)-pd(t))/864e5);return n===0?"Au
 function toastUndo(m){const t=$('#toast');t.innerHTML=esc(m)+' <button data-a="undo" style="color:var(--org);font-weight:700;margin-left:8px;pointer-events:auto">Annuler</button>';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4500)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 function gta(a,b){const g=$('#gta');$('#gtaA').textContent=a;$('#gtaB').textContent=b||'';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
-function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;drawCharts()}
+function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;drawCharts();mvStart()}
 function closeSheet(){if(crop)cropEnd();$('#sheet').hidden=true;$('#sheetIn').innerHTML='';sheetCtx=null}
 let sheetCtx=null;
 const head=(t,sub)=>`<div class="sh"><div><h3>${t}</h3>${sub?`<div class="mute" style="font-size:14px;margin-top:3px">${sub}</div>`:''}</div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>`;
@@ -823,7 +826,7 @@ function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
   const ci=$('#chatIn');if(ci)ui.chatDraft=ci.value;
   $('#main').innerHTML=(({log:rLog,gym:rGym,prog:rProg,food:rFood,coach:rChat,social:rSocial,me:rMe})[ui.tab]||rLog)();
-  drawCharts();if(ui.tab==='social')watchFeed();
+  drawCharts();mvStart();if(ui.tab==='social')watchFeed();
   const as=$('#altSel');if(as&&ui.altEx)as.value=ui.altEx;
   const ci2=$('#chatIn');if(ci2&&ui.chatDraft)ci2.value=ui.chatDraft;
   if(ui.tab==='coach')requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
@@ -1016,8 +1019,76 @@ function altHtml(){
   ${res}
   ${SAMPLE?`<div class="card ai"><h2>Demander au coach</h2><textarea id="altQ" rows="2" placeholder="Ex : la presse est prise et il y a la queue au hack squat"></textarea><button class="btn pri wide" style="margin-top:10px" data-a="askAlt">Demander</button><div id="altA" style="margin-top:10px;white-space:pre-wrap;font-size:15px"></div></div>`:''}`;
 }
+/* animations de mouvements : bonhomme vu de profil, 2 positions interpolées */
+const MV_L={b:52,t:38,s:38,a:28,f:26};
+const mvU=a=>{const r=a*Math.PI/180;return[Math.sin(r),Math.cos(r)]};
+const mvAdd=(p,l,a)=>{const u=mvU(a);return[p[0]+l*u[0],p[1]+l*u[1]]};
+const MOVES={
+ squat:{n:'Squat',root:'f',F:[130,190],A:{sa:180,ta:180,tb:180,aa:-40,fa:150},B:{sa:145,ta:-95,tb:140,aa:-40,fa:150},prop:['bar'],hl:['th']},
+ hinge:{n:'Charnière de hanche',root:'f',F:[130,190],A:{sa:180,ta:180,tb:180,aa:0,fa:0},B:{sa:172,ta:-168,tb:103,aa:0,fa:0},prop:['bar'],hl:['th','tb']},
+ bench:{n:'Développé',root:'h',H:[150,124],A:{tb:-90,th:40,sh:8,aa:60,fa:180},B:{tb:-90,th:40,sh:8,aa:180,fa:180},prop:['bench','bar'],hl:['tb','ua']},
+ pushup:{n:'Pompe',root:'f',F:[205,190],A:{sa:-99,ta:-99,tb:-99,aa:-110,fa:60},B:{sa:-115,ta:-115,tb:-115,aa:0,fa:0},prop:[],hl:['tb','ua']},
+ ohp:{n:'Développé épaules',root:'h',H:[130,140],A:{tb:180,th:90,sh:0,aa:100,fa:180},B:{tb:180,th:90,sh:0,aa:176,fa:176},prop:['seat','bar'],hl:['ua']},
+ pulldown:{n:'Tirage vertical',root:'h',H:[130,140],A:{tb:175,th:90,sh:0,aa:172,fa:176},B:{tb:170,th:90,sh:0,aa:-18,fa:150},prop:['seat','cableTop'],hl:['tb','ua']},
+ pullup:{n:'Traction',root:'h',H:[130,136],A:{tb:180,th:8,sh:-8,aa:176,fa:178},B:{hy:100,tb:180,th:8,sh:-8,aa:-15,fa:150},prop:['barTop'],hl:['tb','ua']},
+ row:{n:'Tirage horizontal',root:'h',H:[105,160],A:{tb:172,th:95,sh:95,aa:96,fa:96},B:{tb:178,th:95,sh:95,aa:-65,fa:95},prop:['floorSeat','cableFront'],hl:['tb','ua']},
+ curl:{n:'Curl',root:'f',F:[130,190],A:{sa:180,ta:180,tb:180,aa:4,fa:4},B:{sa:180,ta:180,tb:180,aa:6,fa:160},prop:['db'],hl:['ua']},
+ pushdown:{n:'Extension triceps',root:'f',F:[130,190],A:{sa:180,ta:180,tb:172,aa:4,fa:150},B:{sa:180,ta:180,tb:172,aa:4,fa:2},prop:['cableTop'],hl:['ua']},
+ raise:{n:'Élévation',root:'f',F:[130,190],A:{sa:180,ta:180,tb:180,aa:8,fa:10},B:{sa:180,ta:180,tb:180,aa:88,fa:92},prop:['db'],hl:['ua']},
+ fly:{n:'Écartés',root:'h',H:[130,140],A:{tb:178,th:90,sh:0,aa:-85,fa:-70},B:{tb:178,th:90,sh:0,aa:92,fa:92},prop:['seat'],hl:['tb','ua']},
+ legext:{n:'Leg extension',root:'h',H:[120,140],A:{tb:172,th:90,sh:0,aa:20,fa:30},B:{tb:172,th:90,sh:88,aa:20,fa:30},prop:['seat'],hl:['th']},
+ legcurl:{n:'Leg curl',root:'h',H:[140,140],A:{tb:-90,th:90,sh:92,aa:-100,fa:-120},B:{tb:-90,th:90,sh:175,aa:-100,fa:-120},prop:['bench'],hl:['th']},
+ calf:{n:'Mollets',root:'f',F:[130,190],A:{sa:180,ta:180,tb:180,aa:4,fa:4},B:{fy:181,sa:180,ta:180,tb:180,aa:4,fa:4},prop:['step'],hl:['sh']},
+ plank:{n:'Gainage',root:'f',F:[210,190],A:{sa:-100,ta:-100,tb:-100,aa:0,fa:-90},B:{sa:-101,ta:-100,tb:-99,aa:0,fa:-90},prop:[],hl:['tb']},
+ crunch:{n:'Crunch',root:'h',H:[140,180],A:{tb:-92,th:150,sh:30,aa:-150,fa:120},B:{tb:-128,th:150,sh:30,aa:-150,fa:120},prop:['mat'],hl:['tb']},
+ legraise:{n:'Relevé de jambes',root:'h',H:[130,130],A:{tb:180,th:4,sh:-4,aa:176,fa:178},B:{tb:180,th:92,sh:92,aa:176,fa:178},prop:['barTop'],hl:['th','tb']},
+ hipthrust:{n:'Hip thrust',root:'h',H:[150,168],A:{tb:-110,th:60,sh:-5,aa:-60,fa:-60},B:{hy:142,tb:-90,th:75,sh:5,aa:-60,fa:-60},prop:['lowBench'],hl:['th']},
+ kick:{n:'Fessiers / adducteurs',root:'h',H:[130,114],A:{tb:178,th:2,sh:0,aa:10,fa:10},B:{tb:172,th:-42,sh:-38,aa:10,fa:10},prop:['cableLow'],hl:['th']},
+ walk:{n:'Marche',root:'h',H:[130,114],A:{tb:176,th:25,sh:5,th2:-25,sh2:-35,aa:-25,fa:10},B:{tb:176,th:-25,sh:-35,th2:25,sh2:5,aa:25,fa:60},prop:['incline'],hl:['th']},
+ shrug:{n:'Shrugs',root:'f',F:[130,190],A:{sa:180,ta:180,tb:180,aa:2,fa:2},B:{sa:180,ta:180,tb:180,lb:1.1,aa:2,fa:2},prop:['db'],hl:['tb']},
+ pullover:{n:'Pull-over',root:'f',F:[130,190],A:{sa:180,ta:180,tb:160,aa:150,fa:150},B:{sa:180,ta:180,tb:160,aa:10,fa:10},prop:['cableTopFront'],hl:['tb','ua']},
+ dip:{n:'Dips',root:'h',H:[130,135],A:{tb:172,th:20,sh:-30,aa:-55,fa:15},B:{hy:110,tb:178,th:20,sh:-30,aa:-2,fa:0},prop:['bars'],hl:['ua','tb']}};
+const MOVE_OF={squat:'squat','hack-squat':'squat','leg-press':'squat',lunges:'squat','air-squat':'squat',burpees:'squat',rdl:'hinge','back-ext':'hinge',
+ bench:'bench','chest-press':'bench','db-press':'bench','close-bench':'bench','incline-press':'bench','smith-incline':'bench',pushups:'pushup','shoulder-press':'ohp','db-shoulder':'ohp',
+ 'lat-pulldown':'pulldown','close-pulldown':'pulldown',pullups:'pullup',chinups:'pullup','seated-row':'row','machine-row':'row','tbar-row':'row','db-row':'row',rower:'row',
+ curl:'curl','hammer-rope':'curl','incline-curl':'curl','cable-curl':'curl',preacher:'curl','db-hammer':'curl',pushdown:'pushdown','overhead-rope':'pushdown',skull:'pushdown','tri-machine':'pushdown','tri-kickback':'pushdown',
+ 'lat-raise':'raise','cable-lateral':'raise','reverse-pec':'raise','face-pull':'raise','db-rear':'raise','pec-fly':'fly','cable-cross':'fly','leg-ext':'legext','leg-curl':'legcurl','seated-curl':'legcurl',
+ 'calf-standing':'calf','calf-seated':'calf','calf-press':'calf',plank:'plank','side-plank':'plank','cable-crunch':'crunch','crunch-machine':'crunch','crunch-floor':'crunch','ab-wheel':'crunch',woodchop:'crunch',
+ 'leg-raise':'legraise','lying-leg-raise':'legraise','hanging-raise':'legraise','hip-thrust':'hipthrust','glute-bridge':'hipthrust',abductor:'kick',adductor:'kick',kickback:'kick','cable-abduction':'kick',
+ 'incline-walk':'walk',bike:'walk',shrugs:'shrug','pullover-cable':'pullover',dips:'dip'};
+function mvPose(m,q){const A=m.A,B=m.B,L=(k,d)=>{const a=A[k]??d,b=B[k]??a;return a+(b-a)*q};const lb=MV_L.b*L('lb',1);let F,K,H,S,K2,F2;
+  if(m.root==='f'){F=[m.F[0],L('fy',m.F[1])];K=mvAdd(F,MV_L.s,L('sa',180));H=mvAdd(K,MV_L.t,L('ta',180))}
+  else{H=[L('hx',m.H[0]),L('hy',m.H[1])];K=mvAdd(H,MV_L.t,L('th',0));F=mvAdd(K,MV_L.s,L('sh',0));if(A.th2!==undefined){K2=mvAdd(H,MV_L.t,L('th2',0));F2=mvAdd(K2,MV_L.s,L('sh2',0))}}
+  const tb=L('tb',180);S=mvAdd(H,lb,tb);const C=mvAdd(S,13,tb),E=mvAdd(S,MV_L.a,L('aa',0)),W=mvAdd(E,MV_L.f,L('fa',0));return{F,K,H,S,C,E,W,K2,F2}}
+function mvSvg(id,key){const m=MOVES[key];if(!m)return'';return`<svg class="movsvg" viewBox="0 0 260 205" data-mov="${key}" role="img" aria-label="Animation : ${m.n}"></svg>`}
+function mvDraw(svg,q){const m=MOVES[svg.dataset.mov];if(!m)return;const p=mvPose(m,q),hl=new Set(m.hl),c=k=>hl.has(k)?'var(--org)':'var(--ink)',ln=(a,b,w,col)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  let pr='';const P=new Set(m.prop);
+  if(P.has('bench'))pr+=`<rect x="60" y="${p.H[1]+6}" width="135" height="9" rx="3" fill="#55556a"/><rect x="80" y="${p.H[1]+15}" width="6" height="${190-p.H[1]-15}" fill="#55556a"/><rect x="170" y="${p.H[1]+15}" width="6" height="${190-p.H[1]-15}" fill="#55556a"/>`;
+  if(P.has('lowBench'))pr+=`<rect x="40" y="150" width="60" height="9" rx="3" fill="#55556a"/><rect x="62" y="159" width="6" height="31" fill="#55556a"/>`;
+  if(P.has('seat'))pr+=`<rect x="${m.H[0]-22}" y="${m.H[1]+6}" width="44" height="8" rx="3" fill="#55556a"/><rect x="${m.H[0]-3}" y="${m.H[1]+14}" width="6" height="${190-m.H[1]-14}" fill="#55556a"/><rect x="${m.H[0]-30}" y="${m.H[1]-60}" width="7" height="66" rx="3" fill="#55556a"/>`;
+  if(P.has('floorSeat'))pr+=`<rect x="70" y="${m.H[1]+6}" width="60" height="8" rx="3" fill="#55556a"/>`;
+  if(P.has('step'))pr+=`<rect x="110" y="190" width="40" height="6" fill="#55556a"/>`;
+  if(P.has('mat'))pr+=`<rect x="40" y="186" width="190" height="4" rx="2" fill="#3b82f6" opacity=".5"/>`;
+  if(P.has('incline'))pr+=`<path d="M40 196 L230 180" stroke="#55556a" stroke-width="6"/>`;
+  if(P.has('bars'))pr+=`<rect x="105" y="${p.W[1]+3}" width="60" height="6" rx="3" fill="#55556a"/><rect x="155" y="${p.W[1]+9}" width="6" height="${190-p.W[1]-9}" fill="#55556a"/>`;
+  if(P.has('barTop'))pr+=`<rect x="70" y="${(mvPose(m,0).W[1]-4).toFixed(0)}" width="130" height="6" rx="3" fill="#9b9bab"/>`;
+  if(P.has('cableTop'))pr+=ln([p.W[0]+4,12],p.W,2,'#9b9bab')+`<circle cx="${p.W[0]+4}" cy="12" r="5" fill="#9b9bab"/>`;
+  if(P.has('cableTopFront'))pr+=ln([230,20],p.W,2,'#9b9bab')+`<circle cx="230" cy="20" r="5" fill="#9b9bab"/>`;
+  if(P.has('cableFront'))pr+=ln([248,p.W[1]],p.W,2,'#9b9bab')+`<rect x="244" y="60" width="8" height="130" fill="#55556a"/>`;
+  if(P.has('cableLow'))pr+=ln([40,180],p.F,2,'#9b9bab')+`<circle cx="40" cy="180" r="5" fill="#9b9bab"/>`;
+  let it='';if(P.has('bar'))it+=`<line x1="${p.W[0]-0}" y1="${p.W[1]}" x2="${p.W[0]}" y2="${p.W[1]}" stroke="#9b9bab" stroke-width="5"/><circle cx="${p.W[0]}" cy="${p.W[1]}" r="12" fill="none" stroke="#9b9bab" stroke-width="5"/>`;
+  if(P.has('db'))it+=`<rect x="${p.W[0]-9}" y="${p.W[1]-4}" width="18" height="8" rx="3" fill="#9b9bab"/>`;
+  const legs=(p.K2?ln(p.H,p.K2,10,'#6b6b7b')+ln(p.K2,p.F2,9,'#6b6b7b'):'')+ln(p.H,p.K,10,c('th'))+ln(p.K,p.F,9,c('sh'))+ln(p.F,[p.F[0]+(m.root==='f'&&m.A.sa<0?-10:10),p.F[1]],6,c('sh'));
+  svg.innerHTML=`<line x1="10" y1="190.5" x2="250" y2="190.5" stroke="var(--line)" stroke-width="2"/>${pr}${legs}${ln(p.H,p.S,13,c('tb'))}<circle cx="${p.C[0].toFixed(1)}" cy="${p.C[1].toFixed(1)}" r="10" fill="var(--ink)"/>${ln(p.S,p.E,8,c('ua'))}${ln(p.E,p.W,7,c('ua'))}${it}`}
+let mvRaf=null;function mvLoop(){const svgs=document.querySelectorAll('svg[data-mov]');if(!svgs.length){mvRaf=null;return}const t=performance.now()/1000,T=3.6,ph=(t%T)/T;
+  const e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;const q=ph<.3?e(ph/.3):ph<.4?1:ph<.9?1-e((ph-.4)/.5):0;
+  svgs.forEach(s=>{if(s.getBoundingClientRect().bottom>0&&s.getBoundingClientRect().top<innerHeight)mvDraw(s,q)});mvRaf=requestAnimationFrame(mvLoop)}
+function mvStart(){if(!mvRaf&&document.querySelector('svg[data-mov]'))mvRaf=requestAnimationFrame(mvLoop)}
+
+function movCard(id,small){const k=MOVE_OF[id];if(!k||!LB[id])return'';const x=LB[id];
+  return`<div class="movc">${mvSvg(id,k)}<div class="movt"><b>${esc(x.n)}</b><div class="mute" style="font-size:12.5px">En orange : ${esc(x.m.join(', '))}</div>${small?'':`<div style="font-size:13.5px;margin-top:4px">${esc(x.t)}</div>`}<div class="mute" style="font-size:11.5px;margin-top:4px">Montée 1 s · pause · descente contrôlée 2 s</div></div></div>`}
 function libInfo(id){const x=LB[id];if(!x)return;
-  sheet(head(esc(x.n),esc(x.eq))+`<div>${x.m.map(m=>`<span class="tag p">${esc(m)}</span>`).join('')}${x.s.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div><p>${esc(x.t)}</p><div class="sec" style="margin:12px 0 6px">Variantes</div><ul style="margin:0 0 12px;padding-left:18px">${x.v.map(v=>`<li>${esc(v)}</li>`).join('')}</ul><button class="btn pri wide" data-a="libAdd" data-id="${x.id}">Ajouter à une séance</button>`)}
+  sheet(head(esc(x.n),esc(x.eq))+movCard(id,true)+`<div>${x.m.map(m=>`<span class="tag p">${esc(m)}</span>`).join('')}${x.s.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div><p>${esc(x.t)}</p><div class="sec" style="margin:12px 0 6px">Variantes</div><ul style="margin:0 0 12px;padding-left:18px">${x.v.map(v=>`<li>${esc(v)}</li>`).join('')}</ul><button class="btn pri wide" data-a="libAdd" data-id="${x.id}">Ajouter à une séance</button>`)}
 function libAdd(id){const x=LB[id];
   sheet(head('Ajouter à…',esc(x.n))+P.sessions.map(s=>`<button class="pcard" style="margin-bottom:10px" data-a="libAddTo" data-id="${id}" data-s="${s.id}"><div class="pav" style="background:var(--sun);width:44px;height:44px;font-size:18px">${esc(s.code)}</div><div><div class="t">${esc(s.name)}</div><div class="s">${s.ex.length} exercices</div></div></button>`).join(''))}
 function editSess(id){
@@ -1781,7 +1852,7 @@ function rChat(){
   const c=chatDoc();
   return`<div class="card row" style="gap:12px;align-items:flex-start"><div class="coachav">LS</div><div class="grow" style="font-size:14px"><b style="font-size:16px">Coach Los Santos</b><br>${SAMPLE?"Raconte ta séance (exos, charges, reps) ou ce que tu as mangé : je note tout dans l'appli, je compare avec tes séances et je te dis ce qu'il manque.":"Raconte ta séance, par exemple « chest press 3x10 à 57,5, pec fly 3x12 à 17,5, 20 tractions » : je note tout, je compare avec tes séances et je te dis ce qu'il manque. Demande-moi aussi ton bilan."}</div></div>
   ${SAMPLE?`<button class="card row" data-a="physSheet" style="width:100%;gap:12px;text-align:left;background:linear-gradient(160deg,rgba(255,106,43,.16),var(--card) 60%)"><span style="font-size:28px">📸</span><span class="grow"><b>Analyse de mon physique</b><br><span class="mute" style="font-size:13px">Envoie 1 à 3 photos : le coach ne se fait pas avoir par la lumière ou le pump, te dit où tu en es et ajuste tes séances</span></span><span class="mute" style="font-size:22px">›</span></button>`:''}
-  <div class="msgs" id="msgs">${c.msgs.map(m=>`<div class="bub ${m.r==='u'?'u':'a'}">${m.img&&okImg(m.img)?(Array.isArray(m.imgs)&&m.imgs.length?`<div class="row" style="gap:6px;margin-bottom:6px">${[m.img].concat(m.imgs).filter(okImg).map(u=>`<img src="${u}" alt="Photo envoyée" style="width:31%;height:120px;object-fit:cover;border-radius:10px">`).join('')}</div>`:`<img src="${m.img}" alt="Photo envoyée" style="display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:${m.t?6:0}px">`):''}${m.r==='u'?esc(m.t):fmtMsg(m.t)}</div>`).join('')}${ui.chatBusy?`<div class="bub a" id="liveBub"><div class="lift"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="bar"><rect x="4" y="10" width="40" height="3" rx="1.5" fill="#d7d7e0"/><rect x="3" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="40" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="8" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/><rect x="37" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/></g><circle cx="24" cy="30" r="5" fill="#f0c9a0"/><rect x="19" y="36" width="10" height="12" rx="4" fill="#3ddc84"/></svg><span id="liftTx">${esc(THINK[0])}</span></div></div>`:''}</div>
+  <div class="msgs" id="msgs">${c.msgs.map(m=>`<div class="bub ${m.r==='u'?'u':'a'}">${m.img&&okImg(m.img)?(Array.isArray(m.imgs)&&m.imgs.length?`<div class="row" style="gap:6px;margin-bottom:6px">${[m.img].concat(m.imgs).filter(okImg).map(u=>`<img src="${u}" alt="Photo envoyée" style="width:31%;height:120px;object-fit:cover;border-radius:10px">`).join('')}</div>`:`<img src="${m.img}" alt="Photo envoyée" style="display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:${m.t?6:0}px">`):''}${m.r==='u'?esc(m.t):fmtMsg(m.t)}${Array.isArray(m.anim)?m.anim.filter(id=>MOVE_OF[id]&&LB[id]).map(id=>movCard(id,false)).join(''):''}</div>`).join('')}${ui.chatBusy?`<div class="bub a" id="liveBub"><div class="lift"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="bar"><rect x="4" y="10" width="40" height="3" rx="1.5" fill="#d7d7e0"/><rect x="3" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="40" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="8" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/><rect x="37" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/></g><circle cx="24" cy="30" r="5" fill="#f0c9a0"/><rect x="19" y="36" width="10" height="12" rx="4" fill="#3ddc84"/></svg><span id="liftTx">${esc(THINK[0])}</span></div></div>`:''}</div>
   ${c.msgs.length?'':`<div class="chips" style="flex-wrap:wrap">${(SAMPLE?SUGG:SUGG_L).map(x=>`<button class="chip" data-a="sugg">${esc(x)}</button>`).join('')}</div>`}
   ${ui.chatImg?`<div class="chatbar" style="position:static;padding:0;background:none"><div style="position:relative"><img src="${ui.chatImg.th}" alt="Photo à envoyer" style="height:90px;border-radius:12px;display:block"><button class="x" data-a="chatNoImg" aria-label="Retirer la photo" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6)">✕</button></div></div>`:''}
   <form class="chatbar" id="chatF">${SAMPLE?`<button type="button" class="btn" data-a="chatPhoto" aria-label="Envoyer une photo" style="width:46px;padding:0;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>`:''}<textarea id="chatIn" rows="1" placeholder="${ui.chatImg?'Ajoute un message (optionnel)…':'Ta séance, ton repas…'}" aria-label="Message au coach"></textarea><button class="btn pri" type="submit" ${ui.chatBusy?'disabled':''}>Envoyer</button></form>
@@ -1861,6 +1932,8 @@ function toolLog(i){
 }
 function chatTools(){return[
   {name:'log_sets',description:"Enregistre des séries faites à la salle pour un exercice. Utilise le nom exact d'un exercice du programme ou de la bibliothèque.",inputSchema:{type:'object',properties:{exercice:{type:'string'},series:{type:'array',items:{type:'object',properties:{kg:{type:'number'},reps:{type:'number'}},required:['kg','reps']}},date:{type:'string',description:"AAAA-MM-JJ, par défaut aujourd'hui"}},required:['exercice','series']},execute:i=>toolLog(i)},
+  {name:'show_exercise',description:"Affiche dans ta réponse une animation du mouvement d'un exercice (bonhomme animé, muscles en orange, consignes de technique). Utilise-la dès que l'utilisateur demande comment faire un exercice, une explication de mouvement ou de technique, ou quand tu lui conseilles un nouvel exercice. Tu peux l'appeler pour 1 à 3 exercices.",inputSchema:{type:'object',properties:{exercice:{type:'string'}},required:['exercice']},
+    execute:i=>{const m=matchEx(String(i.exercice||''));const id=m&&LB[m.k]?m.k:null;if(!id||!MOVE_OF[id])throw new Error('Pas d\'animation pour cet exercice. Explique-le en texte.');ui.pendAnim=(ui.pendAnim||[]).filter(x=>x!==id).concat(id).slice(0,3);return{animation_affichee:LB[id].n,consigne:'Ne décris pas l\'animation, donne seulement 2 ou 3 points clés de technique.'}}},
   {name:'log_cardio',description:"Enregistre du cardio (marche inclinée, tapis, vélo, elliptique, rameur, course…) avec la durée, la vitesse, l'inclinaison ou le niveau, la distance. N'utilise PAS log_sets pour le cardio.",inputSchema:{type:'object',properties:{exercice:{type:'string'},minutes:{type:'number'},vitesse_kmh:{type:'number'},inclinaison_pct:{type:'number'},niveau:{type:'number'},distance_km:{type:'number'},calories:{type:'number'},date:{type:'string',description:"AAAA-MM-JJ, par défaut aujourd'hui. Lundi dernier = la date de ce lundi."}},required:['exercice','minutes']},
     execute:i=>{let m=matchEx(String(i.exercice||''));if(!m){m=addUnknownEx(String(i.exercice||''));if(!m)throw new Error('Nom vide')}const min=num(i.minutes);if(!(min>0))throw new Error('Durée manquante');
       const date=/^\d{4}-\d{2}-\d{2}$/.test(i.date||'')&&i.date<=dk()?i.date:dk(),lv=num(i.niveau)>0&&!(num(i.inclinaison_pct)>0);
@@ -1970,7 +2043,8 @@ async function sendChat(text,opt){opt=opt||{};
     try{const r=await SAMPLE(arr,{tools:chatTools(),cache:false,modelTier:'default',onText:()=>{},images:imgs});reply=r.text||'…'}
     catch(e){reply=aiErr(e)}
   }
-  const c2=chatDoc();c2.msgs=c2.msgs.concat([{r:'a',t:reply,ts:Date.now()}]).slice(-60);put(chatKey(),c2);
+  const an=(ui.pendAnim||[]).filter(id=>MOVE_OF[id]);ui.pendAnim=null;
+  const c2=chatDoc();c2.msgs=c2.msgs.concat([Object.assign({r:'a',t:reply,ts:Date.now()},an.length?{anim:an}:{})]).slice(-60);put(chatKey(),c2);
   if(opt.phys&&SAMPLE&&reply&&reply.length>80){let th='';try{th=await picThumb(pics[0].file,140)}catch(e){}P.phys=[{d:dk(),th:okImg(th)?th:'',sum:String(reply).slice(0,700)}].concat(P.phys||[]).slice(0,6);saveP()}
   ui.chatBusy=false;thinkAnim(false);if(P)render();
   if(ui.pendingGta){gta(...ui.pendingGta);ui.pendingGta=null}
@@ -1993,7 +2067,7 @@ function newProfSheet(t){
   sheet(head(j?'Profil de Joaquim':'Nouveau profil',j?'Ton programme et tes charges actuelles sont déjà remplis.':'')+`<div class="grid2"><label class="f">Prénom<input id="nN" value="${j?'Joaquim':''}"></label><label class="f">Âge<input id="nA" inputmode="numeric" placeholder="ex. 20"></label>
   <label class="f">Taille (cm)<input id="nH" inputmode="numeric" value="${j?168:''}"></label><label class="f">Poids (kg)<input id="nW" inputmode="decimal" value="${j?67:''}"></label>
   <label class="f">Sexe<select id="nS"><option value="h">Homme</option><option value="f">Femme</option></select></label><label class="f">Objectif<select id="nG"><option value="masse">Prise de masse</option><option value="maintien">Maintien</option><option value="seche">Sèche</option></select></label></div>
-  ${j?'':`<label class="f">Programme<select id="nT"><option value="empty">Je crée mes propres séances</option><option value="split">Modèle split 4 séances (à modifier)</option><option value="full">Modèle full body 3 jours (débutant)</option></select></label>`}
+  ${j?'':`<label class="f">Programme<select id="nT"><option value="empty">Je crée mes propres séances</option><option value="split">4 séances / semaine : un groupe par séance (pecs-bras, jambes, dos-épaules, abdos-cardio)</option><option value="full">3 séances / semaine : tout le corps à chaque fois (idéal débutant)</option></select></label>`}
   <label class="f">Salle<input id="nY" value="${j?'Fitness Park':''}" placeholder="Nom de la salle"></label>
   <button class="btn pri wide" style="margin-top:14px" data-a="createProf" data-t="${j?'j':'n'}">C'est parti</button>`);
 }
