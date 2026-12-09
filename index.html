@@ -601,7 +601,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=32; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=33; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1121,8 +1121,8 @@ async function loadBoard(){
 let boardJ='',boardT=null;
 function publishBoard(){
   if(S.mode!=='db'||!S.db||!S.uid)return;clearTimeout(boardT);
-  boardT=setTimeout(async()=>{const ps=profiles().filter(p=>p.board).map(summary),j=JSON.stringify(ps);if(j===boardJ)return;
-    if(!ps.length){if(profiles().some(p=>p.board===false)){boardJ=j;try{await S.db.collection('board').doc(S.uid).delete()}catch(e){}}return}
+  boardT=setTimeout(async()=>{const ps=profiles().map(summary),j=JSON.stringify(ps);if(j===boardJ)return;
+    if(!ps.length)return;
     boardJ=j;try{await S.db.collection('board').doc(S.uid).set({uid:S.uid,profiles:ps,updated:Date.now()})}catch(e){console.warn(e)}},2500);
 }
 function rRank(){
@@ -1134,7 +1134,7 @@ function rRank(){
   const rows=all.filter(e=>M!=='lift'||val(e)>0).sort((a,b)=>val(b)-val(a));
   const unit={pts:'pts',wk:'pts',sess:'séances',pr:'records',lift:'kg'}[M];
   const note=S.mode!=='db'?"Classement entre les profils de ce téléphone : crée un profil pour chaque pote qui s'entraîne avec toi.":ui.board===null?'Chargement du classement…':!ui.board.length?"Personne d'autre n'apparaît encore : partage l'appli à tes potes pour les défier.":ui.board.length+' autre'+(ui.board.length>1?'s':'')+' joueur'+(ui.board.length>1?'s':'')+' dans le classement.';
-  return`${S.mode!=='db'?'':`<div class="card ${P.board?'':'ai'}"><div class="row"><div class="grow"><b>Apparaître dans le classement</b><div class="mute" style="font-size:13px;margin-top:2px">Les autres utilisateurs de l'appli voient ton prénom, ta photo, ton titre, ton niveau, tes points, tes records, tes charges max, ton programme et tes dernières séances (exos, poids, reps). Jamais ton poids, tes mensurations ni tes repas.</div></div><button class="tog ${P.board?'on':''}" data-a="togBoard" role="switch" aria-checked="${P.board?'true':'false'}" aria-label="Apparaître dans le classement"><i></i></button></div></div>`}
+  return`${S.mode!=='db'?'':`<div class="mute" style="font-size:13px;margin:0 4px 12px">Tous les joueurs de l'appli apparaissent ici. Les autres voient ton prénom, ta photo, ton niveau, tes points, tes records, tes charges, ton programme et tes dernières séances. Jamais ton poids, tes mensurations ni tes repas.</div>`}
   <div class="chips">${[['pts','Points'],['wk','Cette semaine'],['sess','Séances 30 j'],['pr','Records'],['lift','Charges']].map(([k,l])=>`<button class="chip ${M===k?'on':''}" data-a="boardM" data-k="${k}">${l}</button>`).join('')}</div>
   ${M==='lift'?(exs.length?`<select id="boardEx" style="margin-bottom:12px">${exs.map(k=>`<option value="${k}" ${k===ex?'selected':''}>${esc(LB[k].n)}</option>`).join('')}</select>`:''):''}
   <div class="card list" style="padding:4px 10px">${rows.map((e,i)=>`<div class="item lb ${e.me?'me':''}" data-a="seeUser" data-u="${esc(e.uid||'')}" data-p="${esc(e.pid||'')}" role="button" style="cursor:pointer"><div class="hud num" style="width:28px;text-align:center;font-size:22px;color:${i===0?'var(--gold)':i===1?'#d7d7e0':i===2?'#e0995a':'var(--mute)'}">${i+1}</div>${avHtml(e,44)}<div class="grow"><div class="t">${esc(e.name)}${e.me?' <span class="mute" style="font-weight:500">(toi)</span>':''}</div><div class="s">${tierChip(e.lvl)} ${esc(e.title)}</div></div><div class="hud num" style="font-size:21px">${M==='lift'?f1(val(e)):f0(val(e))} <span style="font-size:12px;color:var(--mute);font-family:Inter,sans-serif">${unit}</span></div></div>`).join('')||'<div class="empty">Personne n\'a encore de charge sur cet exercice.</div>'}</div>
@@ -1431,7 +1431,7 @@ function findPerson(u,pid){
 const setTx=x=>x.w?f1(x.w)+' kg × '+f0(x.r):f0(x.r)+' reps';
 function seeUser(u,pid){
   const e=findPerson(u,pid);
-  if(!e){sheet(head('Profil privé')+`<div class="empty">Ce joueur n'a pas activé « Apparaître dans le classement » (onglet Progrès) : ses séances ne sont pas visibles.</div>`);return}
+  if(!e){sheet(head('Profil privé')+`<div class="empty">Ce joueur n'a pas encore ouvert la dernière version de l'appli : son profil apparaîtra dès qu'il l'aura fait.</div>`);return}
   const mine=e.me?null:summary(P).lifts,lk=Object.keys(e.lifts||{}).filter(k=>LB[k]).sort((a,b)=>e.lifts[b]-e.lifts[a]);
   const rec=e.recent===null||e.recent===undefined?`<div class="empty">Ses séances apparaîtront quand il aura mis à jour l'appli.</div>`
     :!e.recent.length?`<div class="empty">Aucune séance notée pour l'instant.</div>`
