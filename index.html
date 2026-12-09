@@ -862,7 +862,7 @@ function readSessForm(){
 }
 
 /* ---------- tab: progrès ---------- */
-const RANKS=['Grosse merde','Sac à patates','Brindille','Petit bras','Pas si nul','Gros bras','Caïd de la salle','Bête de muscu','Boss du quartier','Parrain de Los Santos','Légende de Los Santos','Dieu de la fonte'];
+const RANKS=['Larve de canapé','Sac à patates','Brindille','Petit bras','Pas si nul','Gros bras','Caïd de la salle','Bête de muscu','Boss du quartier','Parrain de Los Santos','Légende de Los Santos','Dieu de la fonte'];
 const lvlNeed=n=>150*n*(n-1);
 function level(pts){let n=1;while(pts>=lvlNeed(n+1))n++;return{n,cur:pts-lvlNeed(n),need:lvlNeed(n+1)-lvlNeed(n),rank:RANKS[Math.min(n-1,RANKS.length-1)]}}
 const wkKey=s=>{const d=pd(s);d.setDate(d.getDate()-dow(d));return dk(d)};
