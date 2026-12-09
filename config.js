@@ -1,1 +1,8 @@
-window.FIREBASE_CONFIG = null;
+window.FIREBASE_CONFIG = {
+  apiKey: "AIzaSyBhhgtGE3bSIMl5THftjGuWbekAecGEitg",
+  authDomain: "santos-fit.firebaseapp.com",
+  projectId: "santos-fit",
+  storageBucket: "santos-fit.firebasestorage.app",
+  messagingSenderId: "372558463091",
+  appId: "1:372558463091:web:c43c8cb53d06796b0f6a06"
+};
