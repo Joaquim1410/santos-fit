@@ -358,6 +358,8 @@ ol.steps li{margin:5px 0}
 .vplayer{position:relative;border-radius:18px;background:#0b0b10;border:1px solid var(--line);padding:10px;margin-top:4px}.vplayer .movsvg.big{width:100%;max-width:none;display:block;background:#f4f4f7;--ink:#1d1d27;--line:#d8d8e0;--org:#ff1f3d}.vbadge{position:absolute;left:18px;top:16px;z-index:1;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;color:#fff;background:#ff1f3d;padding:4px 7px;border-radius:6px}
 .vctl{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.vctl .chip{min-height:34px}
 .body2.white svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
+.prgrid{display:grid;gap:6px}.prr{display:grid;grid-template-columns:96px 1fr 62px;align-items:center;gap:8px;font-size:12.5px}.prr .pbar{position:relative;margin:0;height:8px}.prr .pbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:.7}.prr .num{text-align:right;font-size:11.5px}
+.ptip{font-size:13.5px;padding:6px 0;border-top:1px solid var(--line)}.week.mini .wd{cursor:default;min-height:0;padding:6px 0}
 .post.auto{border-color:var(--gold);background:linear-gradient(160deg,rgba(255,210,63,.12),var(--card) 55%)}
 .rkt{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.rkt.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.rkl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rkl.lock{opacity:.55}.rkl.here{font-weight:700}.emb.sm{width:44px;height:44px;margin:0}.emb.sm i{inset:5px}.emb.sm b{font-size:16px}
 .pr{border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}.prh{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 0 12px;cursor:pointer}.prh .chev{color:var(--mute);transition:transform .35s ease}.pr.open .chev{transform:rotate(180deg)}
@@ -688,6 +690,56 @@ function tplFull(){
   return{sessions:s,week:['s1',null,'s2',null,'s3',null,null]};
 }
 
+const TS=(id,code,name,ex)=>({id,code,name,ex});
+const TPLS=[
+ {id:'fb2',n:'Full body 2 jours',lv:'Débutant · peu de temps',d:'Lundi et jeudi, tout le corps à chaque séance. Le minimum pour progresser : passe à 3 jours dès que tu peux.',b:()=>({sessions:[
+   TS('s1','A','Full body A',[E('leg-press',4,'10-12',120),E('chest-press',4,'8-12',120),E('lat-pulldown',4,'8-12',120),E('leg-curl',3,'10-12',90),E('shoulder-press',3,'10-12',90),E('calf-standing',3,'12-15',60),E('cable-crunch',3,'12-15',60)]),
+   TS('s2','B','Full body B',[E('squat',4,'8-10',150),E('incline-press',4,'8-12',120),E('seated-row',4,'8-12',120),E('close-pulldown',3,'8-12',120),E('rdl',2,'10',120),E('hip-thrust',3,'10-12',90),E('curl',3,'10-12',60),E('pushdown',3,'10-12',60),E('cable-crunch',2,'12-15',60)])],week:['s1',null,null,'s2',null,null,null]})},
+ {id:'fb3',n:'Full body 3 jours',lv:'Débutant',d:'Lundi, mercredi, vendredi. Chaque muscle 3 fois par semaine, repos entre chaque séance.',b:()=>({sessions:[
+   TS('s1','A','Full body A',[E('leg-press',3,'10-12',120),E('chest-press',3,'8-12',120),E('lat-pulldown',4,'8-12',120),E('leg-curl',3,'10-12',90),E('lat-raise',3,'12-15',60),E('calf-standing',3,'12-15',60),E('cable-crunch',3,'12-15',60)]),
+   TS('s2','B','Full body B',[E('squat',3,'8-10',150),E('incline-press',3,'8-12',120),E('seated-row',3,'8-12',120),E('rdl',3,'10',120),E('reverse-pec',3,'12-15',60),E('curl',3,'10-12',60),E('pushdown',3,'10-12',60)]),
+   TS('s3','C','Full body C',[E('hack-squat',3,'10-12',120),E('db-press',3,'8-12',120),E('close-pulldown',4,'8-12',120),E('machine-row',3,'10-12',90),E('hip-thrust',3,'10-12',90),E('shoulder-press',3,'8-12',90),E('calf-seated',3,'15',60),E('leg-raise',2,'12-15',60),E('woodchop',2,'12 / côté',60)])],week:['s1',null,'s2',null,'s3',null,null]})},
+ {id:'hb4',n:'Haut / Bas 4 jours',lv:'Intermédiaire · conseillé',d:'Lundi haut, mardi bas, jeudi haut, vendredi bas. Chaque muscle 2 fois par semaine.',b:()=>({sessions:[
+   TS('s1','H1','Haut du corps A',[E('bench',4,'6-8',150),E('seated-row',4,'8-10',120),E('shoulder-press',3,'8-10',120),E('lat-pulldown',3,'10-12',90),E('curl',3,'10-12',60),E('pushdown',3,'10-12',60)]),
+   TS('s2','B1','Bas du corps A',[E('squat',4,'6-8',150),E('rdl',3,'8-10',120),E('leg-ext',3,'12-15',75),E('leg-curl',3,'10-12',75),E('back-ext',2,'12-15',60),E('calf-standing',4,'12-15',60),E('cable-crunch',3,'12-15',60)]),
+   TS('s3','H2','Haut du corps B',[E('incline-press',3,'8-10',120),E('lat-pulldown',4,'8-10',120),E('machine-row',3,'10-12',90),E('pec-fly',3,'12-15',75),E('lat-raise',4,'12-15',60),E('reverse-pec',3,'12-15',60),E('hammer-rope',2,'12',60),E('overhead-rope',2,'12',60)]),
+   TS('s4','B2','Bas du corps B',[E('leg-press',4,'10-12',120),E('hip-thrust',3,'8-10',120),E('seated-curl',3,'10-12',75),E('lunges',2,'10 / jambe',90),E('back-ext',2,'12-15',60),E('calf-seated',3,'15',60),E('leg-raise',3,'12-15',60),E('woodchop',2,'12 / côté',60),E('incline-walk',1,'15 min',0)])],week:['s1','s2',null,'s3','s4',null,null]})},
+ {id:'ppl6',n:'Push / Pull / Legs 6 jours',lv:'Avancé',d:'Du lundi au samedi (poussée, tirage, jambes, deux fois), repos le dimanche.',b:()=>({sessions:[
+   TS('s1','PU','Push (poussée)',[E('bench',4,'6-8',150),E('shoulder-press',2,'8-10',120),E('incline-press',3,'10-12',90),E('pec-fly',2,'12-15',75),E('lat-raise',3,'12-15',60),E('pushdown',2,'10-12',60)]),
+   TS('s2','PL','Pull (tirage)',[E('lat-pulldown',4,'8-10',120),E('seated-row',3,'8-12',120),E('pullover-cable',2,'12-15',75),E('face-pull',2,'15',60),E('back-ext',2,'12-15',60),E('curl',3,'10-12',60)]),
+   TS('s3','LG','Legs (jambes)',[E('squat',4,'6-8',150),E('rdl',3,'8-10',120),E('leg-press',3,'10-12',120),E('leg-curl',3,'10-12',75),E('calf-standing',3,'12-15',60),E('cable-crunch',3,'12-15',60),E('woodchop',2,'12 / côté',60)])],week:['s1','s2','s3','s1','s2','s3',null]})},
+ {id:'split4',n:'Split 4 jours',lv:'Intermédiaire',d:'Un groupe par séance (pecs-bras, jambes, dos-épaules, abdos-cardio). Chaque muscle 1 fois par semaine.',b:()=>{const x=tplJoaquim();x.sessions.forEach(s=>s.ex.forEach(e=>{e.w=0;e.note=''}));return x}}];
+const TPLB={};TPLS.forEach(t=>TPLB[t.id]=t);
+/* bilan du programme : séries par muscle et par semaine, fréquence, repos */
+function progReview(){const set={},freq={},dir={};for(const k in MUS){set[k]=0;freq[k]=0;dir[k]=0}
+  P.week.forEach(sid=>{const ss=sessById(sid);if(!ss)return;const day={};ss.ex.forEach(e=>{const id=e.lib,zn=ZONE[id],z=MZ[zn];if(!z)return;const n=num(e.sets)||0;day[z]=(day[z]||0)+n;dir[z]+=n;const sc=Object.assign({},SECM[zn]||{},SECK[id]||{});for(const m in sc)if(m!==z)day[m]=(day[m]||0)+n*sc[m]});
+    for(const m in day){set[m]+=day[m];if(day[m]>=2)freq[m]++}});
+  const rows=Object.keys(MUS).map(k=>{const t=MUS[k][1],v=Math.round(set[k]*2)/2,r=v/t;return{k,v,t,f:freq[k],st:v===0?'zero':r<.7?'low':dir[k]>t*1.8?'high':'ok'}});
+  const tips=[],nTr=P.week.filter(Boolean).length;let run=0,maxRun=0;for(let i=0;i<14;i++){if(P.week[i%7]){run++;maxRun=Math.max(maxRun,run)}else run=0}
+  if(!nTr)tips.push(['warn','Aucune séance au planning : touche un jour pour en placer une.']);
+  if(nTr===7)tips.push(['warn','Aucun jour de repos : garde au moins 1 jour off pour récupérer.']);else if(nTr<=5&&maxRun>3)tips.push(['warn',`${maxRun} jours d'entraînement d'affilée : place un repos au milieu pour mieux récupérer.`]);
+  P.sessions.forEach(ss=>{const n=ss.ex.reduce((a,e)=>a+(num(e.sets)||0),0);if(P.week.includes(ss.id)&&n>28)tips.push(['warn',`${ss.name} : ${n} séries, c'est long (plus de 1 h 30). Vise 16 à 25 séries.`])});
+  const big=['pecs','dorsaux','quads','ischios','epaules','fessiers'];
+  rows.filter(r=>r.st==='zero'&&MUS[r.k][1]>=6).forEach(r=>tips.push(['add',`${MUS[r.k][0]} : jamais travaillés. Ajoute au moins ${Math.ceil(r.t/2)} séries par semaine.`]));
+  rows.filter(r=>r.st==='low').forEach(r=>tips.push(['add',`${MUS[r.k][0]} : ${f1(r.v)} séries par semaine, vise ${r.t} (+${f1(r.t-r.v)}).`]));
+  rows.filter(r=>r.st==='high').forEach(r=>tips.push(['cut',`${MUS[r.k][0]} : ${f1(r.v)} séries par semaine, c'est beaucoup (dont ${f1(dir[r.k])} en direct). Au-delà de ${Math.round(r.t*1.8)} séries directes, la récupération en pâtit.`]));
+  rows.filter(r=>big.includes(r.k)&&r.f===1&&r.st!=='zero').forEach(r=>tips.push(['freq',`${MUS[r.k][0]} : 1 seule fois par semaine. Les répartir sur 2 séances fait mieux progresser.`]));
+  const ok=rows.filter(r=>r.st==='ok').length;return{rows,tips,ok,score:Math.round(ok/rows.length*100)}}
+function reviewHtml(){const R=progReview(),col={zero:'#555',low:'#ff5a2c',ok:'#22d36b',high:'#ffb020'},ic={warn:'⚠️',add:'➕',cut:'➖',freq:'🔁'};
+  return`<div class="sec">Bilan de mon programme <small>${R.ok}/${R.rows.length} muscles au bon volume</small></div><div class="card">
+  <div class="prgrid">${R.rows.map(r=>`<div class="prr"><span>${esc(MUS[r.k][0])}</span><div class="pbar"><i style="width:${Math.min(100,r.v/r.t/1.8*100).toFixed(0)}%;background:${col[r.st]}"></i><b style="left:${(100/1.8).toFixed(1)}%"></b></div><span class="num mute">${f1(r.v)}/${r.t}${r.f>1?' · '+r.f+'×':''}</span></div>`).join('')}</div>
+  <div class="mute" style="font-size:12px;margin-top:6px">Séries par semaine selon ton planning (repère blanc = volume conseillé) · 2× = travaillé 2 jours par semaine.</div>
+  ${R.tips.length?`<div style="margin-top:10px">${R.tips.slice(0,8).map(([k,t])=>`<div class="ptip">${ic[k]} ${esc(t)}</div>`).join('')}</div>`:'<div class="ptip">✅ Programme équilibré : volume et fréquence au top.</div>'}
+  <div class="grid2" style="margin-top:12px">${SAMPLE?'<button class="btn pri" data-a="askProg">Le coach l\'améliore</button>':''}<button class="btn" data-a="tplSheet">Changer de programme</button></div></div>`}
+function tplSheet(){sheet(head('Programmes tout prêts','Avec les jours de repos. Tes séances actuelles seront remplacées (ton historique reste).')+TPLS.map(t=>{const x=t.b();return`<div class="card"><div class="row"><div class="grow"><b style="font-size:17px">${esc(t.n)}</b><div class="mute" style="font-size:12.5px">${esc(t.lv)}</div></div><button class="btn sm pri" data-a="useTpl" data-id="${t.id}">Choisir</button></div>
+  <div style="font-size:13.5px;margin:6px 0">${esc(t.d)}</div><div class="week mini">${x.week.map((sid,i)=>{const ss=x.sessions.find(q=>q.id===sid);return`<div class="wd ${ss?'tr':''}"><div class="d">${DAYS[i].slice(0,3)}</div>${ss?`<div class="s">${esc(ss.code)}</div>`:'<div class="s r">Repos</div>'}</div>`}).join('')}</div>
+  <details style="margin-top:8px"><summary class="mute" style="cursor:pointer;font-size:13px">Voir les séances</summary>${x.sessions.map(ss=>`<div style="margin-top:8px"><b>${esc(ss.code)} · ${esc(ss.name)}</b><div class="mute" style="font-size:13px">${ss.ex.map(e=>esc(exName(e))+' '+e.sets+'×'+esc(e.reps)).join(' · ')}</div></div>`).join('')}</details></div>`}).join('')+
+  `<div class="card"><b>Créer mon propre programme</b><div class="mute" style="font-size:13px;margin:4px 0 10px">Ajoute tes séances dans Salle → Planning. Le bilan te dit en direct ce qu'il manque, et le coach peut t'aider.</div><button class="btn wide" data-a="useTpl" data-id="empty">Partir de zéro</button></div>`)}
+function applyTpl(id){const old={};P.sessions.forEach(ss=>ss.ex.forEach(e=>{if(e.lib&&e.w)old[e.lib]=e.w}));
+  const x=id==='empty'?{sessions:[],week:[null,null,null,null,null,null,null]}:TPLB[id]?TPLB[id].b():null;if(!x)return;
+  x.sessions.forEach(ss=>ss.ex.forEach(e=>{const l=e.lib&&hist(e.lib);const last=l&&l.length?l[l.length-1].best:0;if(!e.w)e.w=last||old[e.lib]||0}));
+  P.sessions=x.sessions;P.week=x.week;saveP();closeSheet();ui.tab='gym';ui.gseg='plan';render();toast(id==='empty'?'Programme vidé : crée tes séances':'Programme « '+TPLB[id].n+' » en place')}
+
 /* ---------- storage: per-viewer db, else this browser ---------- */
 const S={mode:'local',docs:{},col:null};
 const tmo=ms=>new Promise(r=>setTimeout(()=>r(null),ms));
@@ -708,7 +760,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=53; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=54; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -997,6 +1049,7 @@ function planHtml(){
   return`<div class="sec" style="margin-top:4px">Ma semaine <small>${nTr} séances · ${7-nTr} repos</small></div>
 <div class="week">${P.week.map((sid,i)=>{const s=sessById(sid);return`<button class="wd ${i===td?'today':''} ${s?'tr':''}" data-a="day" data-i="${i}" aria-label="${DAYS[i]}"><div class="d">${DAYS[i].slice(0,3)}</div>${s?`<div class="s">${esc(s.code)}</div>`:'<div class="s r">Repos</div>'}</button>`}).join('')}</div>
 <p class="mute" style="font-size:13px;margin:8px 4px 0">Touche un jour pour changer sa séance.</p>
+${reviewHtml()}
 <div class="sec">Mes séances <button class="lnk" data-a="newSess">+ Nouvelle</button></div>
 ${P.sessions.map(s=>`<div class="card"><div class="row" style="margin-bottom:6px"><div class="hud" style="font-size:26px;color:var(--org)">${esc(s.code)}</div><div class="grow"><h2 style="margin:0">${esc(s.name)}</h2><div class="mute" style="font-size:13px">${esc(P.week.map((x,i)=>x===s.id?DAYS[i]:null).filter(Boolean).join(', ')||'Pas encore planifiée')}</div></div><button class="btn sm" data-a="editSess" data-id="${s.id}">Modifier</button></div>
 <div class="list">${s.ex.map((e,i)=>{const lb=LB[e.lib];return`<button class="item" data-a="libInfo" data-id="${esc(e.lib||'')}" ${lb?'':'disabled'}><div class="hud mute" style="width:20px;font-size:16px">${i+1}</div><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s">${esc(e.sets)} × ${esc(e.reps)}${e.rest?' · '+restTxt(e.rest):''}</div></div><div class="num" style="font-weight:700">${e.w?f1(e.w)+' kg':''}</div></button>`}).join('')||'<div class="empty">Séance vide</div>'}</div></div>`).join('')}`;}
@@ -2112,14 +2165,14 @@ function newProfSheet(t){
   sheet(head(j?'Profil de Joaquim':'Nouveau profil',j?'Ton programme et tes charges actuelles sont déjà remplis.':'')+`<div class="grid2"><label class="f">Prénom<input id="nN" value="${j?'Joaquim':''}"></label><label class="f">Âge<input id="nA" inputmode="numeric" placeholder="ex. 20"></label>
   <label class="f">Taille (cm)<input id="nH" inputmode="numeric" value="${j?168:''}"></label><label class="f">Poids (kg)<input id="nW" inputmode="decimal" value="${j?67:''}"></label>
   <label class="f">Sexe<select id="nS"><option value="h">Homme</option><option value="f">Femme</option></select></label><label class="f">Objectif<select id="nG"><option value="masse">Prise de masse</option><option value="maintien">Maintien</option><option value="seche">Sèche</option></select></label></div>
-  ${j?'':`<label class="f">Programme<select id="nT"><option value="empty">Je crée mes propres séances</option><option value="split">4 séances / semaine : un groupe par séance (pecs-bras, jambes, dos-épaules, abdos-cardio)</option><option value="full">3 séances / semaine : tout le corps à chaque fois (idéal débutant)</option></select></label>`}
+  ${j?'':`<label class="f">Programme<select id="nT"><option value="empty">Je crée mes propres séances (le coach m'aide)</option>${TPLS.map(t=>`<option value="${t.id}" ${t.id==='hb4'?'selected':''}>${esc(t.n)} · ${esc(t.lv)}</option>`).join('')}</select></label>`}
   <label class="f">Salle<input id="nY" value="${j?'Fitness Park':''}" placeholder="Nom de la salle"></label>
   <button class="btn pri wide" style="margin-top:14px" data-a="createProf" data-t="${j?'j':'n'}">C'est parti</button>`);
 }
 function createProf(t){
   const name=$('#nN').value.trim(),h=num($('#nH').value),w=num($('#nW').value);
   if(!name||!h||!w){toast('Prénom, taille et poids sont nécessaires');return}
-  const tv=t==='j'?'':$('#nT').value;const tp=t==='j'?tplJoaquim():tv==='empty'?{sessions:[],week:[null,null,null,null,null,null,null]}:(tv==='full'?tplFull():(()=>{const x=tplJoaquim();x.sessions.forEach(s=>s.ex.forEach(e=>{e.w=0;e.note=''}));return x})());
+  const tv=t==='j'?'':$('#nT').value;const tp=t==='j'?tplJoaquim():tv==='empty'||!TPLB[tv]?{sessions:[],week:[null,null,null,null,null,null,null]}:TPLB[tv].b();
   const id=rid();
   const p={type:'profile',id,name,age:parseInt($('#nA').value)||0,height:h,weight:w,sex:$('#nS').value,goal:$('#nG').value,act:1.55,gym:$('#nY').value.trim(),color:t==='j'?'#ff6a2b':COLORS[profiles().length%COLORS.length],sessions:tp.sessions,week:tp.week,body:[{d:dk(),w}],created:Date.now()};
   put('p-'+id,p);closeSheet();openProf(id);
@@ -2327,6 +2380,10 @@ const A={
   chgToday:()=>{const D=LD(),i=dow(pd(D));sheet(head('Séance · '+dayLbl(D),DAYS[i]+' : choisis la séance faite ou prévue')+P.sessions.map(s=>`<button class="pcard" style="margin-bottom:10px" data-a="setToday" data-s="${s.id}"><div class="pav" style="background:var(--sun);width:44px;height:44px;font-size:18px">${esc(s.code)}</div><div class="t">${esc(s.name)}</div></button>`).join('')+`<button class="pcard" style="margin-bottom:10px" data-a="setToday" data-s=""><div class="pav" style="background:#2a2a36;color:#fff;width:44px;height:44px;font-size:14px">Zz</div><div class="t">Repos</div></button><label class="row" style="gap:10px;padding:8px 2px;font-size:15px"><input type="checkbox" id="chgAll" style="width:22px;height:22px;flex:none"> Garder ce choix tous les ${DAYS[i].toLowerCase()}s</label>`)},
   setToday:el=>{const sid=el.dataset.s||'',D=LD(),d=getDay(D);d.sess=sid;saveDay(d);const all=$('#chgAll');if(all&&all.checked){P.week[dow(pd(D))]=sid||null;saveP()}if(sid)ui.sess=sid;closeSheet();render();const ss=sessById(sid);if(ss)gta('Nouvelle mission',ss.name+' · '+dayLbl(D).toLowerCase());else toast('Repos · '+dayLbl(D).toLowerCase())},
   gseg:el=>{ui.gseg=el.dataset.k;render()},
+  tplSheet:()=>tplSheet(),
+  useTpl:el=>{const id=el.dataset.id;if(P.sessions.length&&!confirm(id==='empty'?'Vider ton programme actuel ?':'Remplacer ton programme actuel par « '+TPLB[id].n+' » ? Ton historique de séances est gardé.'))return;applyTpl(id)},
+  askProg:()=>{const R=progReview();ui.tab='coach';sendChat('Analyse mon programme et améliore-le',{extra:`BILAN AUTOMATIQUE DU PROGRAMME (séries prévues par semaine / volume conseillé, et nombre de jours où le muscle est travaillé) : ${R.rows.map(r=>MUS[r.k][0]+' '+r.v+'/'+r.t+' ('+r.f+'x)').join(', ')}. Alertes : ${R.tips.map(x=>x[1]).join(' | ')||'aucune'}.
+Donne d'abord un avis en 2 phrases, puis les changements concrets (exos à ajouter, retirer ou déplacer, séries), en gardant ses jours de repos et ses préférences. Ensuite applique-les avec tes outils (edit_session, create_session) seulement s'il est d'accord : demande-lui « Je l'applique ? ».`})},
   pseg:el=>{ui.pseg=el.dataset.k;render()},
   busy:el=>{closeSheet();ui.tab='gym';ui.gseg='alt';ui.altEx=el.dataset.id;render();scrollTo(0,0)},
   doAlt:el=>{sheetCtx=null;exSheet('lib:'+el.dataset.id)},
