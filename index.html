@@ -712,14 +712,14 @@ const TPLS=[
 const TPLB={};TPLS.forEach(t=>TPLB[t.id]=t);
 /* bilan du programme : séries par muscle et par semaine, fréquence, repos */
 function progReview(){const set={},freq={},dir={};for(const k in MUS){set[k]=0;freq[k]=0;dir[k]=0}
-  P.week.forEach(sid=>{const ss=sessById(sid);if(!ss)return;const day={};ss.ex.forEach(e=>{const id=e.lib,zn=ZONE[id],z=MZ[zn];if(!z)return;const n=num(e.sets)||0;day[z]=(day[z]||0)+n;dir[z]+=n;const sc=Object.assign({},SECM[zn]||{},SECK[id]||{});for(const m in sc)if(m!==z)day[m]=(day[m]||0)+n*sc[m]});
+  P.week.forEach(sid=>{const ss=sessById(sid);if(!ss)return;const day={};ss.ex.forEach(e=>{const id=e.lib,w=mw(id);if(!w)return;const n=num(e.sets)||0;dir[prim(id)]+=n;for(const m in w)day[m]=(day[m]||0)+n*w[m]});
     for(const m in day){set[m]+=day[m];if(day[m]>=2)freq[m]++}});
   const rows=Object.keys(MUS).map(k=>{const t=MUS[k][1],v=Math.round(set[k]*2)/2,r=v/t;return{k,v,t,f:freq[k],st:v===0?'zero':r<.7?'low':dir[k]>t*1.8?'high':'ok'}});
   const tips=[],nTr=P.week.filter(Boolean).length;let run=0,maxRun=0;for(let i=0;i<14;i++){if(P.week[i%7]){run++;maxRun=Math.max(maxRun,run)}else run=0}
   if(!nTr)tips.push(['warn','Aucune séance au planning : touche un jour pour en placer une.']);
   if(nTr===7)tips.push(['warn','Aucun jour de repos : garde au moins 1 jour off pour récupérer.']);else if(nTr<=5&&maxRun>3)tips.push(['warn',`${maxRun} jours d'entraînement d'affilée : place un repos au milieu pour mieux récupérer.`]);
   P.sessions.forEach(ss=>{const n=ss.ex.reduce((a,e)=>a+(num(e.sets)||0),0);if(P.week.includes(ss.id)&&n>28)tips.push(['warn',`${ss.name} : ${n} séries, c'est long (plus de 1 h 30). Vise 16 à 25 séries.`])});
-  const big=['pecs','dorsaux','quads','ischios','epaules','fessiers'];
+  const big=['pecsM','dorsaux','quads','ischios','epLat','fessG'];
   rows.filter(r=>r.st==='zero'&&MUS[r.k][1]>=6).forEach(r=>tips.push(['add',`${MUS[r.k][0]} : jamais travaillés. Ajoute au moins ${Math.ceil(r.t/2)} séries par semaine.`]));
   rows.filter(r=>r.st==='low').forEach(r=>tips.push(['add',`${MUS[r.k][0]} : ${f1(r.v)} séries par semaine, vise ${r.t} (+${f1(r.t-r.v)}).`]));
   rows.filter(r=>r.st==='high').forEach(r=>tips.push(['cut',`${MUS[r.k][0]} : ${f1(r.v)} séries par semaine, c'est beaucoup (dont ${f1(dir[r.k])} en direct). Au-delà de ${Math.round(r.t*1.8)} séries directes, la récupération en pâtit.`]));
@@ -760,7 +760,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=54; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=55; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1145,7 +1145,7 @@ let mvRaf=null,mvLast=0;function mvLoop(){const svgs=document.querySelectorAll('
 function mvThumbs(){document.querySelectorAll('svg[data-movs]').forEach(s=>{if(!s.dataset.done){s.dataset.mov=s.dataset.movs;mvDraw(s,.6);delete s.dataset.mov;s.dataset.done=1}})}
 function mvStart(){mvThumbs();if(!mvRaf&&document.querySelector('svg[data-mov]'))mvRaf=requestAnimationFrame(mvLoop)}
 
-function exMus(id){const zn=ZONE[id],pr=MZ[zn],sec=new Set();const sc=Object.assign({},SECM[zn]||{},SECK[id]||{});for(const m in sc)if(sc[m]>=.5&&m!==pr)sec.add(m);return{pr,sec}}
+function exMus(id){const pr=prim(id),sec=new Set(),w=mw(id)||{};for(const m in w)if(w[m]>=.5&&m!==pr)sec.add(m);return{pr,sec}}
 let mvSpeed=1,mvPaused=false,mvT0=0,mvAcc=0;
 function vidSheet(id){const k=MOVE_OF[id],x=LB[id];if(!k||!x)return;const {pr,sec}=exMus(id),col=m=>m===pr?'#ff1f3d':sec.has(m)?'#ff8f8f':'#f4f4f7';
   const B=bodySvgs(col,'#f4f4f7','stroke="#a3a3b2" stroke-width="1" stroke-linejoin="round"');mvPaused=false;
@@ -1711,88 +1711,73 @@ const SUGG=["Fais le bilan de ma semaine","Qu'est-ce qu'il me manque aujourd'hui
 /* ---------- profil & muscles ---------- */
 const GYMS=['Fitness Park','Basic-Fit','On Air','Keep Cool','L\'Orange Bleue','Neoness','Magic Form','Movida','Club Med Gym','Wellness Sport Club','CMG Sports Club','Episod','Salle municipale'];
 const okBan=v=>typeof v==='string'&&v.length<420000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
-const MZ={pec:'pecs',pech:'pecs',pecf:'pecs',pecb:'pecs',lat:'dorsaux',latf:'dorsaux',row:'dos',lomb:'lombaires',dant:'epaules',dlat:'epaules',dpost:'arriere',trap:'traps',bic:'biceps',brach:'biceps',trilat:'triceps',trilong:'triceps',quad:'quads',ischio:'ischios',ischioh:'ischios',glute:'fessiers',gmed:'fessiers',add:'adducteurs',gastro:'mollets',sol:'mollets',absh:'abdos',absb:'abdos',core:'abdos',obl:'obliques'};
-const MUS={pecs:['Pectoraux',10],dorsaux:['Dorsaux',10],dos:['Milieu du dos',8],lombaires:['Lombaires',4],epaules:['Épaules',8],arriere:['Arrière d\'épaule',6],traps:['Trapèzes',4],biceps:['Biceps',8],triceps:['Triceps',8],avantbras:['Avant-bras',4],quads:['Quadriceps',10],ischios:['Ischios',8],fessiers:['Fessiers',8],adducteurs:['Adducteurs',4],mollets:['Mollets',6],abdos:['Abdos',8],obliques:['Obliques',4]};
-const SECM={lat:{biceps:.5,avantbras:.3},latf:{triceps:.3},row:{biceps:.5,arriere:.5,traps:.5,avantbras:.3},pec:{triceps:.5,epaules:.3},pech:{epaules:.5,triceps:.5},pecb:{triceps:.7},dant:{triceps:.5,traps:.3},dlat:{traps:.3},dpost:{traps:.3},bic:{avantbras:.3},brach:{avantbras:1},quad:{fessiers:.5},glute:{ischios:.3},ischio:{fessiers:.3},core:{obliques:.5,lombaires:.3},absb:{obliques:.3}},SECK={chinups:{biceps:1},'lying-leg-raise':{abdos:0}};
+/* chaque exercice compte 1 série pour le muscle visé, ½ pour ceux qui aident vraiment, ¼ pour ceux qui stabilisent */
+const MUS={pecsH:['Pecs haut',6],pecsM:['Pecs milieu',6],pecsB:['Pecs bas',4],epAv:['Épaules avant',4],epLat:['Épaules côté',6],arriere:['Épaules arrière',6],traps:['Trapèzes',4],dorsaux:['Dorsaux',8],dos:['Milieu du dos',6],lombaires:['Lombaires',4],biceps:['Biceps',6],brachial:['Brachial',4],triLat:['Triceps côté',6],triLong:['Triceps long chef',4],avantbras:['Avant-bras',4],quads:['Quadriceps',10],ischios:['Ischios',8],fessG:['Grand fessier',6],fessM:['Moyen fessier',4],adducteurs:['Adducteurs',4],mollets:['Mollets',6],absH:['Abdos haut',4],absB:['Abdos bas',4],obliques:['Obliques',4]};
+const ZW={pec:{pecsM:1,pecsH:.5,pecsB:.5,epAv:.5,triLat:.5},pech:{pecsH:1,pecsM:.5,epAv:.5,triLat:.25},pecf:{pecsM:1,pecsH:.5,pecsB:.5},pecb:{pecsB:1,pecsM:.5,triLat:.5,epAv:.25},
+  lat:{dorsaux:1,dos:.5,biceps:.5,arriere:.25,avantbras:.25},latf:{dorsaux:1,triLong:.25},row:{dos:1,dorsaux:.5,arriere:.5,biceps:.5,traps:.25,avantbras:.25},lomb:{lombaires:1,fessG:.25,ischios:.25},
+  dant:{epAv:1,epLat:.5,triLat:.5,traps:.25},dlat:{epLat:1,traps:.25},dpost:{arriere:1,dos:.5},trap:{traps:1,avantbras:.25},
+  bic:{biceps:1,brachial:.5,avantbras:.25},brach:{brachial:1,biceps:.5,avantbras:.5},trilat:{triLat:1,triLong:.5},trilong:{triLong:1,triLat:.5},
+  quad:{quads:1,fessG:.5,adducteurs:.25},ischio:{ischios:1,mollets:.25},ischioh:{ischios:1,fessG:.5,lombaires:.5},glute:{fessG:1,ischios:.25,fessM:.25},gmed:{fessM:1},add:{adducteurs:1},gastro:{mollets:1},sol:{mollets:1},
+  absh:{absH:1,absB:.25},absb:{absB:1,absH:.25,obliques:.25},core:{absH:.5,absB:.5,obliques:.25},obl:{obliques:1,absH:.25}};
+const KW={'leg-ext':{quads:1},lunges:{quads:1,fessG:.5,fessM:.25},chinups:{dorsaux:1,biceps:.75,dos:.5,brachial:.25},'close-bench':{triLat:1,triLong:.5,pecsM:.5,epAv:.25},'tri-machine':{triLat:1,triLong:.5,pecsB:.25},
+  dips:{pecsB:1,triLat:.5,pecsM:.5,epAv:.25},pushups:{pecsM:1,pecsH:.25,pecsB:.25,triLat:.5,epAv:.25},'side-plank':{obliques:.5,absH:.25},'face-pull':{arriere:1,dos:.5,traps:.25},kickback:{fessG:1,fessM:.25},
+  'ab-wheel':{absH:1,absB:.5,obliques:.25},'hanging-raise':{absB:1,absH:.25,obliques:.25,avantbras:.25},woodchop:{obliques:1},squat:{quads:1,fessG:.5,adducteurs:.25,lombaires:.25}};
+const mw=id=>KW[id]||ZW[ZONE[id]]||null;
+const prim=id=>{const w=mw(id);if(!w)return null;let b=null;for(const m in w)if(!b||w[m]>w[b])b=m;return b};
 /* état d'un muscle = séries des 7 derniers jours, chaque séance perdant du poids jour après jour, comparées au volume conseillé */
 const FRESH=[1,1,.85,.7,.55,.4,.25,.1];
 const fresh=a=>a<0||a>=FRESH.length?0:FRESH[a];
 function muscleSets(){const c={},last={},ses={},T=pd(dk());for(const k in MUS){c[k]=0;ses[k]={}}
-  days().forEach(d=>{const age=Math.round((T-pd(d.date))/864e5);if(age<0)return;const f=fresh(age);for(const key in d.lifts||{}){const n=d.lifts[key].s.length*(key==='plank'||key==='side-plank'?.5:1);if(!n)continue;const zn=ZONE[key],z=MZ[zn];if(!z)continue;
-    const add=(m,x)=>{if(!x)return;if(f>0){c[m]+=n*x*f;ses[m][age]=(ses[m][age]||0)+n*x}if(!last[m]||d.date>last[m])last[m]=d.date};add(z,1);
-    const sc=Object.assign({},SECM[zn]||{},SECK[key]||{});for(const m in sc)if(m!==z)add(m,sc[m])}});
-  const sc={};for(const k in c){const t=MUS[k][1];let best=0;const need=Math.max(2,Math.round(t*.375));for(const a in ses[k])best=Math.max(best,Math.min(1,ses[k][a]/need)*fresh(+a));c[k]=Math.round(c[k]*2)/2;sc[k]=Math.max(c[k]/t,best)}
+  days().forEach(d=>{const age=Math.round((T-pd(d.date))/864e5);if(age<0)return;const f=fresh(age);for(const key in d.lifts||{}){const n=d.lifts[key].s.length;if(!n)continue;const w=mw(key);if(!w)continue;
+    const add=(m,x)=>{if(!x)return;if(f>0){c[m]+=n*x*f;ses[m][age]=(ses[m][age]||0)+n*x}if(x>=.5&&(!last[m]||d.date>last[m]))last[m]=d.date};for(const m in w)add(m,w[m])}});
+  const sc={};for(const k in c){const t=MUS[k][1];let best=0;const need=Math.max(3,Math.round(t*.6));for(const a in ses[k])best=Math.max(best,Math.min(1,ses[k][a]/need)*fresh(+a));c[k]=Math.round(c[k]*2)/2;sc[k]=Math.max(c[k]/t,best)}
   muscleSets.last=last;muscleSets.score=sc;return c}
 const MCOL=['#34343f','#8e1230','#ff1f3d','#ff5a2c','#ff9f1a','#ffd23f','#9be36b','#22d36b'];
 const LVN=['Pas travaillé','Très peu','Pas assez','À retravailler','Ça baisse','Presque','Bien','Au top'];
 const mLvl=k=>{const v=(muscleSets.score||{})[k]||0;return v<=0?0:v<.2?1:v<.4?2:v<.55?3:v<.7?4:v<.85?5:v<1?6:7};
-function musEx(m){const done=new Set(),out=[[],[]];for(const id in LB){const zn=ZONE[id];if(!zn)continue;if(MZ[zn]===m)out[0].push(id);else{const sc=Object.assign({},SECM[zn]||{},SECK[id]||{});if(sc[m]>=.5)out[1].push(id)}}
+function musEx(m){const done=new Set(),out=[[],[]];for(const id in LB){const w=mw(id);if(!w)continue;if(prim(id)===m)out[0].push(id);else if(w[m]>=.5)out[1].push(id)}
   const h=id=>{const x=hist(id);return x.length?x[x.length-1]:null};const row=id=>{const l=h(id);return`<button class="mex" data-a="libInfo" data-id="${id}"><span class="grow"><b>${esc(LB[id].n)}</b><br><small>${esc(LB[id].eq||'')}${l?' · dernière fois '+esc(dShort(l.date))+(l.best?' · '+f1(l.best)+' kg':''):''}</small></span><span class="mute">›</span></button>`};
   return(out[0].length?`<div class="mut">Ciblent directement</div>${out[0].map(row).join('')}`:'')+(out[1].length?`<div class="mut">Travaillent aussi la zone</div>${out[1].map(row).join('')}`:'')}
-function bodySvgs(col,N,st){
+function bodySvgs(col,N,st,K,T){K=K||(()=>'');T=T||(k=>MUS[k][0]);
   const mir=d=>d.replace(/([ML]|Q) ?([\d.]+) ([\d.]+)(?: ([\d.]+) ([\d.]+))?/g,(m,c0,a,b2,c2,d2)=>c2!==undefined?`${c0}${120-a} ${b2} ${120-c2} ${d2}`:`${c0}${120-a} ${b2}`);
-  const K=()=>'';
-  const P2=(d,f,t)=>`<path d="${d}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path><path d="${mir(d)}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path>`;
-  const E2=(cx,cy,rx,ry,f,t)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></ellipse><ellipse cx="${120-cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></ellipse>`;
-  const T=k=>MUS[k][0];
-  const base=`<circle cx="60" cy="17" r="11" fill="${N}" ${st}/><rect x="54" y="26" width="12" height="10" rx="3" fill="${N}" ${st}/>${E2(29,96,5,15,col('avantbras'),T('avantbras'))}${E2(27,116,4,4,N)}${E2(52,232,7,4,N)}`;
+  const P2=(d,k)=>{const f=col(k),t=T(k);return`<path d="${d}" fill="${f}" ${st}${K(k)}><title>${t}</title></path><path d="${mir(d)}" fill="${f}" ${st}${K(k)}><title>${t}</title></path>`};
+  const E2=(cx,cy,rx,ry,k)=>{const f=k?col(k):N,t=k?T(k):'',a=k?K(k):'';return`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${a}><title>${t}</title></ellipse><ellipse cx="${120-cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${a}><title>${t}</title></ellipse>`};
+  const R=(x,y,w,h,k)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="5" fill="${col(k)}" ${st}${K(k)}><title>${T(k)}</title></rect>`;
+  const base=`<circle cx="60" cy="17" r="11" fill="${N}" ${st}/><rect x="54" y="26" width="12" height="10" rx="3" fill="${N}" ${st}/>${E2(29,96,5,15,'avantbras')}${E2(27,116,4,4)}${E2(52,232,7,4)}`;
   const front=`<svg viewBox="0 0 120 242" role="img" aria-label="Muscles de face">${base}
-    ${P2('M46 38 L60 33 L60 40 L50 42 Z',col('traps'),T('traps'))}
-    ${E2(38,46,10,9,col('epaules'),T('epaules'))}
-    ${P2('M48 41 Q56 42 60 43 L60 65 Q50 69 42 61 Q39 49 48 41 Z',col('pecs'),T('pecs'))}
-    ${E2(32,68,6,13,col('biceps'),T('biceps'))}
-    <rect x="50.5" y="67" width="19" height="42" rx="6" fill="${col('abdos')}" ${st}${K(T('abdos'))}><title>${T('abdos')}</title></rect>
-    <path d="M50.5 78 L69.5 78 M50.5 89 L69.5 89 M50.5 99 L69.5 99 M60 68 L60 108" stroke="#0b0b10" stroke-width="1" opacity=".5" pointer-events="none"/>
-    ${P2('M42 64 L49.5 69 L49.5 108 L45 105 Q40 86 42 64 Z',col('obliques'),T('obliques'))}
-    ${P2('M45 112 L58 114 L57 168 Q50 172 45 162 Q41 136 45 112 Z',col('quads'),T('quads'))}
-    ${E2(57,130,2.6,13,col('adducteurs'),T('adducteurs'))}
-    ${E2(51,198,6,22,col('mollets'),T('mollets'))}</svg>`;
+    ${P2('M46 38 L60 33 L60 40 L50 42 Z','traps')}
+    ${E2(34,46,6,9,'epLat')}${E2(42,47,5.5,8,'epAv')}
+    ${P2('M48 41 Q56 42 60 43 L60 50 L41.5 50 Q42 44 48 41 Z','pecsH')}
+    ${P2('M41.5 50 L60 50 L60 58.5 L41 57 Q40.5 53 41.5 50 Z','pecsM')}
+    ${P2('M41 57 L60 58.5 L60 65 Q50 69 42 61 Q41 59 41 57 Z','pecsB')}
+    ${E2(29.5,77,3.2,6,'brachial')}${E2(33,66,5,11,'biceps')}
+    ${R(50.5,67,19,22,'absH')}${R(50.5,89,19,20,'absB')}
+    <path d="M50.5 78 L69.5 78 M50.5 99 L69.5 99 M60 68 L60 108" stroke="#0b0b10" stroke-width="1" opacity=".5" pointer-events="none"/>
+    ${P2('M42 64 L49.5 69 L49.5 108 L45 105 Q40 86 42 64 Z','obliques')}
+    ${P2('M45 112 L58 114 L57 168 Q50 172 45 162 Q41 136 45 112 Z','quads')}
+    ${E2(57,130,2.6,13,'adducteurs')}
+    ${E2(51,198,6,22,'mollets')}</svg>`;
   const back=`<svg viewBox="0 0 120 242" role="img" aria-label="Muscles de dos">${base}
-    ${P2('M45 38 L60 31 L60 50 L53 50 Z',col('traps'),T('traps'))}
-    ${E2(38,46,10,9,col('arriere'),T('arriere'))}
-    ${P2('M53 50 L60 50 L60 66 L55 64 Z',col('dos'),T('dos'))}
-    ${P2('M46 52 L53 51 L55 64 L60 67 L60 92 Q49 90 43 78 Q41 62 46 52 Z',col('dorsaux'),T('dorsaux'))}
-    <rect x="52" y="92" width="16" height="17" rx="5" fill="${col('lombaires')}" ${st}${K(T('lombaires'))}><title>${T('lombaires')}</title></rect>
-    ${E2(32,68,6,13,col('triceps'),T('triceps'))}
-    ${E2(52.5,120,8.5,10,col('fessiers'),T('fessiers'))}
-    ${P2('M45 131 L58 132 L57 168 Q50 172 45 162 Q42 145 45 131 Z',col('ischios'),T('ischios'))}
-    ${E2(51,196,7,20,col('mollets'),T('mollets'))}</svg>`;
+    ${P2('M45 38 L60 31 L60 50 L53 50 Z','traps')}
+    ${E2(34,46,6,9,'epLat')}${E2(40,47,6,8,'arriere')}
+    ${P2('M53 50 L60 50 L60 66 L55 64 Z','dos')}
+    ${P2('M46 52 L53 51 L55 64 L60 67 L60 92 Q49 90 43 78 Q41 62 46 52 Z','dorsaux')}
+    ${R(52,92,16,17,'lombaires')}
+    ${E2(29.5,66,3.6,11,'triLat')}${E2(34,67,4.2,12,'triLong')}
+    ${E2(53,122,8,9.5,'fessG')}${E2(46,110,4.5,4.5,'fessM')}
+    ${P2('M45 131 L58 132 L57 168 Q50 172 45 162 Q42 145 45 131 Z','ischios')}
+    ${E2(51,196,7,20,'mollets')}</svg>`;
   return{front,back}}
 function bodyMap(){const c=muscleSets(),col=k=>MCOL[mLvl(k)],N='#25252e',st='stroke="#0b0b10" stroke-width="1.2" stroke-linejoin="round"';
-  const mir=d=>d.replace(/([ML]|Q) ?([\d.]+) ([\d.]+)(?: ([\d.]+) ([\d.]+))?/g,(m,c0,a,b2,c2,d2)=>c2!==undefined?`${c0}${120-a} ${b2} ${120-c2} ${d2}`:`${c0}${120-a} ${b2}`);
-  const K=t=>{const k=Object.keys(MUS).find(x=>t&&t.startsWith(MUS[x][0]+' :'));return k?` data-a="mus" data-k="${k}" style="cursor:pointer"${ui.mus===k?' stroke="#fff" stroke-width="2.2"':''}`:''};
-  const P2=(d,f,t)=>`<path d="${d}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path><path d="${mir(d)}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path>`;
-  const E2=(cx,cy,rx,ry,f,t)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></ellipse><ellipse cx="${120-cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></ellipse>`;
-  const T=k=>MUS[k][0]+' : '+c[k]+' séries';
-  const base=`<circle cx="60" cy="17" r="11" fill="${N}" ${st}/><rect x="54" y="26" width="12" height="10" rx="3" fill="${N}" ${st}/>${E2(29,96,5,15,col('avantbras'),T('avantbras'))}${E2(27,116,4,4,N)}${E2(52,232,7,4,N)}`;
-  const front=`<svg viewBox="0 0 120 242" role="img" aria-label="Muscles de face">${base}
-    ${P2('M46 38 L60 33 L60 40 L50 42 Z',col('traps'),T('traps'))}
-    ${E2(38,46,10,9,col('epaules'),T('epaules'))}
-    ${P2('M48 41 Q56 42 60 43 L60 65 Q50 69 42 61 Q39 49 48 41 Z',col('pecs'),T('pecs'))}
-    ${E2(32,68,6,13,col('biceps'),T('biceps'))}
-    <rect x="50.5" y="67" width="19" height="42" rx="6" fill="${col('abdos')}" ${st}${K(T('abdos'))}><title>${T('abdos')}</title></rect>
-    <path d="M50.5 78 L69.5 78 M50.5 89 L69.5 89 M50.5 99 L69.5 99 M60 68 L60 108" stroke="#0b0b10" stroke-width="1" opacity=".5" pointer-events="none"/>
-    ${P2('M42 64 L49.5 69 L49.5 108 L45 105 Q40 86 42 64 Z',col('obliques'),T('obliques'))}
-    ${P2('M45 112 L58 114 L57 168 Q50 172 45 162 Q41 136 45 112 Z',col('quads'),T('quads'))}
-    ${E2(57,130,2.6,13,col('adducteurs'),T('adducteurs'))}
-    ${E2(51,198,6,22,col('mollets'),T('mollets'))}</svg>`;
-  const back=`<svg viewBox="0 0 120 242" role="img" aria-label="Muscles de dos">${base}
-    ${P2('M45 38 L60 31 L60 50 L53 50 Z',col('traps'),T('traps'))}
-    ${E2(38,46,10,9,col('arriere'),T('arriere'))}
-    ${P2('M53 50 L60 50 L60 66 L55 64 Z',col('dos'),T('dos'))}
-    ${P2('M46 52 L53 51 L55 64 L60 67 L60 92 Q49 90 43 78 Q41 62 46 52 Z',col('dorsaux'),T('dorsaux'))}
-    <rect x="52" y="92" width="16" height="17" rx="5" fill="${col('lombaires')}" ${st}${K(T('lombaires'))}><title>${T('lombaires')}</title></rect>
-    ${E2(32,68,6,13,col('triceps'),T('triceps'))}
-    ${E2(52.5,120,8.5,10,col('fessiers'),T('fessiers'))}
-    ${P2('M45 131 L58 132 L57 168 Q50 172 45 162 Q42 145 45 131 Z',col('ischios'),T('ischios'))}
-    ${E2(51,196,7,20,col('mollets'),T('mollets'))}</svg>`;
+  const K=k=>` data-a="mus" data-k="${k}" style="cursor:pointer"${ui.mus===k?' stroke="#fff" stroke-width="2.2"':''}`;
+  const {front,back}=bodySvgs(col,N,st,K,k=>MUS[k][0]+' : '+f1(c[k])+' séries');
   const ks=Object.keys(MUS),LV=LVN,grp=[7,6,5,4,3,2,1,0].map(l=>[l,ks.filter(k=>mLvl(k)===l)]).filter(g=>g[1].length);
   const sel=ui.mus&&MUS[ui.mus]?ui.mus:null,sl=sel?mLvl(sel):0;
   return`<div class="body2"><div>${front}<div class="lbl">Face</div></div><div>${back}<div class="lbl">Dos</div></div></div>
   <div class="mleg">${[7,6,5,4,3,2,1,0].map(l=>`<span><i style="background:${MCOL[l]}${l?'':';border:1px solid #555'}"></i>${LVN[l]}</span>`).join('')}</div>
   <div class="card" style="margin:10px 0 0;padding:12px 14px;background:var(--card2);${sel?`border-color:${MCOL[sl]}`:''}">${sel?`<div class="row"><span style="width:12px;height:12px;border-radius:4px;background:${MCOL[sl]};flex:none"></span><b class="grow">${MUS[sel][0]}</b><span class="num">${f1(c[sel])} / ${MUS[sel][1]} séries</span></div><div class="mute" style="font-size:13px;margin-top:4px">${LV[sl]} · état ${f0(Math.min(100,((muscleSets.score||{})[sel]||0)*100))} %${(()=>{const L=muscleSets.last[sel];if(!L)return ' : pas travaillé ces derniers jours.';const a=Math.round((pd(dk())-pd(L))/864e5);return ' · dernier entraînement '+(a===0?"aujourd'hui":a===1?'hier':'il y a '+a+' jours')+'.'+(a<=1?' En récupération, laisse-le souffler 48 h.':a===2?' Idéal pour le retravailler aujourd\'hui ou demain.':' Retravaille-le vite pour remonter.')})()}${c[sel]<MUS[sel][1]?' Cette semaine : encore '+f1(Math.max(0,MUS[sel][1]-c[sel]))+' série'+(MUS[sel][1]-c[sel]>1?'s':'')+' pour le volume conseillé.':''}</div>${musEx(sel)?`<div class="mexl">${musEx(sel)}</div>`:''}`:'<div class="mute" style="font-size:13px">Touche un muscle pour voir son nom et ses séries.</div>'}</div>
   ${grp.map(([l,list])=>`<div style="font-weight:700;margin-top:12px;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${MCOL[l]}${l?'':';border:1px solid #555'}"></span>${LV[l]}${l===3?'s':l===0?'s':''}</div><div class="mrow">${list.map(k=>`<span data-a="mus" data-k="${k}" style="cursor:pointer">${MUS[k][0]} · ${f1(c[k])}/${MUS[k][1]}</span>`).join('')}</div>`).join('')}
-  <div class="mute" style="font-size:12px;margin-top:10px">Une bonne séance met le muscle au vert : 4 séries pour les pecs, dorsaux et quadriceps, 3 pour le milieu du dos, les épaules, les bras, les ischios, les fessiers et les abdos, 2 pour les plus petits (lombaires, trapèzes, arrière d'épaule, avant-bras, mollets, adducteurs, obliques). Ensuite il redescend doucement : vert le jour même et le lendemain, vert clair à 2 jours, jaune à 3 jours, orange à 4 jours, rouge au-delà, gris après une semaine. Les chiffres (ex. 5/10) sont tes séries de la semaine comparées au volume conseillé.</div>`}
+  <div class="mute" style="font-size:12px;margin-top:10px">Chaque exercice compte 1 série pour le muscle visé, ½ pour ceux qui aident vraiment (ex. développé couché : ½ pour le haut et le bas des pecs, l\'avant d\'épaule et les triceps) et ¼ pour ceux qui stabilisent. Un muscle passe au vert avec 3 à 6 séries directes dans la séance selon sa taille (un muscle qui ne fait qu'aider reste donc orange ou jaune), puis redescend doucement : vert clair à 2 jours, jaune à 3, orange à 4, rouge au-delà, gris après une semaine. Les chiffres (ex. 5/10) sont tes séries de la semaine comparées au volume conseillé.</div>`}
 let crop=null;
 function cropOpen(file,kind){const url=URL.createObjectURL(file),img=new Image();
   img.onerror=()=>{URL.revokeObjectURL(url);toast('Image illisible')};
@@ -1957,7 +1942,7 @@ function rChat(){
   ${c.msgs.length?'<button class="lnk" data-a="clearChat" style="font-size:13px">Effacer la conversation</button>':''}`;
 }
 function todayStatus(){const D=dk(),td=getDay(D),ts=sessById(todayS(D)),done=Object.entries(td.lifts||{}).filter(([,l])=>l.s&&l.s.length);
-  const zones=[...new Set(done.map(([k])=>MUS[MZ[ZONE[k]]]?MUS[MZ[ZONE[k]]][0]:null).filter(Boolean))];
+  const zones=[...new Set(done.map(([k])=>MUS[prim(k)]?MUS[prim(k)][0]:null).filter(Boolean))];
   const h=td.upd?Math.max(0,Math.round((Date.now()-td.upd)/36e5*10)/10):null;
   let next=null;for(let i=1;i<=7;i++){const d2=addD(D,i),x=sessById(todayS(d2));if(x){next=DAYS[dow(pd(d2))]+' '+d2+' ('+x.code+' '+x.name+')';break}}
   const prev=ts?ts.ex.length:0,nd=ts?ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length:0;
