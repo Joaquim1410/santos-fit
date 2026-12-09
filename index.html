@@ -601,7 +601,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=30;
+const APPV=32; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1031,7 +1031,7 @@ function progress(){
   return{ev,st,unl,wk,pts,L:level(pts)};
 }
 function titlesOf(G){return RANKS.map((n,i)=>({n,ok:i<G.L.n,req:tierLbl(i+1)})).concat(BADGES.map(b=>({n:b.t,ok:!!G.unl[b.id],req:'Badge '+b.n})))}
-const OLDT={'grosse merde':0},fixT=t=>{t=String(t||'').slice(0,40);const i=OLDT[t.toLowerCase()];return i===undefined?t:RANKS[i]};
+let VT=null;const fixT=(t,lv)=>{t=String(t||'').trim().slice(0,40);VT=VT||new Set(RANKS.concat(BADGES.map(b=>b.t)));if(!t||VT.has(t))return t;return RANKS[Math.min(RANKS.length,Math.max(1,Math.round(num(lv))||1))-1]};
 function curTitle(G){const t=titlesOf(G).find(x=>x.ok&&x.n===P.title);return t?t.n:G.L.rank}
 const frameOk=(f,G)=>f.lvl?G.L.n>=f.lvl:f.badge?!!G.unl[f.badge]:true;
 const hexIcon=(b,ok)=>{const ini=b.n.split(/\s+/).filter(w=>w.length>2).slice(0,2).map(w=>w[0].toUpperCase()).join('')||b.n[0];
@@ -1108,7 +1108,7 @@ function summary(p){return withP(p,()=>{const G=progress(),k=wkKey(dk()),lifts={
   const prog=(p.sessions||[]).slice(0,7).map(s=>({n:String(s.name||'').slice(0,30),e:(s.ex||[]).slice(0,12).map(e=>String(exName(e)).slice(0,40))}));
   return{pid:String(p.id||''),name:String(p.name||'?').slice(0,24),color:okCol(p.color),thumb:okImg(p.thumb),frame:FR.includes(p.frame)?p.frame:'none',title:curTitle(G),lvl:G.L.n,pts:G.pts,wk:G.ev.filter(e=>e.d>=k).reduce((a,e)=>a+e.p,0),sess:s30,pr:G.st.pr,lifts,recent,prog}})}
 function cleanEntry(e){const lifts={};if(e&&e.lifts&&typeof e.lifts==='object')for(const k in e.lifts)if(LB[k]){const v=num(e.lifts[k]);if(v>0&&v<1000)lifts[k]=v}
-  return{pid:String((e&&e.pid)||'').slice(0,40),name:String((e&&e.name)||'?').slice(0,24),color:okCol(e&&e.color),thumb:okImg(e&&e.thumb),frame:FR.includes(e&&e.frame)?e.frame:'none',title:fixT(e&&e.title),lvl:Math.max(1,Math.round(num(e&&e.lvl))),pts:num(e&&e.pts),wk:num(e&&e.wk),sess:num(e&&e.sess),pr:num(e&&e.pr),lifts,
+  return{pid:String((e&&e.pid)||'').slice(0,40),name:String((e&&e.name)||'?').slice(0,24),color:okCol(e&&e.color),thumb:okImg(e&&e.thumb),frame:FR.includes(e&&e.frame)?e.frame:'none',title:fixT(e&&e.title,e&&e.lvl),lvl:Math.max(1,Math.round(num(e&&e.lvl))),pts:num(e&&e.pts),wk:num(e&&e.wk),sess:num(e&&e.sess),pr:num(e&&e.pr),lifts,
     recent:Array.isArray(e&&e.recent)?e.recent.slice(0,6).map(d=>({d:/^\d{4}-\d{2}-\d{2}$/.test(d&&d.d)?d.d:'',n:Str(d&&d.n,30),l:Arr(d&&d.l,10).map(l=>({n:Str(l&&l.n,40),s:Arr(l&&l.s,8).map(x=>({w:Math.min(999,Math.max(0,num(x&&x.w))),r:Math.min(999,Math.max(0,num(x&&x.r)))}))}))})).filter(d=>d.d):null,
     prog:Arr(e&&e.prog,7).map(s=>({n:Str(s&&s.n,30),e:Arr(s&&s.e,12).map(x=>Str(x,40))}))}}
 const Str=(v,n)=>typeof v==='string'?v.slice(0,n):'',Arr=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
@@ -1488,7 +1488,7 @@ function rSocial(){
   const feed=ui.feed===null?'<div class="card row" style="justify-content:center;padding:28px"><div class="spin"></div><span class="mute">Chargement du fil…</span></div>'
     :!ui.feed.length?`<div class="card"><div class="empty" style="padding:6px 0">${ui.feedErr?"Impossible de charger le fil. Vérifie ta connexion.":"Aucune publication pour l'instant. Poste la première : une photo de ta séance, un record, un message."}</div></div>`
     :ui.feed.map(p0=>{const p=live(p0),likes=Array.isArray(p.likes)?p.likes:[],liked=likes.includes(uid),mine=p.uid===uid,img=okPost(p.img),open=ui.open[p.id],cms=ui.cm[p.id];
-      return`<article class="card post"><div class="row" style="gap:12px"><div class="row grow" data-a="seeUser" data-u="${esc(p.uid||'')}" data-p="${esc(p.pid||'')}" role="button" style="gap:12px;cursor:pointer;min-width:0">${avHtml(p,42)}<div class="grow" style="min-width:0"><div style="font-weight:700">${esc(String(p.name||'?').slice(0,24))}</div><div class="mute" style="font-size:12.5px">${tierChip(Math.max(1,Math.round(num(p.lvl))))} ${esc(fixT(p.title))} · ${esc(ago(num(p.ts)))}</div></div></div>${mine?`<button class="x" data-a="postDel" data-id="${esc(p.id)}" aria-label="Supprimer la publication">✕</button>`:''}</div>
+      return`<article class="card post"><div class="row" style="gap:12px"><div class="row grow" data-a="seeUser" data-u="${esc(p.uid||'')}" data-p="${esc(p.pid||'')}" role="button" style="gap:12px;cursor:pointer;min-width:0">${avHtml(p,42)}<div class="grow" style="min-width:0"><div style="font-weight:700">${esc(String(p.name||'?').slice(0,24))}</div><div class="mute" style="font-size:12.5px">${tierChip(Math.max(1,Math.round(num(p.lvl))))} ${esc(fixT(p.title,p.lvl))} · ${esc(ago(num(p.ts)))}</div></div></div>${mine?`<button class="x" data-a="postDel" data-id="${esc(p.id)}" aria-label="Supprimer la publication">✕</button>`:''}</div>
       ${p.text?`<div class="txt">${esc(String(p.text).slice(0,1000))}</div>`:''}${img?`<img class="ph" src="${img}" alt="Photo de ${esc(String(p.name||''))}" loading="lazy">`:''}
       <div class="pact"><button class="${liked?'lk':''}" data-a="postLike" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="J'aime"><svg viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 15 12 20.5 12 20.5z"/></svg>${likes.length||''}</button>
       <button data-a="postCm" data-id="${esc(p.id)}" aria-expanded="${!!open}" aria-label="Commentaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>${num(p.nc)>0?num(p.nc):''}</button></div>
@@ -1925,15 +1925,32 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden
 (()=>{let x0=null,y0=0;
   addEventListener('touchstart',e=>{const m=e.target.closest('.mission[data-swd],.tdl');if(!m||e.touches.length>1||e.target.closest('input,textarea')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
   addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const b=document.createElement('button');b.dataset.d=dx<0?1:-1;A.lday(b)}},{passive:true})})();
+/* ---------- mise à jour automatique ---------- */
+const AUTOUP=!(window.__host&&window.__host.use);
+async function newVer(){if(!AUTOUP)return 0;try{const r=await Promise.race([fetch('sw.js?t='+Date.now(),{cache:'no-store'}),tmo(3000)]);if(!r||!r.ok)return 0;const m=(await r.text()).match(/santosfit-v(\d+)/),v=m?+m[1]:0;return v>APPV?v:0}catch(e){return 0}}
+async function doUpdate(v){
+  try{if(sessionStorage.getItem('sf-up')===String(v))return false;sessionStorage.setItem('sf-up',String(v))}catch(e){}
+  try{await Promise.race([Promise.all(Object.keys(tmr).map(k=>{clearTimeout(tmr[k]);delete tmr[k];return flush(k)})),tmo(4000)])}catch(e){}
+  try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
+  try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
+  location.replace(location.pathname+'?v='+v);return true}
+let lastChk=Date.now();
+document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||Date.now()-lastChk<30000)return;lastChk=Date.now();
+  const v=await newVer();if(!v)return;
+  const o=document.createElement('div');o.style.cssText='position:fixed;inset:0;z-index:99999;background:#07070b;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:#fff';
+  o.innerHTML='<div class="spin"></div><div class="hud" style="font-size:22px;letter-spacing:.05em">MISE À JOUR</div><div class="mute" style="font-size:14px">Nouvelle version '+v+' en cours d\'installation…</div>';
+  document.body.appendChild(o);if(!(await doUpdate(v)))o.remove()});
 /* ---------- boot ---------- */
 if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.protocol==='https:'){try{const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
   navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{})}catch(e){}}
 (async()=>{
+  const upP=newVer();
   const t0=performance.now();let ready=false;
   const anim=()=>{const p=Math.min((performance.now()-t0)/2000,1),v=ready?p:Math.min(p,.99);$('#loadPct').textContent=Math.round(v*100)+'%';$('#lbarI').style.width=(v*100).toFixed(1)+'%';if(p>=1&&!ready)$('#loadTxt').textContent='CONNEXION';if(!(p>=1&&ready))requestAnimationFrame(anim)};
   requestAnimationFrame(anim);
   const fonts=document.fonts?Promise.race([document.fonts.ready,tmo(1800)]):null;
+  const nv=await upP;if(nv){$('#loadTxt').textContent='MISE À JOUR';if(await doUpdate(nv))return}
   initSample();
   try{await Promise.all([Promise.race([initStore(),tmo(25000)]),fonts])}catch(e){console.warn(e)}ready=true;
   const wait=2000-(performance.now()-t0);if(wait>0)await tmo(wait);
