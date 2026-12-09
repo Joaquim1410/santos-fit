@@ -667,7 +667,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=36; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=37; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -873,6 +873,8 @@ function bonusBlock(D,ts,td){const sk=new Set(ts?ts.ex.map(exKey):[]),bk=Object.
   <form id="bonusF" class="qadd" style="padding:0;${bk.length?'margin-top:8px':''}"><input id="bonusIn" placeholder="Ex : 3x1 min gainage, 3x20 relevés au sol" autocomplete="off" aria-label="Bonus de fin de séance"><button class="btn sm pri" type="submit">Ajouter</button></form><div class="mute" style="font-size:12.5px;margin-top:6px">Écris comme tu parles, je te montre ce que j'ai compris avant de valider.</div></div>`}
 function planOf(e,D=dk()){const h=hist(exKey(e)).filter(x=>x.date<D),last=h[h.length-1];return{sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}}
 function todayCard(ts,td,D=dk()){const fut=D>dk();const rows=ts.ex.map(e=>{const k=exKey(e),x=td.lifts[k],dn=x&&x.s.length,pl=planOf(e,D);
+    if(isCardio(e)){return dn?`<div class="tdx ok"><span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s num">${x.s.map(setLbl).join(' + ')}</div></div><button class="btn sm" data-a="exD" data-id="${e.id}">Modifier</button></div>`
+      :`<div class="tdx"><div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><div class="s">Cardio · ${esc(e.reps)}</div></div><button class="btn sm pri" data-a="exD" data-id="${e.id}" ${fut?"disabled":""}>Noter le cardio</button></div>`}
     if(dn){const w=Math.max(...x.s.map(y=>y.w));return`<div class="tdx ok"><span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s num">${x.s.length} série${x.s.length>1?'s':''} · ${x.s.map(y=>y.r).join('-')} reps${w?' · '+f1(w)+' kg':''}</div></div><button class="btn sm" data-a="exD" data-id="${e.id}">Modifier</button></div>`}
     return`<div class="tdx"><div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><button class="s lnk" data-a="exD" data-id="${e.id}" ${fut?"disabled":""}>${pl.sets} × ${pl.r} reps · détailler</button></div><input class="tdw" id="tw-${e.id}" inputmode="decimal" value="${pl.w?String(pl.w).replace('.',','):''}" placeholder="0" aria-label="Charge pour ${esc(exName(e))}" ${fut?"disabled":""}><span class="mute" style="font-size:13px">kg</span><button class="btn sm pri" data-a="exOk" data-id="${e.id}" ${fut?"disabled":""}>Valider</button></div>`}).join('');
   const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
@@ -886,12 +888,17 @@ function finishDay(D=dk()){const ts=sessById(todayS(D)),td=getDay(D);const ks=Ob
 function quickSheet(){
   const D=LD(),ts=sessById(todayS(D));if(!ts)return;const td=getDay(D);
   const L=ts.ex.filter(e=>!(td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length)).map(e=>{const h=hist(exKey(e)).filter(x=>x.date<D),last=h[h.length-1];
-    return{id:e.id,n:exName(e),sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}});
+    const ls=last&&last.s[last.s.length-1];return{id:e.id,n:exName(e),cardio:isCardio(e),lv:cLvl(exKey(e))==='Niveau',c:(ls&&ls.c)||{},sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}});
   sheetCtx={quick:L};
   sheet(head('Valider ma séance',esc(dayLbl(D))+' · '+esc(ts.name)+' · décoche ce que tu n\'as pas fait, corrige si besoin')+`<div class="card list" style="padding:2px 14px">${L.map((x,i)=>`<div class="item" style="flex-wrap:wrap;gap:8px"><label class="row grow" style="gap:10px"><input type="checkbox" id="qc${i}" checked style="width:22px;height:22px;flex:none"><span class="t">${esc(x.n)}</span></label>
-    <div class="row" style="gap:6px;width:100%"><input id="qs${i}" inputmode="numeric" value="${x.sets}" aria-label="Séries" style="width:56px"><span class="mute">×</span><input id="qr${i}" inputmode="numeric" value="${x.r}" aria-label="Répétitions" style="width:60px"><span class="mute">à</span><input id="qw${i}" inputmode="decimal" value="${x.w?String(x.w).replace('.',','):''}" placeholder="0" aria-label="Charge" style="width:72px"><span class="mute">kg</span></div></div>`).join('')}</div>
+    ${x.cardio?`<div class="row" style="gap:6px;width:100%;flex-wrap:wrap"><input id="qr${i}" inputmode="decimal" value="${x.r}" aria-label="Minutes" style="width:56px"><span class="mute">min</span><input id="qv${i}" inputmode="decimal" value="${x.c.v?String(x.c.v).replace('.',','):''}" placeholder="vit." aria-label="Vitesse" style="width:60px"><span class="mute">km/h</span><input id="qi${i}" inputmode="decimal" value="${x.c.i?String(x.c.i).replace('.',','):''}" placeholder="${x.lv?'niv.':'incl.'}" aria-label="${x.lv?'Niveau':'Inclinaison'}" style="width:56px"><span class="mute">${x.lv?'niv.':'%'}</span></div></div>`:`<div class="row" style="gap:6px;width:100%"><input id="qs${i}" inputmode="numeric" value="${x.sets}" aria-label="Séries" style="width:56px"><span class="mute">×</span><input id="qr${i}" inputmode="numeric" value="${x.r}" aria-label="Répétitions" style="width:60px"><span class="mute">à</span><input id="qw${i}" inputmode="decimal" value="${x.w?String(x.w).replace('.',','):''}" placeholder="0" aria-label="Charge" style="width:72px"><span class="mute">kg</span></div></div>`}`).join('')}</div>
   <button class="btn" style="width:100%;margin-top:12px" data-a="quickSave">Tout valider</button>`);
 }
+const CARDIO_RX=/tapis|marche|course|courir|footing|running|velo|vélo|elliptique|rameur|stair|escalier|cardio|corde a sauter|corde à sauter|spinning|natation|nage/i;
+const isCardio=e=>{const k=typeof e==='string'?e:exKey(e),l=LB[k];if(l)return l.g==='cardio'&&k!=='burpees';return typeof e==='object'&&CARDIO_RX.test(String(e.name||''))};
+const cLvl=k=>k==='bike'||k==='rower'||/velo|vélo|elliptique|rameur|spinning/i.test(String(k))?'Niveau':'Inclinaison (%)';
+function setLbl(x){if(x&&x.c){const c=x.c,a=[f0(x.r)+' min'];if(c.v)a.push(f1(c.v)+' km/h');if(c.i)a.push((c.l?'niv. ':'')+f1(c.i)+(c.l?'':' %'));if(c.d)a.push(f1(c.d)+' km');if(c.k)a.push(f0(c.k)+' kcal');return a.join(' · ')}return x.w?f1(x.w)+' kg × '+x.r:x.r+' reps'}
+function cardioSave(k,n,date,c){const d=getDay(date);d.lifts[k]=d.lifts[k]||{n,s:[]};d.lifts[k].s.push({w:0,r:Math.max(1,Math.round(c.min)),c:{v:num(c.v)||0,i:num(c.i)||0,l:c.l?1:0,d:num(c.d)||0,k:num(c.k)||0}});saveDay(d);return d}
 function findEx(id){if(String(id).startsWith('lib:')){const l=id.slice(4);if(!LB[l])return null;return{s:null,e:{id,lib:l,sets:3,reps:LB[l].g==='abdos'?'12-15':'10-12',rest:90,w:0,note:''}}}for(const s of P.sessions)for(const e of s.ex)if(e.id===id)return{s,e};return null}
 function exSheet(id){
   const f=findEx(id);if(!f)return;const{e}=f,k=exKey(e),lb=LB[e.lib],h=hist(k);
@@ -900,7 +907,7 @@ function exSheet(id){
   const d=getDay(date),cur=(d.lifts[k]&&d.lifts[k].s)||[];
   const lastSet=cur[cur.length-1]||(h.length?h[h.length-1].s[0]:null);
   const w=lastSet?lastSet.w:e.w||0,r=lastSet?lastSet.r:parseInt(e.reps)||10;
-  const bw=h.length&&h.every(x=>x.best===0);
+  const cardio=isCardio(e),bw=cardio||(h.length&&h.every(x=>x.best===0));
   const met=bw?'reps':ui.metric;
   const pts=h.map(x=>[x.date,met==='rm'?x.rm:met==='vol'?x.vol:met==='reps'?x.tot:x.best]);
   const best=h.length?Math.max(...h.map(x=>x.best)):0;
@@ -909,16 +916,22 @@ function exSheet(id){
   (e.note?`<p class="mute" style="font-size:14px;margin:6px 0">${esc(e.note)}</p>`:'')+
   `<div class="card" style="margin-top:10px;padding:12px">
    ${bw?'':`<div class="seg" style="margin-bottom:8px">${[['best','Charge max'],['rm','1RM estimé'],['vol','Volume']].map(([m,l])=>`<button class="${met===m?'on':''}" data-a="metric" data-m="${m}">${l}</button>`).join('')}</div>`}
-   <div class="fig"><svg data-chart='${esc(JSON.stringify(pts))}' data-unit="${met==='vol'?'kg':met==='reps'?'reps':'kg'}" data-col="${met==='rm'?'#ffd23f':met==='vol'?'#8b5cf6':'#ff6a2b'}"></svg></div>
+   <div class="fig"><svg data-chart='${esc(JSON.stringify(pts))}' data-unit="${cardio?'min':met==='vol'?'kg':met==='reps'?'reps':'kg'}" data-col="${met==='rm'?'#ffd23f':met==='vol'?'#8b5cf6':'#ff6a2b'}"></svg></div>
    ${best?`<div class="mute" style="font-size:13px;margin-top:6px">Record : <b style="color:var(--gold)">${f1(best)} kg</b> · ${h.length} séance${h.length>1?'s':''} enregistrée${h.length>1?'s':''}</div>`:''}
   </div>
-  <div class="row" style="justify-content:space-between"><b style="font-size:17px">Séries du</b><input type="date" id="exDate" value="${date}" max="${dk()}" style="width:auto"></div>
-  <div class="sets">${cur.length?cur.map((x,i)=>`<span class="set num">${i+1}. ${f1(x.w)} kg × ${x.r}<button data-a="delSet" data-i="${i}" aria-label="Supprimer la série">✕</button></span>`).join(''):'<span class="empty" style="padding:4px 0">Pas encore de série ce jour-là.</span>'}</div>
-  <div class="grid2"><div><label class="f" for="inW">Charge (kg)</label><div class="step"><button data-a="bump" data-t="inW" data-v="-2.5">−</button><input id="inW" inputmode="decimal" value="${w}"><button data-a="bump" data-t="inW" data-v="2.5">+</button></div></div>
+  <div class="row" style="justify-content:space-between"><b style="font-size:17px">${cardio?'Fait le':'Séries du'}</b><input type="date" id="exDate" value="${date}" max="${dk()}" style="width:auto"></div>
+  <div class="sets">${cur.length?cur.map((x,i)=>`<span class="set num">${i+1}. ${x.c?setLbl(x):f1(x.w)+' kg × '+x.r}<button data-a="delSet" data-i="${i}" aria-label="Supprimer la série">✕</button></span>`).join(''):'<span class="empty" style="padding:4px 0">Pas encore de série ce jour-là.</span>'}</div>
+  ${cardio?(()=>{const lc=(cur.length?cur[cur.length-1]:(h.length?h[h.length-1].s[h[h.length-1].s.length-1]:null))||{},c=lc.c||{},lv=cLvl(k)==='Niveau';return`<div class="grid2">
+   <div><label class="f" for="cMin">Durée (min)</label><div class="step"><button data-a="bump" data-t="cMin" data-v="-1">−</button><input id="cMin" inputmode="decimal" value="${lc.r||parseInt(e.reps)||15}"><button data-a="bump" data-t="cMin" data-v="1">+</button></div></div>
+   <div><label class="f" for="cV">Vitesse (km/h)</label><div class="step"><button data-a="bump" data-t="cV" data-v="-0.5">−</button><input id="cV" inputmode="decimal" value="${c.v?String(c.v).replace('.',','):''}" placeholder="ex. 5,5"><button data-a="bump" data-t="cV" data-v="0.5">+</button></div></div>
+   <div><label class="f" for="cI">${lv?'Niveau / résistance':'Inclinaison (%)'}</label><div class="step"><button data-a="bump" data-t="cI" data-v="-1">−</button><input id="cI" inputmode="decimal" value="${c.i?String(c.i).replace('.',','):''}" placeholder="${lv?'ex. 8':'ex. 12'}"><button data-a="bump" data-t="cI" data-v="1">+</button></div></div>
+   <div><label class="f" for="cD">Distance (km)</label><input id="cD" inputmode="decimal" placeholder="optionnel"></div></div>
+   <label class="f" for="cK">Calories affichées par la machine</label><input id="cK" inputmode="numeric" placeholder="optionnel">
+  <button class="btn pri wide" style="margin-top:12px" data-a="addCardio">Valider le cardio</button>`})():`<div class="grid2"><div><label class="f" for="inW">Charge (kg)</label><div class="step"><button data-a="bump" data-t="inW" data-v="-2.5">−</button><input id="inW" inputmode="decimal" value="${w}"><button data-a="bump" data-t="inW" data-v="2.5">+</button></div></div>
   <div><label class="f" for="inR">Répétitions</label><div class="step"><button data-a="bump" data-t="inR" data-v="-1">−</button><input id="inR" inputmode="numeric" value="${r}"><button data-a="bump" data-t="inR" data-v="1">+</button></div></div></div>
-  <button class="btn pri wide" style="margin-top:12px" data-a="addSet">Valider la série${e.rest?' et lancer le repos':''}</button>
+  <button class="btn pri wide" style="margin-top:12px" data-a="addSet">Valider la série${e.rest?' et lancer le repos':''}</button>`}
   ${e.lib?`<button class="btn wide" style="margin-top:10px" data-a="busy" data-id="${e.lib}">Machine prise ? Voir quoi faire à la place</button>`:''}
-  ${h.length?`<div class="sec" style="margin-top:20px">Historique</div><div class="card list" style="padding:2px 14px">${h.slice().reverse().slice(0,10).map(x=>`<div class="item"><div class="grow"><div class="t" style="text-transform:capitalize">${esc(pd(x.date).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))}</div><div class="s num" style="white-space:normal">${x.s.map(s=>s.w?f1(s.w)+'×'+s.r:s.r+' reps').join(' · ')}</div></div><div class="hud num" style="font-size:20px">${bw?x.tot+' reps':f1(x.best)+' kg'}</div></div>`).join('')}</div>`:''}
+  ${h.length?`<div class="sec" style="margin-top:20px">Historique</div><div class="card list" style="padding:2px 14px">${h.slice().reverse().slice(0,10).map(x=>`<div class="item"><div class="grow"><div class="t" style="text-transform:capitalize">${esc(pd(x.date).toLocaleDateString('fr-FR',{weekday:'short',day:'numeric',month:'short'}))}</div><div class="s num" style="white-space:normal">${x.s.map(s=>s.c?setLbl(s):s.w?f1(s.w)+'×'+s.r:s.r+' reps').join(' · ')}</div></div><div class="hud num" style="font-size:20px">${cardio?x.tot+' min':bw?x.tot+' reps':f1(x.best)+' kg'}</div></div>`).join('')}</div>`:''}
   ${lb?`<div class="sec" style="margin-top:20px">Variantes</div><div class="card" style="padding:12px 16px"><ul style="margin:0;padding-left:18px">${lb.v.map(x=>`<li>${esc(x)}</li>`).join('')}</ul><p class="mute" style="font-size:14px;margin:10px 0 0"><b style="color:var(--ink)">Technique :</b> ${esc(lb.t)}</p></div>`:''}`);
 }
 
@@ -1086,7 +1099,7 @@ function progress(){
         const b=Math.max(...s.map(x=>x.w)),reps=s.reduce((a,x)=>a+x.r,0);
         if(best[key]!==undefined&&b>best[key]&&b>0){ev.push({d:date,p:100,l:'Record · '+d.lifts[key].n+' '+f1(b)+' kg',k:'pr'});st.pr++;w.pr++}
         best[key]=Math.max(best[key]??-1,b);st.maxw=Math.max(st.maxw,b);st.ton+=s.reduce((a,x)=>a+x.w*x.r,0);
-        if(b===0&&key!=='plank'&&key!=='side-plank')bw+=reps;
+        if(b===0&&key!=='plank'&&key!=='side-plank'&&!s.some(x=>x.c))bw+=reps;
         if(key==='pullups'||key==='chinups'){st.pull+=reps;w.pull+=reps}if(key==='pushups'){st.push+=reps;w.push+=reps}if(ABS_REPS.has(key)){st.abs+=reps;w.abs+=reps}}
       if(n){st.sess++;w.s++;ev.push({d:date,p:50+sets*2+Math.floor(bw/10),l:'Séance validée · '+n+' exos, '+sets+' séries'+(bw?', '+bw+' reps au poids du corps':''),k:'s'})}
       const ml=(d.meals||[]).length;
@@ -1180,12 +1193,12 @@ function summary(p){return withP(p,()=>{const G=progress(),k=wkKey(dk()),lifts={
   days().forEach(d=>{for(const key in d.lifts||{}){if(!LB[key])continue;const b=Math.max(0,...d.lifts[key].s.map(x=>x.w));if(b>(lifts[key]||0))lifts[key]=b}});
   const s30=days().filter(d=>Date.now()-pd(d.date)<30*864e5&&Object.values(d.lifts||{}).some(l=>l.s.length)).length;
   const recent=days().filter(d=>Object.values(d.lifts||{}).some(l=>l.s&&l.s.length)).slice(-6).reverse().map(d=>{const ss=sessById(todayS(d.date));
-    return{d:d.date,n:ss?String(ss.name||'').slice(0,30):'',l:Object.entries(d.lifts).filter(([,l])=>l.s&&l.s.length).slice(0,10).map(([key,l])=>({n:String(l.n||(LB[key]?LB[key].n:'Exercice')).slice(0,40),s:l.s.slice(0,8).map(x=>({w:num(x.w),r:num(x.r)}))}))}});
+    return{d:d.date,n:ss?String(ss.name||'').slice(0,30):'',l:Object.entries(d.lifts).filter(([,l])=>l.s&&l.s.length).slice(0,10).map(([key,l])=>({n:String(l.n||(LB[key]?LB[key].n:'Exercice')).slice(0,40),s:l.s.slice(0,8).map(x=>x.c?{w:0,r:num(x.r),c:{v:num(x.c.v),i:num(x.c.i),l:x.c.l?1:0,d:num(x.c.d),k:num(x.c.k)}}:{w:num(x.w),r:num(x.r)})}))}});
   const prog=(p.sessions||[]).slice(0,7).map(s=>({n:String(s.name||'').slice(0,30),e:(s.ex||[]).slice(0,12).map(e=>String(exName(e)).slice(0,40))}));
   return{pid:String(p.id||''),name:String(p.name||'?').slice(0,24),color:okCol(p.color),thumb:okImg(p.thumb),frame:FR.includes(p.frame)?p.frame:'none',title:curTitle(G),lvl:G.L.n,pts:G.pts,wk:G.ev.filter(e=>e.d>=k).reduce((a,e)=>a+e.p,0),sess:s30,pr:G.st.pr,lifts,recent,prog}})}
 function cleanEntry(e){const lifts={};if(e&&e.lifts&&typeof e.lifts==='object')for(const k in e.lifts)if(LB[k]){const v=num(e.lifts[k]);if(v>0&&v<1000)lifts[k]=v}
   return{pid:String((e&&e.pid)||'').slice(0,40),name:String((e&&e.name)||'?').slice(0,24),color:okCol(e&&e.color),thumb:okImg(e&&e.thumb),frame:FR.includes(e&&e.frame)?e.frame:'none',title:fixT(e&&e.title,e&&e.lvl),lvl:Math.max(1,Math.round(num(e&&e.lvl))),pts:num(e&&e.pts),wk:num(e&&e.wk),sess:num(e&&e.sess),pr:num(e&&e.pr),lifts,
-    recent:Array.isArray(e&&e.recent)?e.recent.slice(0,6).map(d=>({d:/^\d{4}-\d{2}-\d{2}$/.test(d&&d.d)?d.d:'',n:Str(d&&d.n,30),l:Arr(d&&d.l,10).map(l=>({n:Str(l&&l.n,40),s:Arr(l&&l.s,8).map(x=>({w:Math.min(999,Math.max(0,num(x&&x.w))),r:Math.min(999,Math.max(0,num(x&&x.r)))}))}))})).filter(d=>d.d):null,
+    recent:Array.isArray(e&&e.recent)?e.recent.slice(0,6).map(d=>({d:/^\d{4}-\d{2}-\d{2}$/.test(d&&d.d)?d.d:'',n:Str(d&&d.n,30),l:Arr(d&&d.l,10).map(l=>({n:Str(l&&l.n,40),s:Arr(l&&l.s,8).map(x=>Object.assign({w:Math.min(999,Math.max(0,num(x&&x.w))),r:Math.min(999,Math.max(0,num(x&&x.r)))},x&&x.c&&typeof x.c==='object'?{c:{v:Math.min(99,num(x.c.v)),i:Math.min(99,num(x.c.i)),l:x.c.l?1:0,d:Math.min(999,num(x.c.d)),k:Math.min(9999,num(x.c.k))}}:{}))}))})).filter(d=>d.d):null,
     prog:Arr(e&&e.prog,7).map(s=>({n:Str(s&&s.n,30),e:Arr(s&&s.e,12).map(x=>Str(x,40))}))}}
 const Str=(v,n)=>typeof v==='string'?v.slice(0,n):'',Arr=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
 async function loadBoard(){
@@ -1513,7 +1526,7 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
 function findPerson(u,pid){
   if(!u||u===S.uid){const lp=profiles().find(q=>String(q.id)===String(pid))||(profiles().length===1?profiles()[0]:null);if(lp)return Object.assign(summary(lp),{me:lp.id===P.id})}
   const L=ui.people&&ui.people[u];if(!L)return null;return L.find(q=>q.pid&&q.pid===pid)||(L.length===1?L[0]:null)}
-const setTx=x=>x.w?f1(x.w)+' kg × '+f0(x.r):f0(x.r)+' reps';
+const setTx=setLbl;
 function seeUser(u,pid){
   const e=findPerson(u,pid);
   if(!e){sheet(head('Profil privé')+`<div class="empty">Ce joueur n'a pas encore ouvert la dernière version de l'appli : son profil apparaîtra dès qu'il l'aura fait.</div>`);return}
@@ -1559,7 +1572,7 @@ async function loadCm(id){try{ui.cm[id]=await FB.social.comments(id)}catch(e){ui
 function todayShare(){
   const d=getDay(dk()),L=Object.values(d.lifts||{}).filter(l=>l.s.length),ts=sessById(todayS());
   if(!L.length)return'';
-  return`${ts?'Séance '+ts.name:'Séance du jour'} validée 💪\n`+L.map(l=>'- '+l.n+' : '+l.s.map(x=>x.w?x.w+' kg × '+x.r:x.r+' reps').join(', ')).join('\n');
+  return`${ts?'Séance '+ts.name:'Séance du jour'} validée 💪\n`+L.map(l=>'- '+l.n+' : '+l.s.map(setLbl).join(', ')).join('\n');
 }
 function rSocial(){
   if(!ui.cm)ui.cm={};if(!ui.open)ui.open={};
@@ -1596,7 +1609,7 @@ function ctxFull(){
   const T=targets(),today=dk(),td=getDay(today),t=dayTot(td),ts=sessById(todayS());
   const last=k=>{const h=hist(k);return h.length?h[h.length-1]:null};
   const prog=P.sessions.map(s=>`${s.code} ${s.name} : `+s.ex.map(e=>{const l=last(exKey(e));return`${exName(e)} ${e.sets}x${e.reps}${l?' (dernière fois '+l.date+' : '+l.s.map(x=>x.w+'kg x'+x.r).join(', ')+')':e.w?' (charge habituelle '+e.w+' kg)':''}${e.note?' [note : '+e.note+']':''}`}).join(' ; ')).join('\n');
-  const recent=days().filter(d=>Date.now()-pd(d.date)<14*864e5).map(d=>{const L=Object.values(d.lifts||{}).filter(l=>l.s.length).map(l=>l.n+' '+l.s.map(x=>x.w+'x'+x.r).join(',')).join(' ; ');const n=dayTot(d);return`${d.date} : ${L||'pas de muscu'}${(d.meals||[]).length?' | '+Math.round(n.kcal)+' kcal, '+Math.round(n.p)+' g prot':''}`}).join('\n');
+  const recent=days().filter(d=>Date.now()-pd(d.date)<14*864e5).map(d=>{const L=Object.values(d.lifts||{}).filter(l=>l.s.length).map(l=>l.n+' '+l.s.map(x=>x.c?setLbl(x):x.w+'x'+x.r).join(',')).join(' ; ');const n=dayTot(d);return`${d.date} : ${L||'pas de muscu'}${(d.meals||[]).length?' | '+Math.round(n.kcal)+' kcal, '+Math.round(n.p)+' g prot':''}`}).join('\n');
   const body=(P.body||[]).slice().sort((a,b)=>a.d<b.d?-1:1).slice(-6).map(b=>b.d+' '+b.w+' kg'+(b.waist?' taille '+b.waist+' cm':'')).join(', ');
   return`Profil : ${P.name}, ${P.sex==='f'?'femme':'homme'}, ${P.age?P.age+' ans':'âge non renseigné'}, ${P.height} cm, ${f1(curW())} kg, objectif ${P.goal==='masse'?'prise de masse propre en gardant des abdos visibles':P.goal}. Salle : ${P.gym||'non précisée'}.
 Cibles par jour : ${T.kcal} kcal, ${T.p} g protéines, ${T.c} g glucides, ${T.f} g lipides.
@@ -1659,6 +1672,10 @@ function toolLog(i){
 }
 function chatTools(){return[
   {name:'log_sets',description:"Enregistre des séries faites à la salle pour un exercice. Utilise le nom exact d'un exercice du programme ou de la bibliothèque.",inputSchema:{type:'object',properties:{exercice:{type:'string'},series:{type:'array',items:{type:'object',properties:{kg:{type:'number'},reps:{type:'number'}},required:['kg','reps']}},date:{type:'string',description:"AAAA-MM-JJ, par défaut aujourd'hui"}},required:['exercice','series']},execute:i=>toolLog(i)},
+  {name:'log_cardio',description:"Enregistre du cardio (marche inclinée, tapis, vélo, elliptique, rameur, course…) avec la durée, la vitesse, l'inclinaison ou le niveau, la distance. N'utilise PAS log_sets pour le cardio.",inputSchema:{type:'object',properties:{exercice:{type:'string'},minutes:{type:'number'},vitesse_kmh:{type:'number'},inclinaison_pct:{type:'number'},niveau:{type:'number'},distance_km:{type:'number'},calories:{type:'number'},date:{type:'string',description:"AAAA-MM-JJ, par défaut aujourd'hui. Lundi dernier = la date de ce lundi."}},required:['exercice','minutes']},
+    execute:i=>{let m=matchEx(String(i.exercice||''));if(!m){m=addUnknownEx(String(i.exercice||''));if(!m)throw new Error('Nom vide')}const min=num(i.minutes);if(!(min>0))throw new Error('Durée manquante');
+      const date=/^\d{4}-\d{2}-\d{2}$/.test(i.date||'')&&i.date<=dk()?i.date:dk(),lv=num(i.niveau)>0&&!(num(i.inclinaison_pct)>0);
+      const d=cardioSave(m.k,m.n,date,{min,v:i.vitesse_kmh,i:lv?i.niveau:i.inclinaison_pct,l:lv,d:i.distance_km,k:i.calories});return{enregistre:m.n,date,detail:setLbl(d.lifts[m.k].s[d.lifts[m.k].s.length-1])}}},
   {name:'add_meal',description:"Ajoute un aliment ou un repas mangé aujourd'hui au journal nutrition, avec tes estimations.",inputSchema:{type:'object',properties:{repas:{type:'string',enum:['pdj','dej','col','din']},nom:{type:'string'},grammes:{type:'number'},kcal:{type:'number'},proteines:{type:'number'},glucides:{type:'number'},lipides:{type:'number'}},required:['repas','nom','kcal','proteines','glucides','lipides']},
     execute:i=>{const slot=['pdj','dej','col','din'].includes(i.repas)?i.repas:defSlot(),prev=ui.fdate;ui.fdate=dk();addMeal({slot,name:String(i.nom||'Repas').slice(0,60),g:num(i.grammes),kcal:num(i.kcal),p:num(i.proteines),c:num(i.glucides),f:num(i.lipides)});ui.fdate=prev;const t=dayTot(getDay(dk())),T=targets();return{ajoute:i.nom,reste_kcal:Math.round(T.kcal-t.kcal),reste_proteines:Math.round(T.p-t.p)}}},
   {name:'set_today_session',description:"Change la séance prévue aujourd'hui (code, nom de séance, ou 'repos').",inputSchema:{type:'object',properties:{seance:{type:'string'}},required:['seance']},
@@ -1824,6 +1841,9 @@ const A={
   ex:el=>{sheetCtx=null;exSheet(el.dataset.id)},
   metric:el=>{ui.metric=el.dataset.m;exSheet(sheetCtx.ex)},
   bump:el=>{const i=$('#'+el.dataset.t);const v=Math.max(0,Math.round((num(i.value)+num(el.dataset.v))*10)/10);i.value=v;if(el.dataset.t==='fg')prevFood()},
+  addCardio:()=>{const f=findEx(sheetCtx.ex);if(!f)return;const{e}=f,k=exKey(e),min=num($('#cMin').value);if(!(min>0)){toast('Indique la durée en minutes');return}
+    const c={min,v:num($('#cV').value),i:num($('#cI').value),l:cLvl(k)==='Niveau',d:num($('#cD').value),k:num($('#cK').value)};cardioSave(k,exName(e),sheetCtx.date,c);
+    const d=getDay(sheetCtx.date);toast('Cardio noté : '+setLbl(d.lifts[k].s[d.lifts[k].s.length-1]));const y=$('#sheetIn').parentElement.scrollTop;exSheet(sheetCtx.ex);render();try{$('#sheetIn').parentElement.scrollTop=y}catch(_){}},
   addSet:()=>{
     const f=findEx(sheetCtx.ex);if(!f)return;const{e}=f,k=exKey(e);
     const w=num($('#inW').value),r=parseInt($('#inR').value)||0;if(!r){toast('Indique le nombre de répétitions');return}
@@ -1927,7 +1947,8 @@ const A={
   finish:()=>{const r=finishDay(LD());if(!r){toast("Valide au moins un exercice avant de terminer");return}render();scrollTo(0,0);
     gta('Séance terminée',`${r.done} / ${r.tot} exos · ${r.sets} séries${r.ton?' · '+(r.ton>=1000?f1(r.ton/1000)+' t':f0(r.ton)+' kg')+' soulevés':''}`)},
   unfinish:()=>{const d=getDay(LD());delete d.fin;saveDay(d);render()},
-  quickSave:()=>{const D=LD(),d=getDay(D),ts=sessById(todayS(D));let n=0,pr=null;(sheetCtx.quick||[]).forEach((x,i)=>{if(!$('#qc'+i).checked)return;const f=findEx(x.id);if(!f)return;const k=exKey(f.e),ns=Math.min(12,parseInt($('#qs'+i).value)||0),r=parseInt($('#qr'+i).value)||0,w=num($('#qw'+i).value);if(!ns||!r)return;
+  quickSave:()=>{const D=LD(),d=getDay(D),ts=sessById(todayS(D));let n=0,pr=null;(sheetCtx.quick||[]).forEach((x,i)=>{if(!$('#qc'+i).checked)return;const f=findEx(x.id);if(!f)return;
+    if(x.cardio){const min=num($('#qr'+i).value);if(min>0){const k=exKey(f.e);d.lifts[k]=d.lifts[k]||{n:exName(f.e),s:[]};d.lifts[k].s.push({w:0,r:Math.round(min),c:{v:num($('#qv'+i).value),i:num($('#qi'+i).value),l:x.lv?1:0,d:0,k:0}});n++}return}const k=exKey(f.e),ns=Math.min(12,parseInt($('#qs'+i).value)||0),r=parseInt($('#qr'+i).value)||0,w=num($('#qw'+i).value);if(!ns||!r)return;
       const pb=Math.max(0,...hist(k).filter(y=>y.date<D).map(y=>y.best));if(w>pb&&pb>0&&!pr)pr=[x.n,w,w-pb];
       d.lifts[k]=d.lifts[k]||{n:x.n,s:[]};for(let j=0;j<ns;j++)d.lifts[k].s.push({w,r});n++});
     if(!n){toast('Rien à valider');return}saveDay(d);closeSheet();render();
