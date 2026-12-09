@@ -760,7 +760,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=57; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=58; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1563,7 +1563,8 @@ function rBody(){
       rate=`<div class="card ai"><b>Rythme : <span class="num">${r>0?'+':''}${f1(r)} kg / semaine</span></b><div style="font-size:14px;margin-top:4px">${msg} ${P.goal==='masse'?'Cible : +0,25 à +0,5 kg par semaine.':''}</div></div>`}}
   const metr=ui.bodyM,pts=b.filter(x=>x[metr]).map(x=>[x.d,x[metr]]);
   const unit=metr==='w'?'kg':'cm';
-  return`<div class="card" style="background:linear-gradient(160deg,#1b1030,#14141b 60%)">
+  return`<div class="sec" style="margin-top:4px">Mes muscles <small>baisse doucement au fil des jours</small></div><div class="card">${bodyMap()}</div>
+  <div class="card" style="background:linear-gradient(160deg,#1b1030,#14141b 60%)">
   <div class="row" style="align-items:flex-end;flex-wrap:wrap"><div class="grow"><div class="mute" style="font-size:13px;font-weight:600">Poids actuel</div><div class="hud num" style="font-size:clamp(46px,14vw,64px)">${f1(w)}<span style="font-size:.45em"> kg</span></div></div>
   <div style="text-align:right"><div class="num ${dl>=0?'up':'dn'}" style="font-weight:700">${first?(dl>=0?'+':'')+f1(dl)+' kg depuis le '+dShort(first.d):''}</div><div class="mute num" style="font-size:14px">${f0(P.height)} cm · IMC ${f1(bmi)} (${bmiCat})</div></div></div>
   <div class="seg" style="margin:12px 0 6px">${[['w','Poids'],['waist','Tour de taille'],['arm','Tour de bras']].map(([m,l])=>`<button class="${metr===m?'on':''}" data-a="bodyM" data-m="${m}">${l}</button>`).join('')}</div>
@@ -1852,7 +1853,6 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   <div class="mehead">${avHtml(P,96)}<div class="grow" style="min-width:0;padding-bottom:4px"><div style="font-weight:800;font-size:22px">${esc(P.name)}</div><div style="color:var(--gold);font-size:14px;font-weight:600">${tierChip(G.L.n)} « ${esc(curTitle(G))} »</div>${P.gym?`<div class="mute" style="font-size:13px">${esc(P.gym)}</div>`:''}</div></div>
   <div class="grid2" style="margin-bottom:14px"><button class="btn" data-a="pickAv">${P.photo?'Changer la photo':'Ajouter une photo'}</button>${ban?'<button class="btn" data-a="rmBan">Retirer la bannière</button>':P.photo?'<button class="btn" data-a="rmAv">Retirer la photo</button>':'<button class="btn" data-a="who">Changer de profil</button>'}</div>
   <button class="card row" data-a="modes" style="width:100%;gap:14px;text-align:left"><i class="mcur" style="background:${(TH()[curMode()]||{}).sw}"></i><span class="grow"><b>Apparence</b><br><span class="mute" style="font-size:13px">${esc((TH()[curMode()]||{}).n||'')} · ${Object.keys(TH()).length} styles</span></span><span class="mute" style="font-size:22px">›</span></button>
-  <div class="sec">Mes muscles <small>baisse doucement au fil des jours</small></div><div class="card">${bodyMap()}</div>
   <div class="card"><h2>Mes infos</h2>
   <div class="grid2"><label class="f">Prénom<input id="pName" value="${esc(P.name)}"></label><label class="f">Âge<input id="pAge" inputmode="numeric" value="${esc(P.age||'')}"></label>
   <label class="f">Taille (cm)<input id="pH" inputmode="numeric" value="${esc(P.height)}"></label><label class="f">Sexe<select id="pSex"><option value="h" ${P.sex!=='f'?'selected':''}>Homme</option><option value="f" ${P.sex==='f'?'selected':''}>Femme</option></select></label></div>
