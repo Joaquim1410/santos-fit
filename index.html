@@ -430,6 +430,7 @@ L('lat-pulldown','dos','Tirage vertical',['Grand dorsal (largeur)'],['Biceps','R
 L('seated-row','dos','Tirage horizontal',['Dos épaisseur (rhomboïdes, trapèzes moyens)','Grand dorsal'],['Biceps','Deltoïde postérieur'],['Poignée triangle','Barre prise large','Machine rowing convergente','Rowing haltère unilatéral'],'Contrôle le retour sans arrondir le bas du dos, serre les omoplates en fin de mouvement.','Poulie / machine'),
 L('pullover-cable','dos','Pull-over à la poulie haute',['Grand dorsal'],['Grand rond','Triceps (longue portion)'],['Corde','Barre droite','Pull-over haltère allongé'],'Bras quasi tendus, tire vers les cuisses en gardant les épaules basses.','Poulie'),
 L('pullups','dos','Tractions',['Grand dorsal'],['Biceps','Trapèzes'],['Assistées machine','Prise neutre','Lestées'],'Pars bras tendus, menton au-dessus de la barre, descente contrôlée.','Barre fixe'),
+L('chinups','dos','Tractions supination',['Grand dorsal','Biceps'],['Trapèzes'],['Assistées machine','Lestées'],'Paumes vers toi, monte le menton au-dessus de la barre, descente contrôlée.','Barre fixe'),
 L('tbar-row','dos','Rowing T-bar / barre',['Dos épaisseur'],['Biceps','Lombaires'],['Rowing barre buste penché','Machine T-bar poitrine appuyée'],'Dos plat, tire vers le nombril.','Barre / machine'),
 L('back-ext','dos','Extensions lombaires (banc 45°)',['Lombaires'],['Fessiers','Ischio-jambiers'],['Avec disque contre la poitrine','Dos rond pour cibler les fessiers'],'Monte jusqu\'à l\'alignement du corps, pas plus haut.','Banc'),
 L('shoulder-press','epaules','Développé militaire / shoulder press',['Deltoïde antérieur et moyen'],['Triceps','Trapèzes'],['Machine shoulder press','Haltères assis','Barre debout','Arnold press'],'Abdos gainés, sans cambrer excessivement, ne verrouille pas les coudes en haut.','Machine / haltères'),
@@ -456,6 +457,7 @@ L('kickback','fessiers','Kickback fessier (poulie ou machine)',['Grand fessier']
 L('calf-standing','mollets','Mollets debout (machine)',['Gastrocnémiens'],[],['À la presse à cuisses','Smith machine sur step','Unilatéral haltère'],'Étirement complet en bas, pause 1 s en haut.','Machine'),
 L('calf-seated','mollets','Mollets assis',['Soléaire'],[],['Haltère sur les genoux'],'Genoux à 90°, amplitude complète.','Machine'),
 L('leg-raise','abdos','Relevés de jambes (chaise romaine)',['Grand droit (bas)','Psoas'],['Obliques'],['Genoux pliés (plus facile)','Suspendu à la barre','Avec rotation pour les obliques'],'Enroule le bassin vers le haut, ne te contente pas de lever les jambes. Pas d\'élan.','Chaise romaine'),
+L('lying-leg-raise','abdos','Relevés de jambes au sol',['Grand droit (bas)','Psoas'],['Obliques'],['Genoux pliés (plus facile)','Avec lest aux chevilles'],'Allongé sur le dos, mains sous les fesses : monte les jambes tendues sans décoller le bas du dos.','Au sol'),
 L('cable-crunch','abdos','Crunch à la poulie (à genoux)',['Grand droit'],['Obliques'],['Machine crunch','Crunch au sol lesté'],'Enroule la colonne en amenant les coudes vers les genoux, hanches fixes.','Poulie'),
 L('plank','abdos','Gainage planche',['Transverse','Grand droit'],['Épaules','Fessiers'],['Planche latérale (obliques)','RKC plank (contraction maximale)','Planche avec touches d\'épaules'],'Corps aligné, serre fessiers et abdos, respire.','Poids du corps'),
 L('woodchop','abdos','Rotation poulie (woodchopper)',['Obliques'],['Transverse'],['Haut → bas','Bas → haut','Pallof press (anti-rotation)'],'Bras tendus, la rotation vient du buste, hanches stables.','Poulie'),
@@ -492,13 +494,13 @@ L('rower','cardio','Rameur',['Cardio'],['Dos','Jambes'],['Intervalles'],'Pousse 
 ];
 const LB=Object.fromEntries(LIB.map(x=>[x.id,x]));
 const ZONE={'chest-press':'pec','db-press':'pec','bench':'pec','pushups':'pec','incline-press':'pech','smith-incline':'pech','pec-fly':'pecf','cable-cross':'pecf','dips':'pecb',
-'lat-pulldown':'lat','close-pulldown':'lat','pullups':'lat','pullover-cable':'latf','seated-row':'row','db-row':'row','machine-row':'row','tbar-row':'row','back-ext':'lomb',
+'lat-pulldown':'lat','close-pulldown':'lat','pullups':'lat','chinups':'lat','pullover-cable':'latf','seated-row':'row','db-row':'row','machine-row':'row','tbar-row':'row','back-ext':'lomb',
 'shoulder-press':'dant','db-shoulder':'dant','lat-raise':'dlat','cable-lateral':'dlat','reverse-pec':'dpost','face-pull':'dpost','db-rear':'dpost','shrugs':'trap',
 'curl':'bic','cable-curl':'bic','preacher':'bic','incline-curl':'bic','hammer-rope':'brach','db-hammer':'brach',
 'pushdown':'trilat','tri-kickback':'trilat','tri-machine':'trilat','close-bench':'trilat','overhead-rope':'trilong','skull':'trilong',
 'leg-ext':'quad','leg-press':'quad','squat':'quad','hack-squat':'quad','lunges':'quad','leg-curl':'ischio','seated-curl':'ischio','rdl':'ischioh',
 'hip-thrust':'glute','glute-bridge':'glute','kickback':'glute','abductor':'gmed','cable-abduction':'gmed','adductor':'add',
-'calf-standing':'gastro','calf-press':'gastro','calf-seated':'sol','leg-raise':'absb','hanging-raise':'absb','cable-crunch':'absh','crunch-machine':'absh','ab-wheel':'absh','plank':'core','side-plank':'obl','woodchop':'obl',
+'calf-standing':'gastro','calf-press':'gastro','calf-seated':'sol','leg-raise':'absb','lying-leg-raise':'absb','hanging-raise':'absb','cable-crunch':'absh','crunch-machine':'absh','ab-wheel':'absh','plank':'core','side-plank':'obl','woodchop':'obl',
 'incline-walk':'cardio','bike':'cardio','rower':'cardio','crunch-floor':'absh','air-squat':'quad','burpees':'cardio'};
 const alts=id=>({same:LIB.filter(y=>y.id!==id&&ZONE[y.id]===ZONE[id]),near:LIB.filter(y=>y.id!==id&&y.g===LB[id].g&&ZONE[y.id]!==ZONE[id])});
 
@@ -748,38 +750,65 @@ function rLog(){
     const cur=last?last.best:e.w;const dlt=last&&prev?last.best-prev.best:0;
     const doneToday=last&&last.date===today;
     return`<div class="sw"><button class="swdel" data-a="swDel" data-id="${e.id}" data-s="${s.id}" tabindex="-1">Supprimer</button><button class="item" data-a="ex" data-id="${e.id}">${doneToday?`<span class="ck">${ICK}</span>`:''}<div class="grow"><div class="t">${esc(exName(e))}</div><div class="s">${esc(e.sets)} × ${esc(e.reps)}${e.rest?' · repos '+restTxt(e.rest):''}</div></div>${spark(h.slice(-8).map(x=>x.best))}<div style="text-align:right"><div class="hud num" style="font-size:22px">${cur?f1(cur)+' kg':'—'}</div>${dlt?`<div class="num ${dlt>0?'up':'dn'}" style="font-size:12px;font-weight:700">${dlt>0?'▲ +':'▼ '}${f1(dlt)} kg</div>`:''}</div></button></div>`}).join(''):'';
-  if(ts)banner+=todayCard(ts,td,D);
+  if(ts)banner+=todayCard(ts,td,D);else if(!fut&&P.sessions.length)banner+=bonusBlock(D,null,td);
   return banner+`<div class="grid3"><div class="stat"><div class="v num">${nS}</div><div class="l">Séances, 7 jours</div></div><div class="stat"><div class="v num">${ton>=1000?f1(ton/1000)+' t':f0(ton)+' kg'}</div><div class="l">Tonnage, 7 jours</div></div><div class="stat"><div class="v num" style="color:var(--gold)">${recs}</div><div class="l">Records, 30 jours</div></div></div>
 ${P.sessions.length?'':`<div class="card" style="text-align:center;padding:22px 16px"><div class="hud" style="font-size:24px">CRÉE TON PROGRAMME</div><div class="mute" style="margin:6px 0 14px;font-size:14px">Ajoute tes séances et tes exercices. Le coach peut aussi t'aider : « crée-moi une séance pecs ».</div><button class="btn pri wide" data-a="newSess">Créer ma première séance</button></div>`}
 <div class="sec" ${P.sessions.length?'':'hidden'}>Séances</div>
 <div class="chips">${P.sessions.map(x=>`<button class="chip ${x.id===ui.sess?'on':''}" data-a="sess" data-id="${x.id}">${esc(x.code)} · ${esc(x.name)}</button>`).join('')}</div>
 <div class="card list" style="padding:4px 14px">${rows||'<div class="empty">Aucun exercice dans cette séance.</div>'}</div>
 ${s?`<button class="btn wide" style="margin-bottom:12px" data-a="editSess" data-id="${s.id}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>Modifier les exercices</button>`:''}
-<div class="sec">Bonus de fin de séance</div>
+<div class="sec">Poids du corps</div>
 <div class="card">
-<form id="bonusF" class="qadd" style="padding:0"><input id="bonusIn" placeholder="Ex : 20 tractions, 3x15 abdos, gainage 1 min" autocomplete="off" aria-label="Bonus de fin de séance"><button class="btn sm pri" type="submit">Ajouter</button></form>
-<div class="grid4" style="margin-top:12px">${BWT.map(([id,n])=>{const h=hist(id),wt=h.filter(x=>x.date>=wkKey(dk())).reduce((a,x)=>a+x.tot,0),at=h.reduce((a,x)=>a+x.tot,0);return`<button class="stat" style="text-align:left" data-a="ex" data-id="lib:${id}"><div class="v num">${f0(wt)}</div><div class="l">${n.replace(' de jambes','')}</div></button>`}).join('')}</div><div class="mute" style="font-size:12px;margin-top:8px">Cette semaine. Touche pour voir ta courbe.</div></div>`;
+<div class="grid4">${BWT.map(([id,n])=>{const h=hist(id),wt=h.filter(x=>x.date>=wkKey(dk())).reduce((a,x)=>a+x.tot,0),at=h.reduce((a,x)=>a+x.tot,0);return`<button class="stat" style="text-align:left" data-a="ex" data-id="lib:${id}"><div class="v num">${f0(wt)}</div><div class="l">${n.replace(' de jambes','')}</div></button>`}).join('')}</div><div class="mute" style="font-size:12px;margin-top:8px">Cette semaine. Touche pour voir ta courbe.</div></div>`;
 }
 const BWT=[['pullups','Tractions'],['pushups','Pompes'],['crunch-floor','Abdos'],['leg-raise','Relevés de jambes']];
 const BONUS=[['releves de jambes|releve de jambes|releves de jambe|releve de jambe|leg raise','leg-raise'],['tractions|traction|pull up|pullup','pullups'],['pompes|pompe','pushups'],['abdos|abdo|crunchs|crunch','crunch-floor'],['dips','dips'],['squats|squat','air-squat'],['burpees|burpee','burpees'],['gainage|planche|plank','plank'],['fentes','lunges']];
+const NUMB={un:1,une:1,deux:2,trois:3,quatre:4,cinq:5,six:6,sept:7,huit:8,neuf:9,dix:10,douze:12,quinze:15,vingt:20,trente:30,quarante:40,cinquante:50,cent:100};
+function bonusKw(seg){const hit=BONUS.find(([w])=>w.split('|').some(x=>new RegExp('(^|[^a-z])'+x+'([^a-z]|$)').test(seg)));if(!hit)return null;let id=hit[1];
+  if(id==='leg-raise'&&/allong|au sol|par terre|sur le dos|couche/.test(seg))id='lying-leg-raise';if(id==='leg-raise'&&/suspendu|barre/.test(seg))id='hanging-raise';
+  if(id==='pullups'&&/supination|chin|inverse|paumes vers/.test(seg))id='chinups';if(id==='plank'&&/cote|lateral/.test(seg)&&LB['side-plank'])id='side-plank';return LB[id]?id:null}
 function parseBonus(text){
-  const out=[],unk=[];
-  norm(text).split(/,(?!\d)|;|\+|\n|\bet\b|\bpuis\b/).map(x=>x.trim()).filter(Boolean).forEach(seg=>{
-    const hit=BONUS.find(([w])=>w.split('|').some(x=>new RegExp('(^|[^a-z])'+x+'([^a-z]|$)').test(seg)));
-    if(!hit){unk.push(seg);return}
-    const id=hit[1],sets=[],sx=seg.match(/(\d+)\s*(?:x|×|\*|fois|series? de)\s*(\d+)?/);
-    if(id==='plank'){const m=seg.match(/(\d+(?:[.,]\d+)?)\s*(min|minutes?|mn)\b/),s2=seg.match(/(\d+)\s*(s|sec|secondes?)\b/),secs=sx&&sx[2]?(/^\s*(min|minutes?|mn)\b/.test(seg.slice(seg.indexOf(sx[0])+sx[0].length))?num(sx[2])*60:num(sx[2])):m?num(m[1])*60:s2?num(s2[1]):60,n=sx?parseInt(sx[1]):1;for(let i=0;i<Math.min(n,10);i++)sets.push({w:0,r:Math.round(secs)})}
-    else if(sx&&sx[2]){for(let i=0;i<Math.min(+sx[1],10);i++)sets.push({w:0,r:+sx[2]})}
-    else{const n=seg.match(/\d+/);sets.push({w:0,r:n?Math.min(+n[0],1000):10})}
-    out.push({id,sets})});
+  const out=[],unk=[];let t=norm(text).replace(/\b(un|une|deux|trois|quatre|cinq|six|sept|huit|neuf|dix|douze|quinze|vingt|trente|quarante|cinquante|cent)\b/g,m=>NUMB[m]).replace(/(\d+)\s*fois\b/g,'$1x').replace(/\bj ?ai fait\b|\bj ai\b/g,',');
+  let segs=t.split(/,(?!\d)|;|\+|\n|\bet\b|\bpuis\b|\bensuite\b/).map(x=>x.trim()).filter(Boolean);
+  segs=segs.flatMap(sg=>{const parts=sg.split(/(?=\b\d+\s*x\b)/).map(x=>x.trim()).filter(Boolean);if(parts.length<2)return[sg];const r=[];let carry='';parts.forEach(pp=>{const c=(carry+' '+pp).trim();if(bonusKw(c)){r.push(c);carry=''}else carry=c});if(carry){if(r.length)r[r.length-1]+=' '+carry;else r.push(carry)}return r});
+  segs.forEach(seg=>{const id=bonusKw(seg);if(!id){if(/[a-z]{3}/.test(seg)&&!/^(a la fin|en fin de seance|bonus)$/.test(seg))unk.push(seg);return}
+    const sec=id==='plank'||id==='side-plank',sx=seg.match(/(\d+)\s*(?:x|×|\*|series? de)\s*(\d+)?/);let ns=1,r=0;
+    if(sec){const m=seg.match(/(\d+(?:[.,]\d+)?)\s*(min|minutes?|mn)\b/),s2=seg.match(/(\d+)\s*(s|sec|secondes?)\b/);ns=sx?parseInt(sx[1]):1;
+      r=sx&&sx[2]?(/^\s*(min|minutes?|mn)\b/.test(seg.slice(seg.indexOf(sx[0])+sx[0].length))?num(sx[2])*60:num(sx[2])):m?num(m[1])*60:s2?num(s2[1]):60}
+    else if(sx){ns=parseInt(sx[1]);r=sx[2]?+sx[2]:0}
+    else{const n=seg.match(/\d+/);r=n?Math.min(+n[0],1000):0}
+    out.push({id,n:LB[id].n,ns:Math.max(1,Math.min(ns,10)),r,sec})});
   return{out,unk};
 }
+const BW_IDS=['pullups','chinups','pushups','dips','air-squat','burpees','lunges','plank','side-plank'];
+async function aiBonus(text){const L=Object.keys(LB).filter(k=>LB[k].g==='abdos'||BW_IDS.includes(k)).map(k=>k+' = '+LB[k].n).join('\n');
+  const v=await SAMPLE.json(`Tu analyses ce qu'un sportif a fait en fin de séance (exercices au poids du corps, abdos, gainage). Texte : "${text}".
+Associe chaque exercice décrit à l'identifiant le plus précis de cette liste (fais attention aux détails : au sol / suspendu / chaise romaine, supination / pronation, etc.) :
+${L}
+Si aucun ne correspond vraiment, mets "id": null et donne un nom court en français dans "nom".
+"une minute" = 60 secondes. "3 fois 20" = 3 séries de 20. Si le nombre de répétitions n'est pas donné, mets "reps": null.
+Réponds uniquement en JSON : {"exercices":[{"id":"...","nom":"...","series":3,"reps":20,"secondes":null}],"question":"une courte question si une info manque, sinon vide"}`,{modelTier:'quick'});
+  const out=[];(Array.isArray(v&&v.exercices)?v.exercices:[]).slice(0,10).forEach(x=>{const id=LB[x.id]?x.id:null,nm=String(x.nom||'').slice(0,40);if(!id&&!nm)return;
+    const sec=num(x.secondes)>0||id==='plank'||id==='side-plank';out.push({id:id||('x-'+norm(nm).replace(/[^a-z0-9]+/g,'-').slice(0,30)),n:id?LB[id].n:nm.charAt(0).toUpperCase()+nm.slice(1),ns:Math.max(1,Math.min(10,parseInt(x.series)||1)),r:sec?(num(x.secondes)||60):(parseInt(x.reps)||0),sec})});
+  return{out,q:String((v&&v.question)||'').slice(0,200)}}
+function bonusDraw(){const c=sheetCtx;if(!c||!c.bonus)return;const el=$('#bonusOut');if(!el)return;
+  el.innerHTML=(c.loading?'<div class="row mute" style="gap:10px;font-size:14px;margin:4px 0 10px"><div class="spin"></div>Je lis ce que tu as fait…</div>':'')+
+   (c.bonus.length?`<div class="card list" style="padding:2px 14px">${c.bonus.map((b,i)=>`<div class="tdx"><div class="grow" style="min-width:0"><div class="t">${esc(b.n)}</div></div><input class="tdw" id="bn${i}" inputmode="numeric" value="${b.ns}" aria-label="Séries" style="width:48px"><span class="mute">×</span><input class="tdw" id="br${i}" inputmode="numeric" value="${b.r||''}" placeholder="?" aria-label="${b.sec?'Secondes':'Répétitions'}" style="width:56px"><span class="mute" style="font-size:13px;width:28px">${b.sec?'s':'reps'}</span><button class="x" data-a="bonusX" data-i="${i}" aria-label="Retirer">✕</button></div>`).join('')}</div>`:(c.loading?'':'<p class="mute" style="font-size:14px">Je n\'ai rien reconnu. Essaie « 3x20 relevés de jambes au sol », « gainage 3x1 min », « 3x8 tractions supination ».</p>'))+
+   (c.q?`<p style="font-size:14px;color:var(--gold)">${esc(c.q)}</p>`:'')+(c.unk&&c.unk.length&&!c.ai?`<p class="mute" style="font-size:13px">Pas reconnu : ${esc(c.unk.join(', '))}</p>`:'')+
+   (c.bonus.length?`<button class="btn pri wide" data-a="saveBonus">Valider le bonus</button>`:'')}
+async function bonusSheet(text){const D=LD(),r=parseBonus(text);sheetCtx={bonus:r.out,unk:r.unk,date:D,loading:!!SAMPLE,txt:text};
+  sheet(head('Bonus · '+dayLbl(D),esc(text))+'<div id="bonusOut"></div><p class="mute" style="font-size:12.5px;margin-top:10px">Vérifie et corrige les séries ou répétitions si besoin avant de valider.</p>');bonusDraw();
+  if(SAMPLE){try{const a=await Promise.race([aiBonus(text),tmo(15000)]);if(sheetCtx&&sheetCtx.txt===text&&a&&a.out.length){sheetCtx.bonus=a.out;sheetCtx.q=a.q;sheetCtx.ai=true}}catch(e){console.warn(e);if(e&&e.code==='not_granted')SAMPLE=null}
+    if(sheetCtx&&sheetCtx.txt===text){sheetCtx.loading=false;bonusDraw()}}}
+function bonusBlock(D,ts,td){const sk=new Set(ts?ts.ex.map(exKey):[]),bk=Object.keys(td.lifts||{}).filter(k=>!sk.has(k)&&td.lifts[k].s.length&&(k.startsWith('x-')||ABS_REPS.has(k)||BW_IDS.includes(k)||(LB[k]&&LB[k].g==='abdos')));
+  return`<div class="card" style="padding:14px 16px"><div style="font-weight:700;margin-bottom:8px">Bonus de fin de séance</div>${bk.map(k=>{const x=td.lifts[k],sec=k==='plank'||k==='side-plank';return`<div class="tdx ok"><span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(x.n||(LB[k]?LB[k].n:k))}</div><div class="s num">${x.s.length} × ${x.s[0].r}${sec?' s':' reps'}</div></div><button class="x" data-a="bonusRm" data-k="${esc(k)}" aria-label="Retirer">✕</button></div>`}).join('')}
+  <form id="bonusF" class="qadd" style="padding:0;${bk.length?'margin-top:8px':''}"><input id="bonusIn" placeholder="Ex : 3x1 min gainage, 3x20 relevés au sol" autocomplete="off" aria-label="Bonus de fin de séance"><button class="btn sm pri" type="submit">Ajouter</button></form><div class="mute" style="font-size:12.5px;margin-top:6px">Écris comme tu parles, je te montre ce que j'ai compris avant de valider.</div></div>`}
 function planOf(e,D=dk()){const h=hist(exKey(e)).filter(x=>x.date<D),last=h[h.length-1];return{sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}}
 function todayCard(ts,td,D=dk()){const fut=D>dk();const rows=ts.ex.map(e=>{const k=exKey(e),x=td.lifts[k],dn=x&&x.s.length,pl=planOf(e,D);
     if(dn){const w=Math.max(...x.s.map(y=>y.w));return`<div class="tdx ok"><span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s num">${x.s.length} série${x.s.length>1?'s':''} · ${x.s.map(y=>y.r).join('-')} reps${w?' · '+f1(w)+' kg':''}</div></div><button class="btn sm" data-a="exD" data-id="${e.id}">Modifier</button></div>`}
     return`<div class="tdx"><div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><button class="s lnk" data-a="exD" data-id="${e.id}" ${fut?"disabled":""}>${pl.sets} × ${pl.r} reps · détailler</button></div><input class="tdw" id="tw-${e.id}" inputmode="decimal" value="${pl.w?String(pl.w).replace('.',','):''}" placeholder="0" aria-label="Charge pour ${esc(exName(e))}" ${fut?"disabled":""}><span class="mute" style="font-size:13px">kg</span><button class="btn sm pri" data-a="exOk" data-id="${e.id}" ${fut?"disabled":""}>Valider</button></div>`}).join('');
   const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
-  return`<div class="card list tdl" style="padding:2px 14px">${rows||'<div class="empty">Aucun exercice dans cette séance.</div>'}</div>`+
+  return`<div class="card list tdl" style="padding:2px 14px">${rows||'<div class="empty">Aucun exercice dans cette séance.</div>'}</div>`+(fut?'':bonusBlock(D,ts,td))+
     (fut?`<div class="mute" style="text-align:center;font-size:14px;margin:-4px 0 14px">C'est demain : tu valideras le jour même.</div>`:td.fin?`<div class="card row" style="justify-content:space-between;border-color:#3ddc84"><div><b style="color:#3ddc84">Séance terminée</b><div class="mute" style="font-size:13px">${done} / ${ts.ex.length} exercices faits</div></div><button class="btn sm" data-a="unfinish">Rouvrir</button></div>`
       :`<button class="btn pri wide" style="margin-bottom:14px" data-a="finish">Séance terminée</button>`)}
 function finishDay(D=dk()){const ts=sessById(todayS(D)),td=getDay(D);const ks=Object.keys(td.lifts||{}).filter(k=>td.lifts[k].s.length);if(!ks.length)return null;
@@ -794,10 +823,6 @@ function quickSheet(){
   sheet(head('Valider ma séance',esc(dayLbl(D))+' · '+esc(ts.name)+' · décoche ce que tu n\'as pas fait, corrige si besoin')+`<div class="card list" style="padding:2px 14px">${L.map((x,i)=>`<div class="item" style="flex-wrap:wrap;gap:8px"><label class="row grow" style="gap:10px"><input type="checkbox" id="qc${i}" checked style="width:22px;height:22px;flex:none"><span class="t">${esc(x.n)}</span></label>
     <div class="row" style="gap:6px;width:100%"><input id="qs${i}" inputmode="numeric" value="${x.sets}" aria-label="Séries" style="width:56px"><span class="mute">×</span><input id="qr${i}" inputmode="numeric" value="${x.r}" aria-label="Répétitions" style="width:60px"><span class="mute">à</span><input id="qw${i}" inputmode="decimal" value="${x.w?String(x.w).replace('.',','):''}" placeholder="0" aria-label="Charge" style="width:72px"><span class="mute">kg</span></div></div>`).join('')}</div>
   <button class="btn" style="width:100%;margin-top:12px" data-a="quickSave">Tout valider</button>`);
-}
-function bonusSheet(text){
-  const r=parseBonus(text);sheetCtx={bonus:r.out};
-  sheet(head('Bonus de fin de séance',esc(text))+(r.out.length?`<div class="card list" style="padding:2px 14px">${r.out.map(b=>{const u=b.id==='plank'?' s':'';return`<div class="item"><div class="grow"><div class="t">${esc(LB[b.id].n)}</div><div class="s num">${b.sets.map(x=>x.r+u).join(' · ')}</div></div><div class="hud num" style="font-size:20px">${b.sets.reduce((a,x)=>a+x.r,0)}${u||' reps'}</div></div>`}).join('')}</div>`:'')+(r.unk.length?`<p class="mute" style="font-size:14px">Pas reconnu : ${esc(r.unk.join(', '))}. Essaie « 20 tractions », « 3x15 abdos », « gainage 1 min », ou raconte-le au Coach.</p>`:'')+(r.out.length?`<button class="btn pri wide" data-a="saveBonus">Valider le bonus</button>`:''));
 }
 function findEx(id){if(String(id).startsWith('lib:')){const l=id.slice(4);if(!LB[l])return null;return{s:null,e:{id,lib:l,sets:3,reps:LB[l].g==='abdos'?'12-15':'10-12',rest:90,w:0,note:''}}}for(const s of P.sessions)for(const e of s.ex)if(e.id===id)return{s,e};return null}
 function exSheet(id){
@@ -959,7 +984,7 @@ const FRAMES=[{id:'none',n:'Couleur du rang'},{id:'sunset',n:'Los Santos',lvl:9}
 const FR=FRAMES.map(f=>f.id);
 const WCH=[{n:'Semaine des abdos',d:'Fais 150 abdos ou relevés de jambes',v:w=>w.abs,t:150},{n:'Opération tractions',d:'Fais 40 tractions dans la semaine',v:w=>w.pull,t:40},{n:'Chasse aux records',d:'Bats 2 records cette semaine',v:w=>w.pr,t:2},{n:'Semaine du chameau',d:'Bois 2,5 L d\'eau 5 jours',v:w=>w.w,t:5},{n:'Protéines à fond',d:'Atteins tes protéines 6 jours',v:w=>w.p,t:6},{n:'Pompes party',d:'Fais 150 pompes dans la semaine',v:w=>w.push,t:150}];
 const wchal=k=>WCH[Math.floor(pd(k).getTime()/6048e5)%WCH.length];
-const ABS_REPS=new Set(['leg-raise','hanging-raise','cable-crunch','crunch-machine','crunch-floor','ab-wheel','woodchop']);
+const ABS_REPS=new Set(['leg-raise','lying-leg-raise','hanging-raise','cable-crunch','crunch-machine','crunch-floor','ab-wheel','woodchop']);
 const okImg=v=>typeof v==='string'&&v.length<150000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
 const okCol=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'#ff6a2b';
 function avHtml(p,sz){const fr=FR.includes(p.frame)&&p.frame!=='none'?'fr-'+p.frame:'tr-'+tierOf(num(p.lvl)||1),ph=okImg(p.thumb||p.photo);
@@ -985,7 +1010,7 @@ function progress(){
         if(best[key]!==undefined&&b>best[key]&&b>0){ev.push({d:date,p:100,l:'Record · '+d.lifts[key].n+' '+f1(b)+' kg',k:'pr'});st.pr++;w.pr++}
         best[key]=Math.max(best[key]??-1,b);st.maxw=Math.max(st.maxw,b);st.ton+=s.reduce((a,x)=>a+x.w*x.r,0);
         if(b===0&&key!=='plank'&&key!=='side-plank')bw+=reps;
-        if(key==='pullups'){st.pull+=reps;w.pull+=reps}if(key==='pushups'){st.push+=reps;w.push+=reps}if(ABS_REPS.has(key)){st.abs+=reps;w.abs+=reps}}
+        if(key==='pullups'||key==='chinups'){st.pull+=reps;w.pull+=reps}if(key==='pushups'){st.push+=reps;w.push+=reps}if(ABS_REPS.has(key)){st.abs+=reps;w.abs+=reps}}
       if(n){st.sess++;w.s++;ev.push({d:date,p:50+sets*2+Math.floor(bw/10),l:'Séance validée · '+n+' exos, '+sets+' séries'+(bw?', '+bw+' reps au poids du corps':''),k:'s'})}
       const ml=(d.meals||[]).length;
       if(ml){st.meals+=ml;const t=dayTot(d);
@@ -1522,7 +1547,7 @@ function parseWorkout(text){
   norm(text).split(/,(?!\d)|;|\n|\bet\b|\bpuis\b|\.\s/).map(x=>x.trim()).filter(Boolean).forEach(seg=>{
     if(!/\d/.test(seg))return;
     const bo=parseBonus(seg);
-    if(bo.out.length&&!/\d\s*(kg|k)\b|\ba\s+\d|@/.test(seg)){bo.out.forEach(x=>out.push({k:x.id,n:LB[x.id].n,sets:x.sets}));return}
+    if(bo.out.length&&bo.out.every(x=>x.r>0)&&!/\d\s*(kg|k)\b|\ba\s+\d|@/.test(seg)){bo.out.forEach(x=>out.push({k:x.id,n:x.n,sets:Array.from({length:x.ns},()=>({w:0,r:x.r}))}));return}
     const sets=[];let m=seg.match(/(\d+)\s*(?:x|×|\*|series? de)\s*(\d+)\s*(?:reps?)?\s*(?:a|@|avec)?\s*(\d+(?:[.,]\d+)?)\s*(?:kg|k)?/);
     if(m)for(let i=0;i<Math.min(+m[1],10);i++)sets.push({w:num(m[3]),r:+m[2]});
     else if((m=seg.match(/(\d+(?:[.,]\d+)?)\s*(?:kg|k)\s*(?:x|×|\*|pour)?\s*(\d+)/)))sets.push({w:num(m[1]),r:+m[2]});
@@ -1765,7 +1790,13 @@ const A={
       d.lifts[k]=d.lifts[k]||{n:x.n,s:[]};for(let j=0;j<ns;j++)d.lifts[k].s.push({w,r});n++});
     if(!n){toast('Rien à valider');return}saveDay(d);closeSheet();render();
     if(pr)gta('Nouveau record',`${pr[0]} : ${f1(pr[1])} kg · +${f1(pr[2])} kg`);else if(ts&&ts.ex.every(x=>d.lifts[exKey(x)]&&d.lifts[exKey(x)].s.length))gta('Mission accomplie',`${ts.name} terminée. Respect +`);else toast(n+' exercice'+(n>1?'s':'')+' validé'+(n>1?'s':''))},
-  saveBonus:()=>{const d=getDay(dk());let reps=0;(sheetCtx.bonus||[]).forEach(b=>{d.lifts[b.id]=d.lifts[b.id]||{n:LB[b.id].n,s:[]};d.lifts[b.id].s.push(...b.sets);if(b.id!=='plank')reps+=b.sets.reduce((a,x)=>a+x.r,0)});saveDay(d);closeSheet();render();gta('Bonus validé',reps?reps+' reps en plus · +'+Math.floor(reps/10)+' pts bonus':'Gainage noté · respect +')},
+  saveBonus:()=>{const c=sheetCtx;if(!c||!c.bonus)return;const D=c.date||dk(),d=getDay(D);let reps=0,n=0,miss=null;
+    const V=c.bonus.map((b,i)=>({b,ns:Math.max(1,Math.min(10,parseInt($('#bn'+i).value)||0)),r:parseInt($('#br'+i).value)||0}));miss=V.find(v=>!v.r);
+    if(miss){toast('Indique les '+(miss.b.sec?'secondes':'répétitions')+' pour '+miss.b.n);$('#br'+V.indexOf(miss)).focus();return}
+    V.forEach(({b,ns,r})=>{d.lifts[b.id]=d.lifts[b.id]||{n:b.n,s:[]};for(let j=0;j<ns;j++)d.lifts[b.id].s.push({w:0,r});if(!b.sec)reps+=ns*r;n++});if(!n)return;
+    saveDay(d);closeSheet();const y=scrollY;render();scrollTo(0,y);gta('Bonus validé',reps?reps+' reps en plus · +'+Math.floor(reps/10)+' pts bonus':'Gainage noté · respect +')},
+  bonusX:el=>{const c=sheetCtx;if(!c)return;c.bonus.forEach((b,i)=>{const a=$('#bn'+i),r=$('#br'+i);if(a)b.ns=parseInt(a.value)||b.ns;if(r)b.r=parseInt(r.value)||0});c.bonus.splice(+el.dataset.i,1);bonusDraw()},
+  bonusRm:el=>{const D=LD(),d=getDay(D),k=el.dataset.k;if(!d.lifts[k])return;const old=d.lifts[k];delete d.lifts[k];saveDay(d);const y=scrollY;render();scrollTo(0,y);toast((old.n||'Bonus')+' retiré')},
   setFrame:el=>{P.frame=el.dataset.f;saveP();render()},
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
   togBoard:()=>{P.board=!P.board;saveP();render();toast(P.board?'Tu apparais dans le classement':'Tu n\'apparais plus dans le classement')},
