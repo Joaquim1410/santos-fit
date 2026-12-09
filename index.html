@@ -252,6 +252,7 @@ ol.steps li{margin:5px 0}
 .sw.drag>.item{transition:none}.pbar{height:10px;border-radius:6px;background:#2a2a33;margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:6px;transition:width .5s}
 .dnav{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px -6px 10px}.dnav span{font-weight:700;font-size:14px;color:#fff;text-align:center}.dnav button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:24px;line-height:1;cursor:pointer}.dnav button:disabled{opacity:.3}
 .mission.sl-l{animation:slL .28s ease}.mission.sl-r{animation:slR .28s ease}@keyframes slL{from{transform:translateX(40px);opacity:.3}}@keyframes slR{from{transform:translateX(-40px);opacity:.3}}
+.rkt{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.rkt.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.rkl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rkl.lock{opacity:.55}.rkl.here{font-weight:700}.emb.sm{width:44px;height:44px;margin:0}.emb.sm i{inset:5px}.emb.sm b{font-size:16px}
 .pr{border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}.prh{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 0 12px;cursor:pointer}.prh .chev{color:var(--mute);transition:transform .35s ease}.pr.open .chev{transform:rotate(180deg)}
 .pd{display:grid;grid-template-rows:0fr;transition:grid-template-rows .4s cubic-bezier(.2,.8,.2,1)}.pr.open .pd{grid-template-rows:1fr}.pd>div{overflow:hidden}.pdi{padding:2px 0 14px;opacity:0;transform:translateY(-6px);transition:opacity .3s,transform .35s}.pr.open .pdi{opacity:1;transform:none;transition-delay:.08s}
 .pli{display:flex;align-items:center;gap:10px;padding:7px 0;font-size:14px}.pli .dot{width:20px;height:20px;border-radius:50%;border:2px solid #44444f;display:grid;place-items:center;font-size:12px;font-weight:800;flex:none}.pli.ok .dot{background:#3ddc84;border-color:#3ddc84;color:#0b0b10}.pli .tag{font-size:11px;padding:1px 6px;border-radius:6px;background:var(--card2);color:var(--gold)}.pmsg{font-size:13.5px;color:var(--mute);margin-top:8px;line-height:1.45}.pmsg b{color:#fff}
@@ -911,7 +912,13 @@ const RANKS=['Biceps en mode avion','Touriste du dimanche',"Il revient, c'est d�
 const tierOf=n=>Math.min(7,Math.floor((Math.max(1,n|0)-1)/3));
 const tierDiv=n=>{n=Math.max(1,n|0);return n>=22?'':['III','II','I'][(n-1)%3]};
 const tierLbl=n=>(TIERS[tierOf(n)]+' '+tierDiv(n)).trim();
-const tierChip=n=>`<span class="tchip tr-${tierOf(n)}">${tierLbl(n)}</span>`;
+const tierChip=n=>`<span class="tchip tr-${tierOf(n)}" data-a="ranks" role="button" style="cursor:pointer">${tierLbl(n)}</span>`;
+function ranksSheet(){const G=progress(),me=G.L.n;let h='';
+  for(let t=0;t<8;t++){const lv=t===7?[22]:[t*3+1,t*3+2,t*3+3],cur=lv.includes(me);
+    h+=`<div class="rkt ${cur?'cur':''}"><div class="row" style="gap:12px;margin-bottom:6px"><div class="emb sm"><i class="tr-${t}"></i><b>${t===7?'∞':TIERS[t][0]}</b></div><div class="grow"><div class="hud" style="font-size:20px">${TIERS[t].toUpperCase()}</div><div class="mute num" style="font-size:12.5px">dès ${f0(lvlNeed(lv[0]))} points</div></div>${cur?'<span class="tchip tr-'+t+'">TON RANG</span>':''}</div>`+
+      lv.map(n=>{const ok=n<=me,here=n===me;return`<div class="rkl ${here?'here':''} ${ok?'':'lock'}"><span class="tchip tr-${t}" style="min-width:${t===7?0:30}px;text-align:center">${tierDiv(n)||'∞'}</span><span class="grow">${esc(RANKS[n-1])}</span><span class="num mute" style="font-size:12.5px">${here?'<b style="color:var(--gold)">toi</b>':ok?'✓':f0(lvlNeed(n))+' pts'}</span></div>`}).join('')+`</div>`}
+  sheet(head('Classification des rangs',`Tu es <b>${esc(G.L.tier)}</b> « ${esc(G.L.rank)} » avec ${f0(G.pts)} points`)+h+`<div class="mute" style="font-size:13px;margin:6px 2px 4px">Chaque rang a 3 paliers : III, puis II, puis I. Les points viennent des séances, des records, des protéines, de l'eau, des pesées et des défis.</div>`);
+  setTimeout(()=>{const c=document.querySelector('#sheetIn .rkl.here');if(c)c.scrollIntoView({block:'center',behavior:'smooth'})},250)}
 const lvlNeed=n=>150*n*(n-1);
 function level(pts){let n=1;while(n<22&&pts>=lvlNeed(n+1))n++;return{n,cur:n>=22?1:pts-lvlNeed(n),need:n>=22?1:lvlNeed(n+1)-lvlNeed(n),rank:RANKS[n-1],tier:tierLbl(n)}}
 const wkKey=s=>{const d=pd(s);d.setDate(d.getDate()-dow(d));return dk(d)};
@@ -1013,7 +1020,7 @@ function rPts(){
   const tl=titlesOf(G),tOk=tl.filter(t=>t.ok),tLock=tl.filter(t=>!t.ok);
   const nU=Object.keys(unl).length;
   return`<div class="rank"><div class="row" style="margin-bottom:12px">${avHtml(P,60)}<div class="grow"><div style="font-weight:800;font-size:18px">${esc(P.name)}</div><div style="color:var(--gold);font-size:14px;font-weight:600">« ${esc(title)} »</div></div><div style="text-align:right"><div class="hud num" style="font-size:28px">${f0(G.pts)}</div><div class="mute" style="font-size:12px">points</div></div></div>
-  <div class="row" style="align-items:center"><div class="emb"><i class="tr-${tierOf(L.n)}"></i><b>${tierDiv(L.n)||'∞'}</b></div><div class="grow"><div class="hud" style="font-size:13px;color:var(--mute);letter-spacing:.08em">${esc(L.tier.toUpperCase())} · NIVEAU ${L.n}</div><div class="rn">${esc(L.rank)}</div></div></div>
+  <div class="row" style="align-items:center;cursor:pointer" data-a="ranks"><div class="emb"><i class="tr-${tierOf(L.n)}"></i><b>${tierDiv(L.n)||'∞'}</b></div><div class="grow"><div class="hud" style="font-size:13px;color:var(--mute);letter-spacing:.08em">${esc(L.tier.toUpperCase())} · NIVEAU ${L.n}</div><div class="rn">${esc(L.rank)}</div></div></div>
   <div class="xp"><i style="width:${(L.cur/L.need*100).toFixed(1)}%"></i></div>
   <div class="row mute" style="justify-content:space-between;font-size:13px;margin-top:6px;flex-wrap:wrap;gap:4px"><span class="num">+${f0(wkPts)} cette semaine</span><span class="num">${L.n>=22?'Rang maximum atteint':`encore ${f0(L.need-L.cur)} pour ${esc(tierLbl(L.n+1))} « ${esc(RANKS[L.n])} »`}</span></div></div>
   ${(()=>{const ts=sessById(todayS()),td=getDay(dk()),T=targets(),t=dayTot(td);let sd=0,sp=0;if(ts)ts.ex.forEach(e=>{const x=td.lifts[exKey(e)];sp+=e.sets;sd+=Math.min(e.sets,x?x.s.length:0)});
@@ -1641,6 +1648,7 @@ const A={
   newProf:el=>newProfSheet(el.dataset.t),
   createProf:el=>createProf(el.dataset.t),
   tab:el=>{ui.tab=el.dataset.t;render();scrollTo(0,0)},
+  ranks:()=>ranksSheet(),
   ptog:el=>{const r=el.closest('.pr'),o=!r.classList.contains('open');document.querySelectorAll('.pr.open').forEach(x=>{if(x!==r){x.classList.remove('open');x.querySelector('.prh').setAttribute('aria-expanded','false')}});r.classList.toggle('open',o);el.setAttribute('aria-expanded',o);(ui.popen=o?r.id:null);if(o)setTimeout(()=>{const b=r.getBoundingClientRect();if(b.bottom>innerHeight-110)scrollBy({top:b.bottom-innerHeight+130,behavior:'smooth'})},420)},
   sess:el=>{ui.sess=el.dataset.id;render()},
   ex:el=>{sheetCtx=null;exSheet(el.dataset.id)},
