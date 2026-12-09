@@ -348,6 +348,7 @@ ol.steps li{margin:5px 0}
 .bgridx{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.bcell{display:flex;flex-direction:column;gap:5px;font-size:12.5px;font-weight:600;text-align:left}
 .bprev{position:relative;height:62px;border-radius:12px;border:2px solid var(--line);overflow:hidden;background:var(--sun)}.bprev .bntx{font-size:15px;left:8px;bottom:6px}
 .bcell.on .bprev{border-color:var(--org);box-shadow:0 0 0 2px var(--org)}.bcell.lock{opacity:.45}.bcell small{font-size:10.5px;margin-top:-3px}
+.phslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:130px;border-radius:14px;border:2px dashed var(--line);background:var(--card2);font-size:13px;font-weight:600;overflow:hidden;position:relative}.phslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.phslot span:last-child{position:relative;z-index:1;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:8px}
 .post.auto{border-color:var(--gold);background:linear-gradient(160deg,rgba(255,210,63,.12),var(--card) 55%)}
 .rkt{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.rkt.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.rkl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rkl.lock{opacity:.55}.rkl.here{font-weight:700}.emb.sm{width:44px;height:44px;margin:0}.emb.sm i{inset:5px}.emb.sm b{font-size:16px}
 .pr{border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}.prh{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 0 12px;cursor:pointer}.prh .chev{color:var(--mute);transition:transform .35s ease}.pr.open .chev{transform:rotate(180deg)}
@@ -698,7 +699,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=46; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=47; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1502,9 +1503,9 @@ async function shrink(file){
     c.getContext('2d').drawImage(img,0,0,c.width,c.height);
     return await new Promise(r=>c.toBlob(b=>r(b),'image/jpeg',.82));}finally{}
 }
-function pickSrc(t){ui.picT=t;
-  sheet(head(t==='chat'?'Envoyer une photo au coach':'Photo du plat')+`<div class="grid2"><button class="btn pri" data-a="srcCam" style="min-height:64px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Appareil photo</button><button class="btn" data-a="srcLib" style="min-height:64px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Photothèque</button></div>`)}
-function gotPic(file){if(!file)return;if(ui.picT==='chat')chatPic(file);else analyze(file)}
+function pickSrc(t){ui.picT=t;const pt=String(t).startsWith('phys:')?'Photo '+({f:'de face',p:'de profil',d:'de dos'}[t.slice(5)]||''):'';
+  sheet(head(pt||(t==='chat'?'Envoyer une photo au coach':'Photo du plat'))+`<div class="grid2"><button class="btn pri" data-a="srcCam" style="min-height:64px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Appareil photo</button><button class="btn" data-a="srcLib" style="min-height:64px"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="m21 16-5-5-9 9"/></svg>Photothèque</button></div>`)}
+function gotPic(file){if(!file)return;if(ui.picT==='chat')chatPic(file);else if(String(ui.picT).startsWith('phys:'))physAdd(ui.picT.slice(5),file);else analyze(file)}
 async function picThumb(file,sz){const url=URL.createObjectURL(file);
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});const sc=Math.min(1,sz/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);return c.toDataURL('image/jpeg',.72)}finally{URL.revokeObjectURL(url)}}
 async function chatPic(file){ui.chatDraft=($('#chatIn')||{}).value||ui.chatDraft||'';try{ui.chatImg={file,th:await picThumb(file,360)}}catch(e){toast('Photo illisible');return}if(P&&ui.tab==='coach')render();const ci=$('#chatIn');if(ci){ci.value=ui.chatDraft||'';ci.focus()}}
@@ -1775,7 +1776,8 @@ function rSocial(){
 function rChat(){
   const c=chatDoc();
   return`<div class="card row" style="gap:12px;align-items:flex-start"><div class="coachav">LS</div><div class="grow" style="font-size:14px"><b style="font-size:16px">Coach Los Santos</b><br>${SAMPLE?"Raconte ta séance (exos, charges, reps) ou ce que tu as mangé : je note tout dans l'appli, je compare avec tes séances et je te dis ce qu'il manque.":"Raconte ta séance, par exemple « chest press 3x10 à 57,5, pec fly 3x12 à 17,5, 20 tractions » : je note tout, je compare avec tes séances et je te dis ce qu'il manque. Demande-moi aussi ton bilan."}</div></div>
-  <div class="msgs" id="msgs">${c.msgs.map(m=>`<div class="bub ${m.r==='u'?'u':'a'}">${m.img&&okImg(m.img)?`<img src="${m.img}" alt="Photo envoyée" style="display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:${m.t?6:0}px">`:''}${m.r==='u'?esc(m.t):fmtMsg(m.t)}</div>`).join('')}${ui.chatBusy?`<div class="bub a" id="liveBub"><div class="lift"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="bar"><rect x="4" y="10" width="40" height="3" rx="1.5" fill="#d7d7e0"/><rect x="3" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="40" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="8" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/><rect x="37" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/></g><circle cx="24" cy="30" r="5" fill="#f0c9a0"/><rect x="19" y="36" width="10" height="12" rx="4" fill="#3ddc84"/></svg><span id="liftTx">${esc(THINK[0])}</span></div></div>`:''}</div>
+  ${SAMPLE?`<button class="card row" data-a="physSheet" style="width:100%;gap:12px;text-align:left;background:linear-gradient(160deg,rgba(255,106,43,.16),var(--card) 60%)"><span style="font-size:28px">📸</span><span class="grow"><b>Analyse de mon physique</b><br><span class="mute" style="font-size:13px">Envoie 1 à 3 photos : le coach tient compte de la lumière, te dit où tu en es et ajuste tes séances</span></span><span class="mute" style="font-size:22px">›</span></button>`:''}
+  <div class="msgs" id="msgs">${c.msgs.map(m=>`<div class="bub ${m.r==='u'?'u':'a'}">${m.img&&okImg(m.img)?(Array.isArray(m.imgs)&&m.imgs.length?`<div class="row" style="gap:6px;margin-bottom:6px">${[m.img].concat(m.imgs).filter(okImg).map(u=>`<img src="${u}" alt="Photo envoyée" style="width:31%;height:120px;object-fit:cover;border-radius:10px">`).join('')}</div>`:`<img src="${m.img}" alt="Photo envoyée" style="display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:${m.t?6:0}px">`):''}${m.r==='u'?esc(m.t):fmtMsg(m.t)}</div>`).join('')}${ui.chatBusy?`<div class="bub a" id="liveBub"><div class="lift"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="bar"><rect x="4" y="10" width="40" height="3" rx="1.5" fill="#d7d7e0"/><rect x="3" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="40" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="8" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/><rect x="37" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/></g><circle cx="24" cy="30" r="5" fill="#f0c9a0"/><rect x="19" y="36" width="10" height="12" rx="4" fill="#3ddc84"/></svg><span id="liftTx">${esc(THINK[0])}</span></div></div>`:''}</div>
   ${c.msgs.length?'':`<div class="chips" style="flex-wrap:wrap">${(SAMPLE?SUGG:SUGG_L).map(x=>`<button class="chip" data-a="sugg">${esc(x)}</button>`).join('')}</div>`}
   ${ui.chatImg?`<div class="chatbar" style="position:static;padding:0;background:none"><div style="position:relative"><img src="${ui.chatImg.th}" alt="Photo à envoyer" style="height:90px;border-radius:12px;display:block"><button class="x" data-a="chatNoImg" aria-label="Retirer la photo" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6)">✕</button></div></div>`:''}
   <form class="chatbar" id="chatF">${SAMPLE?`<button type="button" class="btn" data-a="chatPhoto" aria-label="Envoyer une photo" style="width:46px;padding:0;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>`:''}<textarea id="chatIn" rows="1" placeholder="${ui.chatImg?'Ajoute un message (optionnel)…':'Ta séance, ton repas…'}" aria-label="Message au coach"></textarea><button class="btn pri" type="submit" ${ui.chatBusy?'disabled':''}>Envoyer</button></form>
@@ -1919,21 +1921,44 @@ function localCoach(text){
 }
 const THINK=['Le coach charge la barre…','Il compte tes séries…','Il vérifie ta technique…','Échauffement des neurones…','Il cherche le bon poids…','Dernière rep, il réfléchit…','Il regarde tes courbes…'];
 let thinkT=null;function thinkAnim(on){clearInterval(thinkT);if(!on)return;let i=0;thinkT=setInterval(()=>{const t=document.getElementById('liftTx');if(!t){clearInterval(thinkT);return}i=(i+1)%THINK.length;t.textContent=THINK[i]},1800)}
-async function sendChat(text){
-  const pic=ui.chatImg;ui.chatImg=null;
-  const c=chatDoc();let n=0;c.msgs=c.msgs.concat([Object.assign({r:'u',t:text,ts:Date.now()},pic?{img:pic.th}:{})]).reverse().map(m=>m.img&&++n>6?Object.assign({},m,{img:undefined}):m).reverse();put(chatKey(),c);
+const PH_SL=[['f','Face'],['p','Profil'],['d','Dos']];
+function physSheet(){ui.phys=ui.phys||{};const n=Object.keys(ui.phys).length,last=(P.phys||[])[0];
+  sheet(head('Analyse de ton physique','Le coach regarde ton corps, tient compte de la lumière et adapte tes séances')+
+  `<div class="card" style="padding:12px 14px;font-size:13.5px"><b>Pour une analyse juste</b><ul style="margin:6px 0 0;padding-left:18px;line-height:1.5"><li>Lumière de face, uniforme (fenêtre en journée). Évite la lumière qui tombe du plafond : elle creuse les abdos et trompe.</li><li>Pas de filtre, pas de pump juste après la séance, de préférence le matin.</li><li>Même endroit, même distance (2 m) et même pose à chaque fois pour comparer.</li><li>Corps relâché puis contracté si tu veux, en entier dans le cadre.</li></ul></div>
+  <div class="grid3" style="margin-top:12px">${PH_SL.map(([k,l])=>{const x=ui.phys[k];return`<button class="phslot" data-a="physPick" data-k="${k}">${x?`<img src="${x.th}" alt="Photo ${l}">`:'<span style="font-size:26px">＋</span>'}<span>${l}</span></button>`}).join('')}</div>
+  <div class="mute" style="font-size:12.5px;margin:8px 2px 0">1 photo suffit, 3 c'est mieux. Les photos sont envoyées à l'IA pour l'analyse, ne sont jamais publiées et seule une petite miniature est gardée pour comparer.</div>
+  <button class="btn pri wide" style="margin-top:12px" data-a="physGo" ${n?'':'disabled style="opacity:.45"'}>${n?`Lancer l'analyse (${n} photo${n>1?'s':''})`:'Ajoute au moins une photo'}</button>
+  ${last?`<div class="sec" style="margin:18px 2px 8px">Dernière analyse <small>${esc(dShort(last.d))}</small></div><div class="card row" style="gap:12px;padding:12px">${okImg(last.th)?`<img src="${last.th}" alt="" style="width:64px;height:84px;object-fit:cover;border-radius:10px;flex:none">`:''}<div class="mute" style="font-size:13px;white-space:pre-wrap">${esc(String(last.sum||'').replace(/[*#_]+/g,'').slice(0,260))}…</div></div>`:''}`)}
+async function physAdd(k,file){ui.phys=ui.phys||{};try{ui.phys[k]={file,th:await picThumb(file,360)}}catch(e){toast('Photo illisible');return}physSheet()}
+async function physGo(){const L=PH_SL.filter(([k])=>ui.phys&&ui.phys[k]).map(([k,l])=>Object.assign({l},ui.phys[k]));if(!L.length)return;ui.phys={};closeSheet();ui.tab='coach';
+  const sets=(()=>{const c=muscleSets();return Object.keys(MUS).map(k=>MUS[k][0]+' '+f1(c[k])+'/'+MUS[k][1]).join(', ')})(),prev=(P.phys||[])[0];
+  const extra=`ANALYSE DE PHYSIQUE. Photos jointes dans l'ordre : ${L.map(x=>x.l).join(', ')}.
+1) Lumière et conditions : pour chaque photo, décris l'éclairage (lumière du plafond qui creuse et dessine les abdos, lumière de face qui aplatit, contre-jour, filtre, pump, angle, distance, contraction) et dis s'il avantage ou désavantage. Corrige ton jugement en conséquence et dis-le clairement (ex. « la lumière du dessus te flatte : tes abdos sont sûrement un peu moins marqués en vrai »). Si la photo est floue, sombre ou coupée, dis-le et demande une meilleure photo plutôt que d'inventer.
+2) Où en est ton corps : développement de chaque zone (pecs, épaules, bras, dos, abdos, jambes si visibles), équilibre haut/bas et gauche/droite, posture, points forts. Masse grasse : seulement une fourchette prudente et réaliste, en rappelant que c'est une estimation.
+3) Ce qu'il faut améliorer pour progresser vers son objectif, par ordre de priorité (3 points maximum).
+4) Ce qu'il doit changer dans ses séances : exos à ajouter, retirer ou remplacer, séries par muscle et par semaine, en t'appuyant sur ses vraies données ci-dessous et sur son programme. Propose-lui d'appliquer les changements avec tes outils s'il est d'accord.
+5) Un conseil nutrition en une ou deux phrases.
+${prev?`Compare avec sa dernière analyse du ${prev.d} : ${String(prev.sum||'').slice(0,500)}`:''}
+Séries réelles de la semaine par muscle (fait/conseillé) : ${sets}.
+Ton : bienveillant, direct, motivant, sans jugement sur l'apparence ni complexe. Jamais de régime extrême. Si tu vois des signes de maigreur excessive ou de souci de santé, conseille gentiment d'en parler à un médecin. Titres courts, listes, pas plus de 300 mots.`;
+  await sendChat("📸 Analyse mon physique ("+L.map(x=>x.l.toLowerCase()).join(', ')+")",{pics:L,extra,phys:true})}
+async function sendChat(text,opt){opt=opt||{};
+  const pic=opt.pics?null:ui.chatImg;if(!opt.pics)ui.chatImg=null;const pics=opt.pics||(pic?[pic]:[]);
+  const c=chatDoc();let n=0;c.msgs=c.msgs.concat([Object.assign({r:'u',t:text,ts:Date.now()},pics.length?{img:pics[0].th}:{},pics.length>1?{imgs:pics.slice(1).map(x=>x.th)}:{})]).reverse().map(m=>m.img&&++n>6?Object.assign({},m,{img:undefined,imgs:undefined}):m).reverse();put(chatKey(),c);
   ui.chatBusy=true;ui.chatDraft='';const ci=$('#chatIn');if(ci)ci.value='';render();thinkAnim(true);
   let reply;
   if(!SAMPLE){await tmo(900);reply=localCoach(text)}
   else{
     const arr=[{role:'user',content:SYS+'\n\nDonnées de l\'utilisateur :\n'+ctxFull()},{role:'assistant',content:'Compris, je suis prêt.'}];
     for(const m of c.msgs.slice(-13)){const role=m.r==='u'?'user':'assistant',lm=arr[arr.length-1],t=m.t||(m.img?'[photo envoyée]':'');if(lm.role===role)lm.content+='\n'+t;else arr.push({role,content:t})}
-    if(pic){arr[arr.length-1].content+='\n(Une photo est jointe à ce message : regarde-la attentivement. Si c\'est un repas, estime les portions et les macros et propose de le noter ; si c\'est une machine, un exercice ou un physique, réponds en coach.)'}
-    let imgs=[];if(pic){try{imgs=[await shrink(pic.file)]}catch(e){}}
+    if(opt.extra)arr[arr.length-1].content+='\n\n'+opt.extra;
+    else if(pic){arr[arr.length-1].content+='\n(Une photo est jointe à ce message : regarde-la attentivement. Si c\'est un repas, estime les portions et les macros et propose de le noter ; si c\'est une machine ou un exercice, réponds en coach ; si c\'est un physique, tiens compte de la lumière qui peut flatter ou désavantager, dis ce qu\'il faut améliorer et ce qu\'il faut changer dans ses séances.)'}
+    let imgs=[];for(const x of pics){try{imgs.push(await shrink(x.file))}catch(e){}}
     try{const r=await SAMPLE(arr,{tools:chatTools(),cache:false,modelTier:'default',onText:()=>{},images:imgs});reply=r.text||'…'}
     catch(e){reply=aiErr(e)}
   }
   const c2=chatDoc();c2.msgs=c2.msgs.concat([{r:'a',t:reply,ts:Date.now()}]).slice(-60);put(chatKey(),c2);
+  if(opt.phys&&SAMPLE&&reply&&reply.length>80){let th='';try{th=await picThumb(pics[0].file,140)}catch(e){}P.phys=[{d:dk(),th:okImg(th)?th:'',sum:String(reply).slice(0,700)}].concat(P.phys||[]).slice(0,6);saveP()}
   ui.chatBusy=false;thinkAnim(false);if(P)render();
   if(ui.pendingGta){gta(...ui.pendingGta);ui.pendingGta=null}
 }
@@ -2082,6 +2107,9 @@ const A={
   addRecipe:()=>{const r=RECIPES.find(x=>x.id===sheetCtx.recipe),q=num($('#rq').value)||1;addMeal({slot:$('#rs').value,name:r.n+(q!==1?' ×'+String(q).replace('.',','):''),g:r.ing.reduce((a,x)=>a+x[1],0)*q,kcal:r.m.kcal*q,p:r.m.p*q,c:r.m.c*q,f:r.m.f*q});closeSheet();render();toast('Recette ajoutée')},
   photo:()=>pickSrc('food'),
   chatPhoto:()=>pickSrc('chat'),
+  physSheet:()=>physSheet(),
+  physPick:el=>pickSrc('phys:'+el.dataset.k),
+  physGo:()=>physGo(),
   chatNoImg:()=>{ui.chatImg=null;ui.chatDraft=($('#chatIn')||{}).value||'';render();const ci=$('#chatIn');if(ci)ci.value=ui.chatDraft},
   srcCam:()=>{closeSheet();const i=$('#camIn');i.value='';i.click()},
   srcLib:()=>{closeSheet();const i=$('#photoIn');i.value='';i.click()},
