@@ -600,7 +600,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=25;
+const APPV=26;
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1324,7 +1324,7 @@ const MUS={pecs:['Pectoraux',10],dorsaux:['Dorsaux',10],dos:['Milieu du dos',8],
 const SECM={lat:{biceps:.5,avantbras:.3},latf:{triceps:.3},row:{biceps:.5,arriere:.5,traps:.5,avantbras:.3},pec:{triceps:.5,epaules:.3},pech:{epaules:.5,triceps:.5},pecb:{triceps:.7},dant:{triceps:.5,traps:.3},dlat:{traps:.3},dpost:{traps:.3},bic:{avantbras:.3},brach:{avantbras:1},quad:{fessiers:.5},glute:{ischios:.3},ischio:{fessiers:.3},core:{obliques:.5,lombaires:.3},absb:{obliques:.3}},SECK={chinups:{biceps:1},'lying-leg-raise':{abdos:0}};
 const decay=a=>a<=3?1:a>=8?0:(8-a)/5;
 function muscleSets(){const c={},last={},T=pd(dk());for(const k in MUS)c[k]=0;
-  days().forEach(d=>{const age=Math.round((T-pd(d.date))/864e5),f=decay(age);for(const key in d.lifts||{}){const n=d.lifts[key].s.length;if(!n)continue;const zn=ZONE[key],z=MZ[zn];if(!z)continue;
+  days().forEach(d=>{const age=Math.round((T-pd(d.date))/864e5),f=decay(age);for(const key in d.lifts||{}){const n=d.lifts[key].s.length*(key==='plank'||key==='side-plank'?.5:1);if(!n)continue;const zn=ZONE[key],z=MZ[zn];if(!z)continue;
     const add=(m,x)=>{if(!x)return;if(f>0)c[m]+=n*x*f;if(age>=0&&(!last[m]||d.date>last[m]))last[m]=d.date};add(z,1);
     const sc=Object.assign({},SECM[zn]||{},SECK[key]||{});for(const m in sc)if(m!==z)add(m,sc[m])}});
   for(const k in c)c[k]=Math.round(c[k]*2)/2;muscleSets.last=last;return c}
