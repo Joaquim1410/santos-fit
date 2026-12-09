@@ -600,6 +600,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
+const APPV=24;
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1407,7 +1408,7 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   <button class="btn wide" style="margin-top:12px" data-a="saveProf">Enregistrer</button></div>
   <div class="card"><h2>Mes besoins par jour</h2><div class="mute" style="white-space:normal">${f0(T.kcal)} kcal · ${T.p} g protéines · ${T.c} g glucides · ${T.f} g lipides</div></div>
   <div class="card"><h2>Compte</h2>${S.user?`<div class="mute" style="font-size:14px;margin-bottom:10px">Connecté avec ${esc(S.user.email||'ton compte')}</div>`:''}
-  <div class="grid2"><button class="btn" data-a="who">Changer de profil</button>${S.user?'<button class="btn del" data-a="logout">Se déconnecter</button>':'<button class="btn" data-a="exportData">Sauvegarder</button>'}</div></div>`}
+  <div class="grid2"><button class="btn" data-a="who">Changer de profil</button>${S.user?'<button class="btn del" data-a="logout">Se déconnecter</button>':'<button class="btn" data-a="exportData">Sauvegarder</button>'}</div><div class="row mute" style="justify-content:space-between;font-size:13px;margin-top:12px"><span>Version ${APPV}</span><button class="lnk" data-a="forceUp" style="font-size:13px">Forcer la mise à jour</button></div></div>`}
 
 /* ---------- social ---------- */
 const okPost=v=>typeof v==='string'&&v.length<900000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
@@ -1686,6 +1687,7 @@ const A={
   createProf:el=>createProf(el.dataset.t),
   tab:el=>{ui.tab=el.dataset.t;render();scrollTo(0,0)},
   ranks:()=>ranksSheet(),
+  forceUp:async()=>{toast('Mise à jour…');try{await Promise.race([Promise.all(Object.keys(tmr).map(k=>{clearTimeout(tmr[k]);delete tmr[k];return flush(k)})),tmo(4000)])}catch(e){}try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}setTimeout(()=>location.replace(location.pathname+'?v='+Date.now()),600)},
   ptog:el=>{const r=el.closest('.pr'),o=!r.classList.contains('open');document.querySelectorAll('.pr.open').forEach(x=>{if(x!==r){x.classList.remove('open');x.querySelector('.prh').setAttribute('aria-expanded','false')}});r.classList.toggle('open',o);el.setAttribute('aria-expanded',o);(ui.popen=o?r.id:null);if(o)setTimeout(()=>{const b=r.getBoundingClientRect();if(b.bottom>innerHeight-110)scrollBy({top:b.bottom-innerHeight+130,behavior:'smooth'})},420)},
   sess:el=>{ui.sess=el.dataset.id;render()},
   ex:el=>{sheetCtx=null;exSheet(el.dataset.id)},
