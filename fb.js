@@ -97,6 +97,7 @@ const me = () => auth.currentUser && auth.currentUser.uid;
 const P_ = id => F.doc(db, 'posts', id);
 export const social = {
   feed: async n => (await F.getDocs(F.query(F.collection(db, 'posts'), F.orderBy('ts', 'desc'), F.limit(n || 40)))).docs.map(d => Object.assign({ id: d.id }, d.data())),
+  page: async (n, before) => (await F.getDocs(before ? F.query(F.collection(db, 'posts'), F.orderBy('ts', 'desc'), F.startAfter(before), F.limit(n || 20)) : F.query(F.collection(db, 'posts'), F.orderBy('ts', 'desc'), F.limit(n || 20)))).docs.map(d => Object.assign({ id: d.id }, d.data())),
   mine: async () => (await F.getDocs(F.query(F.collection(db, 'posts'), F.where('uid', '==', me())))).docs.map(d => Object.assign({ id: d.id }, d.data())),
   patch: (id, v) => F.updateDoc(P_(id), v),
   post: v => F.addDoc(F.collection(db, 'posts'), Object.assign({}, v, { uid: me(), ts: Date.now(), likes: [], nc: 0 })),

@@ -317,6 +317,9 @@ ol.steps li{margin:5px 0}
 @keyframes gpop{0%{transform:scale(1)}40%{transform:scale(1.35);filter:brightness(1.8) drop-shadow(0 0 30px #ffd23f)}100%{transform:scale(.7);opacity:.25}}
 .greward{font-size:54px;color:var(--gold);opacity:0;transform:scale(.4);animation:grew .6s cubic-bezier(.2,1.6,.4,1) 2s forwards;text-shadow:3px 3px 0 #000;margin-top:-40px}.greward small{font-size:20px}
 @keyframes grew{to{opacity:1;transform:scale(1)}}
+.skl{padding:12px 0;border-bottom:1px solid var(--line)}.skl:last-child{border-bottom:0}.skl .t{font-weight:700}.skl .s{font-size:12.5px;color:var(--mute);white-space:normal}.seg.top button{font-size:13px;letter-spacing:-.01em;padding:0 2px}
+.skp{display:flex;gap:3px;flex:none}.skp span{min-width:22px;height:22px;padding:0 3px;border-radius:6px;display:grid;place-items:center;font:700 10.5px/1 Inter,sans-serif;background:var(--card2);color:var(--mute);opacity:.6}.skp span.on{opacity:1;color:#1a0610;background:var(--sun)!important}.skp span:not(.on){background:var(--card2)!important}
+.shcard{margin:10px 0 4px;padding:12px 14px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.shl{display:flex;flex-direction:column;padding:6px 0 0;font-size:14px;font-weight:600}.shl .mute{font-size:13px;font-weight:500}
 .post.auto{border-color:var(--gold);background:linear-gradient(160deg,rgba(255,210,63,.12),var(--card) 55%)}
 .rkt{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.rkt.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.rkl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rkl.lock{opacity:.55}.rkl.here{font-weight:700}.emb.sm{width:44px;height:44px;margin:0}.emb.sm i{inset:5px}.emb.sm b{font-size:16px}
 .pr{border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}.prh{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 0 12px;cursor:pointer}.prh .chev{color:var(--mute);transition:transform .35s ease}.pr.open .chev{transform:rotate(180deg)}
@@ -667,7 +670,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=37; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=38; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -790,7 +793,7 @@ function render(){
   document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.t===ui.tab));
   const ci=$('#chatIn');if(ci)ui.chatDraft=ci.value;
   $('#main').innerHTML=(({log:rLog,gym:rGym,prog:rProg,food:rFood,coach:rChat,social:rSocial,me:rMe})[ui.tab]||rLog)();
-  drawCharts();
+  drawCharts();if(ui.tab==='social')watchFeed();
   const as=$('#altSel');if(as&&ui.altEx)as.value=ui.altEx;
   const ci2=$('#chatIn');if(ci2&&ui.chatDraft)ci2.value=ui.chatDraft;
   if(ui.tab==='coach')requestAnimationFrame(()=>window.scrollTo(0,document.body.scrollHeight));
@@ -1079,9 +1082,28 @@ const okImg=v=>typeof v==='string'&&v.length<150000&&/^data:image\/(jpeg|png|web
 const okCol=v=>/^#[0-9a-f]{6}$/i.test(v||'')?v:'#ff6a2b';
 function avHtml(p,sz){const fr=FR.includes(p.frame)&&p.frame!=='none'?'fr-'+p.frame:'tr-'+tierOf(num(p.lvl)||1),ph=okImg(p.thumb||p.photo);
   return`<span class="avw ${fr}" style="width:${sz}px;height:${sz}px;padding:${sz>=80?4:sz>=40?3:2}px"><span class="avi" style="background:${okCol(p.color)};font-size:${Math.round(sz*.42)}px">${ph?`<img src="${ph}" alt="">`:esc(String(p.name||'?')[0].toUpperCase())}</span></span>`}
+/* compétences : paliers I à V calculés depuis l'historique */
+const SK_ROM=['I','II','III','IV','V'],SK_PTS=[50,100,200,350,600];
+const SKILLS=[
+ {id:'f-bench',f:'Force relative',n:'Développé couché',k:['bench','chest-press'],m:'rel',t:[.5,.75,1,1.25,1.5]},
+ {id:'f-squat',f:'Force relative',n:'Squat',k:['squat','hack-squat'],m:'rel',t:[.75,1,1.25,1.5,2]},
+ {id:'f-legs',f:'Force relative',n:'Presse à cuisses',k:['leg-press'],m:'rel',t:[1.5,2,2.5,3,3.5]},
+ {id:'f-back',f:'Force relative',n:'Tirage et rowing',k:['seated-row','machine-row','tbar-row','lat-pulldown'],m:'rel',t:[.5,.75,1,1.25,1.5]},
+ {id:'f-shoulder',f:'Force relative',n:'Développé épaules',k:['shoulder-press','db-shoulder'],m:'rel',t:[.35,.5,.65,.8,1]},
+ {id:'b-pull',f:'Poids du corps',n:'Tractions',k:['pullups','chinups'],m:'reps',t:[1,5,10,15,20]},
+ {id:'b-push',f:'Poids du corps',n:'Pompes',k:['pushups'],m:'reps',t:[10,25,40,60,80]},
+ {id:'b-dips',f:'Poids du corps',n:'Dips',k:['dips'],m:'reps',t:[5,10,15,20,30]},
+ {id:'g-plank',f:'Gainage',n:'Gainage',k:['plank','side-plank'],m:'sec',t:[30,60,90,120,180]},
+ {id:'c-cardio',f:'Cardio',n:'Endurance cardio',k:['incline-walk','bike','rower'],m:'min',t:[15,25,35,45,60]},
+ {id:'r-weeks',f:'Constance',n:'Semaines parfaites d\'affilée',m:'streak',t:[1,2,4,8,12]},
+ {id:'n-prot',f:'Nutrition',n:'Protéines atteintes d\'affilée',m:'days',t:[3,7,14,21,30]}];
+const SKB={};SKILLS.forEach(x=>x.k&&x.k.forEach(k=>SKB[k]=(SKB[k]||[]).concat(x)));
+const bwAt=D=>{const b=(P.body||[]).filter(x=>x.d<=D&&x.w).sort((a,c)=>a.d<c.d?-1:1);return b.length?b[b.length-1].w:(P.weight||0)};
+const skUnit=(x,v)=>x.m==='rel'?f1(Math.round(v*100)/100)+'× ton poids':x.m==='reps'?f0(v)+' reps':x.m==='sec'?f0(v)+' s':x.m==='min'?f0(v)+' min':x.m==='streak'?f0(v)+' sem.':f0(v)+' j';
 function progress(){
   const T=targets(),ev=[],best={},unl={},st={sess:0,pr:0,maxw:0,ton:0,pull:0,abs:0,push:0,protStreak:0,waterStreak:0,meals:0,weigh:0,perfect:0,goals:0,chal:0};
-  let ps=0,lp=null,ws=0,lw=null,cw=null;
+  let ps=0,lp=null,ws=0,lw=null,cw=null,pw=0,lpw=null;const sk={},prev1={};
+  const skHit=(x,v,d)=>{const o=sk[x.id]||(sk[x.id]={t:0,v:0,d:null});if(v>o.v)o.v=v;while(o.t<5&&v>=x.t[o.t]){o.t++;o.d=d;ev.push({d,p:SK_PTS[o.t-1],l:'Compétence · '+x.n+' '+SK_ROM[o.t-1],k:'skill'})}};
   const dd=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
   const check=d=>{for(const b of BADGES)if(!unl[b.id]){const[c,t]=b.f(st);if(c>=t){unl[b.id]=d;ev.push({d,p:b.p,l:'Badge · '+b.n,k:'badge'})}}};
   const dmap={},bmap={};days().forEach(x=>dmap[x.date]=x);(P.body||[]).forEach(b=>bmap[b.d]=b);
@@ -1089,7 +1111,7 @@ function progress(){
   const wk={},W=k=>wk[k]||(wk[k]={s:0,p:0,w:0,pr:0,abs:0,pull:0,push:0});
   const planned=P.week.filter(Boolean).length||3;
   const closeWeek=k=>{const w=W(k),end=pd(k);end.setDate(end.getDate()+6);const ed=dk(end)>dk()?dk():dk(end);
-    if(w.s>=planned){ev.push({d:ed,p:150,l:'Mission hebdo · '+w.s+' séances',k:'m'});st.perfect++}
+    if(w.s>=planned){ev.push({d:ed,p:150,l:'Mission hebdo · '+w.s+' séances',k:'m'});st.perfect++;if(lpw&&(pd(k)-pd(lpw))/864e5>8)pw=0;lpw=k;pw++;skHit(SKILLS.find(x=>x.id==='r-weeks'),pw,ed)}else if(ed<dk()||k!==wkKey(dk()))pw=0;
     if(w.p>=5)ev.push({d:ed,p:150,l:'Mission hebdo · protéines 5 jours',k:'m'});
     const c=wchal(k);if(c.v(w)>=c.t){ev.push({d:ed,p:200,l:'Défi réussi · '+c.n,k:'c'});st.chal++}
     check(ed)};
@@ -1100,11 +1122,16 @@ function progress(){
         if(best[key]!==undefined&&b>best[key]&&b>0){ev.push({d:date,p:100,l:'Record · '+d.lifts[key].n+' '+f1(b)+' kg',k:'pr'});st.pr++;w.pr++}
         best[key]=Math.max(best[key]??-1,b);st.maxw=Math.max(st.maxw,b);st.ton+=s.reduce((a,x)=>a+x.w*x.r,0);
         if(b===0&&key!=='plank'&&key!=='side-plank'&&!s.some(x=>x.c))bw+=reps;
+        for(const x of SKB[key]||[]){let v=0;
+          if(x.m==='rel'){const bw=bwAt(date),rm=Math.max(0,...s.filter(y=>!y.c&&y.w>0&&y.r>0&&y.r<=12).map(y=>y.w*(1+y.r/30)));if(bw>0&&rm>0){const pv=prev1[key];const ok=pv?Math.min(rm,pv*1.2):rm;prev1[key]=Math.max(pv||0,rm);v=ok/bw}}
+          else if(x.m==='min')v=s.reduce((a,y)=>a+(y.c?num(y.r):0),0);
+          else v=Math.max(0,...s.filter(y=>!y.c).map(y=>num(y.r)));
+          if(v>0)skHit(x,v,date)}
         if(key==='pullups'||key==='chinups'){st.pull+=reps;w.pull+=reps}if(key==='pushups'){st.push+=reps;w.push+=reps}if(ABS_REPS.has(key)){st.abs+=reps;w.abs+=reps}}
       if(n){st.sess++;w.s++;ev.push({d:date,p:50+sets*2+Math.floor(bw/10),l:'Séance validée · '+n+' exos, '+sets+' séries'+(bw?', '+bw+' reps au poids du corps':''),k:'s'})}
       const ml=(d.meals||[]).length;
       if(ml){st.meals+=ml;const t=dayTot(d);
-        if(t.p>=T.p*.9){ev.push({d:date,p:30,l:'Protéines atteintes',k:'p'});w.p++;ps=lp&&dd(lp,date)===1?ps+1:1;lp=date;st.protStreak=Math.max(st.protStreak,ps)}
+        if(t.p>=T.p*.9){ev.push({d:date,p:30,l:'Protéines atteintes',k:'p'});w.p++;ps=lp&&dd(lp,date)===1?ps+1:1;lp=date;st.protStreak=Math.max(st.protStreak,ps);skHit(SKILLS.find(x=>x.id==='n-prot'),ps,date)}
         if(Math.abs(t.kcal-T.kcal)<=T.kcal*.1)ev.push({d:date,p:30,l:'Calories dans la cible',k:'k'})}
       if((d.water||0)>=8){ev.push({d:date,p:10,l:"2,5 L d'eau",k:'w'});w.w++;ws=lw&&dd(lw,date)===1?ws+1:1;lw=date;st.waterStreak=Math.max(st.waterStreak,ws)}
     }
@@ -1117,7 +1144,7 @@ function progress(){
   check(dk());
   ev.sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
   const pts=ev.reduce((a,e)=>a+e.p,0);
-  return{ev,st,unl,wk,pts,L:level(pts)};
+  return{ev,st,unl,wk,pts,L:level(pts),sk};
 }
 function titlesOf(G){return RANKS.map((n,i)=>({n,ok:i<G.L.n,req:tierLbl(i+1)})).concat(BADGES.map(b=>({n:b.t,ok:!!G.unl[b.id],req:'Badge '+b.n})))}
 let VT=null;const fixT=(t,lv)=>{t=String(t||'').trim().slice(0,40);VT=VT||new Set(RANKS.concat(BADGES.map(b=>b.t)));if(!t||VT.has(t))return t;return RANKS[Math.min(RANKS.length,Math.max(1,Math.round(num(lv))||1))-1]};
@@ -1127,8 +1154,14 @@ const hexIcon=(b,ok)=>{const ini=b.n.split(/\s+/).filter(w=>w.length>2).slice(0,
   return`<svg class="hex" viewBox="0 0 60 64" aria-hidden="true"><defs><linearGradient id="hx${b.id}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff2d78"/></linearGradient></defs><path d="M30 3 56 18v28L30 61 4 46V18z" fill="${ok?`url(#hx${b.id})`:'#22222c'}" stroke="${ok?'#fff3b0':'#3a3a46'}" stroke-width="3"/><text x="30" y="40" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="19" fill="${ok?'#1a0610':'#5a5a6e'}">${esc(ini)}</text></svg>`};
 function rProg(){
   ui.pseg=ui.pseg||'pts';
-  return`<div class="seg top">${[['pts','Niveau & défis'],['rank','Classement'],['corps','Corps']].map(([k,l])=>`<button class="${ui.pseg===k?'on':''}" data-a="pseg" data-k="${k}">${l}</button>`).join('')}</div>`+(ui.pseg==='corps'?rBody():ui.pseg==='rank'?rRank():rPts());
+  return`<div class="seg top">${[['pts','Niveau'],['skills','Compétences'],['rank','Classement'],['corps','Corps']].map(([k,l])=>`<button class="${ui.pseg===k?'on':''}" data-a="pseg" data-k="${k}">${l}</button>`).join('')}</div>`+(ui.pseg==='corps'?rBody():ui.pseg==='rank'?rRank():ui.pseg==='skills'?rSkills():rPts());
 }
+function rSkills(){const G=progress(),fams=[...new Set(SKILLS.map(x=>x.f))],nT=Object.values(G.sk).reduce((a,o)=>a+o.t,0);
+  return`<div class="card" style="background:linear-gradient(160deg,rgba(255,210,63,.14),var(--card) 60%)"><div class="row"><div class="grow"><div class="hud" style="font-size:13px;letter-spacing:.08em;color:var(--mute)">ARBRE DE COMPÉTENCES</div><div class="hud" style="font-size:30px">${nT} / ${SKILLS.length*5} <span style="font-size:15px;color:var(--mute);font-family:Inter,sans-serif">paliers</span></div></div><div class="mute" style="font-size:12.5px;text-align:right;max-width:52%">Chaque palier : +50 à +600 points.<br>Calculé tout seul depuis tes séances, tes pesées et tes repas.</div></div></div>`+
+  fams.map(f=>`<div class="sec">${esc(f)}${f==='Force relative'?' <small>1RM estimé ÷ ton poids</small>':''}</div><div class="card list" style="padding:4px 14px">${SKILLS.filter(x=>x.f===f).map(x=>{const o=G.sk[x.id]||{t:0,v:0},nx=o.t<5?x.t[o.t]:null,pr=nx?Math.min(1,o.v/nx):1,needW=x.m==='rel'&&!bwAt(dk());
+    return`<div class="skl"><div class="row" style="gap:10px"><div class="grow"><div class="t">${esc(x.n)}</div><div class="s">${o.v?'Record : '+esc(skUnit(x,o.v)):'Pas encore fait'}${needW?' · pesée à noter':''}</div></div><div class="skp">${SK_ROM.map((r,i)=>`<span class="${i<o.t?'on':''} tr-${Math.min(4,i)}" title="${esc(skUnit(x,x.t[i]))}">${r}</span>`).join('')}</div></div>
+    <div class="pbar" style="margin-top:8px"><i style="width:${(pr*100).toFixed(0)}%;background:var(--sun)"></i></div><div class="s num" style="margin-top:4px">${nx?`Prochain palier ${SK_ROM[o.t]} : ${esc(skUnit(x,nx))} · +${SK_PTS[o.t]} pts`:'Maîtrise totale 👑'}${o.d?' · dernier palier le '+esc(dShort(o.d)):''}</div></div>`}).join('')}</div>`).join('')+
+  `<div class="mute" style="font-size:12.5px;margin:4px 4px 14px">Force relative : on prend ta meilleure série de 12 reps ou moins (1RM estimé = poids × (1 + reps ÷ 30)), divisée par ton poids du jour. Un bond de plus de 20 % d'une séance à l'autre ne compte qu'à moitié jusqu'à la séance suivante.</div>`}
 function rPts(){
   const G=progress(),{ev,st,unl,L}=G,k=wkKey(dk()),w=G.wk[k]||{s:0,p:0,w:0,pr:0,abs:0,pull:0,push:0};
   const planned=P.week.filter(Boolean).length||3,nb=(P.body||[]).filter(b=>b.d>=k).length;
@@ -1195,11 +1228,12 @@ function summary(p){return withP(p,()=>{const G=progress(),k=wkKey(dk()),lifts={
   const recent=days().filter(d=>Object.values(d.lifts||{}).some(l=>l.s&&l.s.length)).slice(-6).reverse().map(d=>{const ss=sessById(todayS(d.date));
     return{d:d.date,n:ss?String(ss.name||'').slice(0,30):'',l:Object.entries(d.lifts).filter(([,l])=>l.s&&l.s.length).slice(0,10).map(([key,l])=>({n:String(l.n||(LB[key]?LB[key].n:'Exercice')).slice(0,40),s:l.s.slice(0,8).map(x=>x.c?{w:0,r:num(x.r),c:{v:num(x.c.v),i:num(x.c.i),l:x.c.l?1:0,d:num(x.c.d),k:num(x.c.k)}}:{w:num(x.w),r:num(x.r)})}))}});
   const prog=(p.sessions||[]).slice(0,7).map(s=>({n:String(s.name||'').slice(0,30),e:(s.ex||[]).slice(0,12).map(e=>String(exName(e)).slice(0,40))}));
-  return{pid:String(p.id||''),name:String(p.name||'?').slice(0,24),color:okCol(p.color),thumb:okImg(p.thumb),frame:FR.includes(p.frame)?p.frame:'none',title:curTitle(G),lvl:G.L.n,pts:G.pts,wk:G.ev.filter(e=>e.d>=k).reduce((a,e)=>a+e.p,0),sess:s30,pr:G.st.pr,lifts,recent,prog}})}
+  return{pid:String(p.id||''),name:String(p.name||'?').slice(0,24),color:okCol(p.color),thumb:okImg(p.thumb),frame:FR.includes(p.frame)?p.frame:'none',title:curTitle(G),lvl:G.L.n,pts:G.pts,wk:G.ev.filter(e=>e.d>=k).reduce((a,e)=>a+e.p,0),sess:s30,pr:G.st.pr,lifts,recent,prog,sk:Object.fromEntries(Object.entries(G.sk).filter(([,o])=>o.t>0).map(([id,o])=>[id,o.t]))}})}
 function cleanEntry(e){const lifts={};if(e&&e.lifts&&typeof e.lifts==='object')for(const k in e.lifts)if(LB[k]){const v=num(e.lifts[k]);if(v>0&&v<1000)lifts[k]=v}
   return{pid:String((e&&e.pid)||'').slice(0,40),name:String((e&&e.name)||'?').slice(0,24),color:okCol(e&&e.color),thumb:okImg(e&&e.thumb),frame:FR.includes(e&&e.frame)?e.frame:'none',title:fixT(e&&e.title,e&&e.lvl),lvl:Math.max(1,Math.round(num(e&&e.lvl))),pts:num(e&&e.pts),wk:num(e&&e.wk),sess:num(e&&e.sess),pr:num(e&&e.pr),lifts,
     recent:Array.isArray(e&&e.recent)?e.recent.slice(0,6).map(d=>({d:/^\d{4}-\d{2}-\d{2}$/.test(d&&d.d)?d.d:'',n:Str(d&&d.n,30),l:Arr(d&&d.l,10).map(l=>({n:Str(l&&l.n,40),s:Arr(l&&l.s,8).map(x=>Object.assign({w:Math.min(999,Math.max(0,num(x&&x.w))),r:Math.min(999,Math.max(0,num(x&&x.r)))},x&&x.c&&typeof x.c==='object'?{c:{v:Math.min(99,num(x.c.v)),i:Math.min(99,num(x.c.i)),l:x.c.l?1:0,d:Math.min(999,num(x.c.d)),k:Math.min(9999,num(x.c.k))}}:{}))}))})).filter(d=>d.d):null,
-    prog:Arr(e&&e.prog,7).map(s=>({n:Str(s&&s.n,30),e:Arr(s&&s.e,12).map(x=>Str(x,40))}))}}
+    prog:Arr(e&&e.prog,7).map(s=>({n:Str(s&&s.n,30),e:Arr(s&&s.e,12).map(x=>Str(x,40))})),
+    sk:Object.fromEntries(SKILLS.filter(x=>e&&e.sk&&num(e.sk[x.id])>0).map(x=>[x.id,Math.min(5,Math.max(0,Math.round(num(e.sk[x.id]))))]))}}
 const Str=(v,n)=>typeof v==='string'?v.slice(0,n):'',Arr=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
 async function loadBoard(){
   if(ui.boardLoading)return;ui.boardLoading=true;const list=[];
@@ -1234,6 +1268,9 @@ function checkLevel(){
   if(P.lvl&&G.L.n>P.lvl)gta(tierOf(G.L.n)>tierOf(P.lvl)?'Rang '+TIERS[tierOf(G.L.n)]:G.L.tier,'« '+G.L.rank+' » · respect +');
   else if(seen){const nw=ids.find(i=>!seen.includes(i));if(nw){const b=BADGES.find(x=>x.id===nw);gta('Badge débloqué',b.n+' · titre « '+b.t+' »')}}
   if(P.lvl!==G.L.n||!seen||seen.length!==ids.length){P.lvl=G.L.n;P.ub=ids;saveP()}
+  const skt={};for(const id in G.sk)skt[id]=G.sk[id].t;
+  if(!P.skt){P.skt=skt;saveP()}else{const up=SKILLS.filter(x=>(skt[x.id]||0)>(P.skt[x.id]||0));if(up.length){const x=up[0],t=skt[x.id];P.skt=skt;saveP();setTimeout(()=>gta('Compétence débloquée',x.n+' · palier '+SK_ROM[t-1]+' · +'+SK_PTS[t-1]+' pts'),P.lvl&&G.L.n>P.lvl?3200:0);
+    up.filter(y=>skt[y.id]===5).forEach(y=>{if(FB&&FB.social&&S.user)FB.social.post(Object.assign(meCard(),{auto:true,type:'skill',text:`👑 ${P.name} vient de maîtriser la compétence « ${y.n} » (palier V) ! Respect du Crew 🔥💪`})).catch(e=>console.warn(e))})}}
   const tn=tierOf(G.L.n);if(P.annT===undefined){P.annT=tn;saveP()}
   else if(tn>P.annT){P.annT=tn;saveP();if(FB&&FB.social&&S.user){const nm=P.name;FB.social.post(Object.assign(meCard(),{auto:true,text:`🏆 ${nm} vient d'atteindre le rang ${TIERS[tn]} et débloque l'arène ${tn+1} : ${ARENAS[tn][0]} ! Félicitations, respect du Crew 🔥💪`})).then(()=>{if(ui.feed){ui.feed=undefined}}).catch(e=>console.warn(e))}}
 }
@@ -1536,6 +1573,7 @@ function seeUser(u,pid){
     :e.recent.map(d=>`<div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><b>${esc(d.n||'Séance')}</b><span class="mute" style="font-size:13px">${esc(dayLbl(d.d))}</span></div>${d.l.map(l=>`<div style="margin-top:8px"><div style="font-weight:600;font-size:14.5px">${esc(l.n)}</div><div class="mute num" style="font-size:13.5px">${l.s.map(setTx).join(' · ')}</div></div>`).join('')}</div>`).join('');
   sheet(head(esc(e.name),`${tierChip(e.lvl)} ${esc(e.title)}`)+
   `<div class="row" style="gap:14px;margin-bottom:14px">${avHtml(e,64)}<div class="grid3 grow">${[[f0(e.pts),'points'],[f0(e.sess),'séances 30 j'],[f0(e.pr),'records']].map(([v,l])=>`<div class="stat" style="text-align:center;padding:10px 6px"><div class="hud num" style="font-size:22px">${v}</div><div class="mute" style="font-size:11.5px">${l}</div></div>`).join('')}</div></div>
+  ${e.sk&&Object.keys(e.sk).length?`<div class="sec">Compétences</div><div class="card list" style="padding:2px 14px">${SKILLS.filter(x=>e.sk[x.id]).map(x=>`<div class="item"><div class="grow"><div class="t" style="font-size:15px">${esc(x.n)}</div><div class="s">${esc(x.f)}</div></div><div class="skp">${SK_ROM.map((r,i)=>`<span class="${i<e.sk[x.id]?'on':''} tr-${Math.min(4,i)}">${r}</span>`).join('')}</div></div>`).join('')}</div>`:''}
   <div class="sec">Dernières séances</div>${rec}
   ${lk.length?`<div class="sec">Charges max</div><div class="card list" style="padding:2px 14px">${lk.map(k=>`<div class="item"><div class="grow"><div class="t" style="font-size:15px">${esc(LB[k].n)}</div>${mine?`<div class="s">Toi : ${mine[k]?f1(mine[k])+' kg':'pas encore fait'}</div>`:''}</div><div class="hud num" style="font-size:20px">${f1(e.lifts[k])} <span style="font-size:12px;color:var(--mute);font-family:Inter,sans-serif">kg</span></div></div>`).join('')}</div>`:''}
   ${e.prog&&e.prog.length?`<div class="sec">Son programme</div><div class="card list" style="padding:2px 14px">${e.prog.map(s=>`<div class="item" style="display:block"><div class="t" style="font-size:15px">${esc(s.n)}</div><div class="s">${s.e.map(esc).join(' · ')}</div></div>`).join('')}</div>`:''}`);
@@ -1556,9 +1594,17 @@ function live(x){if(!x||!x.uid)return x;let e=null;
   if(x.uid===S.uid){const ps=profiles(),p=ps.find(q=>q.id===x.pid)||(ps.length===1?ps[0]:null);if(p){liveMemo=liveMemo||{};e=liveMemo[p.id]||(liveMemo[p.id]=summary(p))}}
   else if(ui.people&&ui.people[x.uid]){const L=ui.people[x.uid];e=L.find(q=>q.pid&&q.pid===x.pid)||(L.length===1?L[0]:null)}
   return e?Object.assign({},x,{name:e.name,color:e.color,thumb:e.thumb,frame:e.frame,lvl:e.lvl,title:e.title}):x}
+const FEEDN=20;
+async function loadMore(){if(ui.moreLoading||ui.feedEnd||!ui.feed||!ui.feed.length||!(FB&&FB.social&&FB.social.page))return;ui.moreLoading=true;
+  const last=ui.feed[ui.feed.length-1];
+  try{const r=await Promise.race([FB.social.page(FEEDN,num(last.ts)),tmo(12000)]);if(r){const ids=new Set(ui.feed.map(x=>x.id));ui.feed=ui.feed.concat(r.filter(x=>!ids.has(x.id)));if(r.length<FEEDN)ui.feedEnd=true}}catch(e){console.warn(e)}
+  ui.moreLoading=false;if(P&&ui.tab==='social'){const y=scrollY;render();scrollTo(0,y)}}
+let feedIO=null;
+function watchFeed(){try{if(feedIO)feedIO.disconnect();const m=$('#feedMore');if(!m||!('IntersectionObserver' in window))return;feedIO=new IntersectionObserver(es=>{if(es.some(e=>e.isIntersecting))loadMore()},{rootMargin:'600px 0px'});feedIO.observe(m)}catch(e){}}
 async function loadFeed(){
   if(ui.feedLoading)return;ui.feedLoading=true;
-  try{const r=await Promise.race([FB.social.feed(40),tmo(12000)]);if(r)ui.feed=r;else if(!ui.feed)ui.feedErr=true}catch(e){console.warn(e);ui.feedErr=true;if(!ui.feed)ui.feed=[]}
+  const pg=FB.social.page?n=>FB.social.page(n):n=>FB.social.feed(n);
+  try{const r=await Promise.race([pg(FEEDN),tmo(12000)]);if(r){ui.feed=r;ui.feedEnd=r.length<FEEDN;ui.feedErr=false}else if(!ui.feed)ui.feedErr=true}catch(e){console.warn(e);ui.feedErr=true;if(!ui.feed)ui.feed=[]}
   ui.feedLoading=false;if(P&&ui.tab==='social')render();if(!ui.synced){ui.synced=1;syncPosts()}
 }
 let syncT=null;
@@ -1574,6 +1620,12 @@ function todayShare(){
   if(!L.length)return'';
   return`${ts?'Séance '+ts.name:'Séance du jour'} validée 💪\n`+L.map(l=>'- '+l.n+' : '+l.s.map(setLbl).join(', ')).join('\n');
 }
+function shareData(){const D=dk(),d=getDay(D),L=Object.entries(d.lifts||{}).filter(([,l])=>l.s&&l.s.length);if(!L.length)return null;const ts=sessById(todayS());
+  return{t:'workout',d:D,n:ts?String(ts.name).slice(0,30):'Séance du jour',ton:Math.round(L.reduce((a,[,l])=>a+l.s.reduce((b,x)=>b+num(x.w)*num(x.r),0),0)),
+    l:L.slice(0,12).map(([k,l])=>({n:String(l.n||(LB[k]?LB[k].n:'Exercice')).slice(0,40),s:l.s.slice(0,8).map(x=>x.c?{w:0,r:num(x.r),c:{v:num(x.c.v),i:num(x.c.i),l:x.c.l?1:0,d:num(x.c.d),k:num(x.c.k)}}:{w:num(x.w),r:num(x.r)})}))}}
+function cleanShare(v){if(!v||typeof v!=='object'||v.t!=='workout')return null;return{t:'workout',d:/^\d{4}-\d{2}-\d{2}$/.test(v.d)?v.d:'',n:Str(v.n,30)||'Séance',ton:Math.max(0,Math.min(1e6,num(v.ton))),
+  l:Arr(v.l,12).map(l=>({n:Str(l&&l.n,40),s:Arr(l&&l.s,8).map(x=>Object.assign({w:Math.min(999,Math.max(0,num(x&&x.w))),r:Math.min(999,Math.max(0,num(x&&x.r)))},x&&x.c&&typeof x.c==='object'?{c:{v:Math.min(99,num(x.c.v)),i:Math.min(99,num(x.c.i)),l:x.c.l?1:0,d:Math.min(999,num(x.c.d)),k:Math.min(9999,num(x.c.k))}}:{}))}))}}
+function shareCard(v){if(!v)return'';return`<div class="shcard"><div class="row" style="justify-content:space-between;gap:8px"><b>🏋️ ${esc(v.n)}</b><span class="mute num" style="font-size:12.5px">${v.d?esc(dShort(v.d)):''}${v.ton?' · '+(v.ton>=1000?f1(v.ton/1000)+' t':f0(v.ton)+' kg')+' soulevés':''}</span></div>${v.l.map(l=>`<div class="shl"><span>${esc(l.n)}</span><span class="mute num">${l.s.map(setLbl).map(esc).join(' · ')}</span></div>`).join('')}</div>`}
 function rSocial(){
   if(!ui.cm)ui.cm={};if(!ui.open)ui.open={};
   if(ui.feed===undefined){ui.feed=null;loadFeed()}
@@ -1581,20 +1633,22 @@ function rSocial(){
   liveMemo=null;
   const uid=S.uid,share=todayShare();
   const comp=`<div class="card comp"><div class="row" style="align-items:flex-start;gap:12px">${avHtml(P,44)}<div class="grow"><textarea id="postTx" maxlength="1000" placeholder="Ta séance, ta perf, un message pour les autres…" aria-label="Texte de la publication">${esc(ui.postTx||'')}</textarea>
+    ${ui.postSh?`<div style="position:relative">${shareCard(ui.postSh)}<button class="x" data-a="postNoSh" aria-label="Retirer la séance" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6)">✕</button></div>`:''}
     ${ui.postImg?`<div style="position:relative"><img src="${ui.postImg}" alt="Photo à publier"><button class="x" data-a="postNoImg" aria-label="Retirer la photo" style="position:absolute;top:18px;right:8px;background:rgba(0,0,0,.6)">✕</button></div>`:''}
-    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="postPic">${ui.postImg?'Changer la photo':'Ajouter une photo'}</button>${share&&!ui.postTx?'<button class="btn sm" data-a="postShare">Partager ma séance du jour</button>':''}<span class="grow"></span><button class="btn sm pri" data-a="postGo" ${ui.posting?'disabled':''}>${ui.posting?'Publication…':'Publier'}</button></div></div></div></div>`;
+    <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="postPic">${ui.postImg?'Changer la photo':'Ajouter une photo'}</button>${share&&!ui.postSh?'<button class="btn sm" data-a="postShare">Partager ma séance du jour</button>':''}<span class="grow"></span><button class="btn sm pri" data-a="postGo" ${ui.posting?'disabled':''}>${ui.posting?'Publication…':'Publier'}</button></div></div></div></div>`;
   const feed=ui.feed===null?'<div class="card row" style="justify-content:center;padding:28px"><div class="spin"></div><span class="mute">Chargement du fil…</span></div>'
     :!ui.feed.length?`<div class="card"><div class="empty" style="padding:6px 0">${ui.feedErr?"Impossible de charger le fil. Vérifie ta connexion.":"Aucune publication pour l'instant. Poste la première : une photo de ta séance, un record, un message."}</div></div>`
     :ui.feed.map(p0=>{const p=live(p0),likes=Array.isArray(p.likes)?p.likes:[],liked=likes.includes(uid),mine=p.uid===uid,img=okPost(p.img),open=ui.open[p.id],cms=ui.cm[p.id];
       return`<article class="card post ${p.auto?'auto':''}"><div class="row" style="gap:12px"><div class="row grow" data-a="seeUser" data-u="${esc(p.uid||'')}" data-p="${esc(p.pid||'')}" role="button" style="gap:12px;cursor:pointer;min-width:0">${avHtml(p,42)}<div class="grow" style="min-width:0"><div style="font-weight:700">${esc(String(p.name||'?').slice(0,24))}</div><div class="mute" style="font-size:12.5px">${tierChip(Math.max(1,Math.round(num(p.lvl))))} ${esc(fixT(p.title,p.lvl))} · ${esc(ago(num(p.ts)))}</div></div></div>${mine?`<button class="x" data-a="postDel" data-id="${esc(p.id)}" aria-label="Supprimer la publication">✕</button>`:''}</div>
-      ${p.text?`<div class="txt">${esc(String(p.text).slice(0,1000))}</div>`:''}${img?`<img class="ph" src="${img}" alt="Photo de ${esc(String(p.name||''))}" loading="lazy">`:''}
+      ${p.text?`<div class="txt">${esc(String(p.text).slice(0,1000))}</div>`:''}${shareCard(cleanShare(p.share))}${img?`<img class="ph" src="${img}" alt="Photo de ${esc(String(p.name||''))}" loading="lazy">`:''}
       <div class="pact"><button class="${liked?'lk':''}" data-a="postLike" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="J'aime"><svg viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 15 12 20.5 12 20.5z"/></svg>${likes.length||''}</button>
       <button data-a="postCm" data-id="${esc(p.id)}" aria-expanded="${!!open}" aria-label="Commentaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>${num(p.nc)>0?num(p.nc):''}</button></div>
       ${open?`<div>${cms===undefined?'<div class="mute" style="font-size:13px;padding:6px 0">Chargement…</div>':cms.map(c0=>{const c=live(c0);return`<div class="cm"><div data-a="seeUser" data-u="${esc(c.uid||'')}" data-p="${esc(c.pid||'')}" role="button" style="cursor:pointer">${avHtml(c,30)}</div><div class="grow" style="min-width:0"><b>${esc(String(c.name||'?').slice(0,24))}</b> <span class="mute" style="font-size:12px">${esc(ago(num(c.ts)))}</span><div style="white-space:pre-wrap;word-wrap:break-word">${esc(String(c.text||'').slice(0,500))}</div></div>${c.uid===uid||mine?`<button class="x" data-a="cmDel" data-id="${esc(p.id)}" data-c="${esc(c.id)}" aria-label="Supprimer le commentaire">✕</button>`:''}</div>`}).join('')}
         <form class="cmf" data-id="${esc(p.id)}"><input name="t" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Commentaire" autocomplete="off"><button class="btn sm pri" type="submit">Envoyer</button></form></div>`:''}</article>`}).join('');
   const ppl=ui.people?Object.values(ui.people).flat().filter(e=>e.uid!==uid):[];
   const strip=ppl.length?`<div class="sec">Les joueurs</div><div class="chips" style="gap:14px;margin-bottom:6px">${ppl.map(e=>`<button data-a="seeUser" data-u="${esc(e.uid)}" data-p="${esc(e.pid)}" style="display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex:none;color:var(--ink);font-size:12.5px;font-weight:600">${avHtml(e,54)}<span style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span></button>`).join('')}</div>`:'';
-  return strip+comp+feed+`<p class="mute" style="text-align:center;font-size:12.5px">Tire l'écran vers le bas pour actualiser.</p>`;
+  const more=ui.feed&&ui.feed.length?`<div id="feedMore" class="row" style="justify-content:center;padding:18px 0 6px;gap:10px">${ui.feedEnd?'<span class="mute" style="font-size:13px">Tu as tout vu. Tire l\'écran vers le bas pour actualiser.</span>':`${ui.moreLoading?'<div class="spin"></div>':''}<button class="btn sm" data-a="feedMore">${ui.moreLoading?'Chargement…':'Voir plus'}</button>`}</div>`:'';
+  return strip+comp+feed+more;
 }
 function rChat(){
   const c=chatDoc();
@@ -1919,10 +1973,12 @@ const A={
   allRec:()=>{ui.allRec=!ui.allRec;render()},
   postPic:()=>{ui.postTx=($('#postTx')||{}).value||ui.postTx;const i=$('#postIn');i.value='';i.click()},
   postNoImg:()=>{ui.postTx=$('#postTx').value;ui.postImg=null;render()},
-  postShare:()=>{ui.postTx=todayShare();render();const t=$('#postTx');if(t)t.focus()},
-  postGo:async()=>{const text=$('#postTx').value.trim().slice(0,1000),img=ui.postImg||'';if(!text&&!img){toast('Écris un message ou ajoute une photo');return}
+  feedMore:()=>loadMore(),
+  postShare:()=>{const sh=shareData();if(!sh){toast('Note d\'abord une série aujourd\'hui');return}ui.postTx=($('#postTx')||{}).value||'';ui.postSh=sh;render();const t=$('#postTx');if(t)t.focus()},
+  postNoSh:()=>{ui.postTx=($('#postTx')||{}).value||'';ui.postSh=null;render()},
+  postGo:async()=>{const text=$('#postTx').value.trim().slice(0,1000),img=ui.postImg||'',sh=ui.postSh||null;if(!text&&!img&&!sh){toast('Écris un message ou ajoute une photo');return}
     ui.posting=true;ui.postTx=text;render();
-    try{await FB.social.post(Object.assign(meCard(),{text,img}));ui.postTx='';ui.postImg=null;toast('Publié');ui.feedLoading=false;await loadFeed()}catch(e){console.warn(e);toast('Publication impossible, réessaie')}
+    try{await FB.social.post(Object.assign(meCard(),{text,img},sh?{type:'workout',share:sh}:{}));ui.postTx='';ui.postImg=null;ui.postSh=null;toast('Publié');ui.feedLoading=false;await loadFeed()}catch(e){console.warn(e);toast('Publication impossible, réessaie')}
     ui.posting=false;render()},
   postDel:async el=>{if(!confirm('Supprimer cette publication ?'))return;const id=el.dataset.id;try{await FB.social.del(id);ui.feed=ui.feed.filter(p=>p.id!==id);render()}catch(e){toast('Suppression impossible')}},
   postLike:async el=>{const p=(ui.feed||[]).find(x=>x.id===el.dataset.id);if(!p)return;const L=Array.isArray(p.likes)?p.likes:[],on=!L.includes(S.uid);
