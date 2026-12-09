@@ -350,12 +350,12 @@ ol.steps li{margin:5px 0}
 .bcell.on .bprev{border-color:var(--org);box-shadow:0 0 0 2px var(--org)}.bcell.lock{opacity:.45}.bcell small{font-size:10.5px;margin-top:-3px}
 .phslot{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;height:130px;border-radius:14px;border:2px dashed var(--line);background:var(--card2);font-size:13px;font-weight:600;overflow:hidden;position:relative}.phslot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.phslot span:last-child{position:relative;z-index:1;background:rgba(0,0,0,.55);color:#fff;padding:2px 8px;border-radius:8px}
 .mexl{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}.mut{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.05em;margin:8px 0 2px}.mex{display:flex;align-items:center;gap:8px;width:100%;text-align:left;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.mex:last-child{border-bottom:0}.mex small{color:var(--mute);font-size:12px}
-.movc{display:flex;gap:12px;align-items:center;margin:10px 0 4px;padding:10px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.movsvg{width:46%;max-width:180px;flex:none;aspect-ratio:260/205;background:var(--card);border-radius:12px}.movt{min-width:0;font-size:14px}
+.movc{display:flex;gap:12px;align-items:center;margin:10px 0 4px;padding:10px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.movsvg{width:46%;max-width:180px;flex:none;aspect-ratio:260/205;background:radial-gradient(120% 95% at 50% 18%,#ffffff,#e9ebf0 62%,#d3d7df);border-radius:12px}.movt{min-width:0;font-size:14px}
 .bub .movc{background:rgba(0,0,0,.2)}
 @media (prefers-reduced-motion:reduce){.movsvg{opacity:.95}}
-.exth{position:relative;width:46px;height:46px;flex:none;border-radius:12px;background:#f4f4f7;overflow:hidden;border:1px solid var(--line)}.exth svg{width:100%;height:100%;--ink:#1d1d27;--line:#d8d8e0}.exth span{position:absolute;right:2px;bottom:1px;font-size:10px;color:#ff1f3d}
+.exth{position:relative;width:46px;height:46px;flex:none;border-radius:12px;background:radial-gradient(120% 95% at 50% 18%,#fff,#e2e5eb);overflow:hidden;border:1px solid var(--line)}.exth svg{width:100%;height:100%;--ink:#1d1d27;--line:#d8d8e0}.exth span{position:absolute;right:2px;bottom:1px;font-size:10px;color:#ff1f3d}
 .exthw{position:absolute;left:4px;top:50%;transform:translateY(-50%);z-index:2}.exthw+.item{padding-left:58px}
-.vplayer{position:relative;border-radius:18px;background:#0b0b10;border:1px solid var(--line);padding:10px;margin-top:4px}.vplayer .movsvg.big{width:100%;max-width:none;display:block;background:#f4f4f7;--ink:#1d1d27;--line:#d8d8e0;--org:#ff1f3d}.vbadge{position:absolute;left:18px;top:16px;z-index:1;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;color:#fff;background:#ff1f3d;padding:4px 7px;border-radius:6px}
+.vplayer{position:relative;border-radius:18px;background:#0b0b10;border:1px solid var(--line);padding:10px;margin-top:4px}.vplayer .movsvg.big{width:100%;max-width:none;display:block;background:radial-gradient(120% 95% at 50% 18%,#ffffff,#e9ebf0 62%,#d3d7df);--ink:#1d1d27;--line:#d8d8e0;--org:#ff1f3d}.vbadge{position:absolute;left:18px;top:16px;z-index:1;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;color:#fff;background:#ff1f3d;padding:4px 7px;border-radius:6px}
 .vctl{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.vctl .chip{min-height:34px}
 .body2.white svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
 .prgrid{display:grid;gap:6px}.prr{display:grid;grid-template-columns:96px 1fr 62px;align-items:center;gap:8px;font-size:12.5px}.prr .pbar{position:relative;margin:0;height:8px}.prr .pbar b{position:absolute;top:-2px;bottom:-2px;width:2px;background:#fff;opacity:.7}.prr .num{text-align:right;font-size:11.5px}
@@ -760,7 +760,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=56; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=57; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1120,25 +1120,47 @@ function mvPose(m,q){const A=m.A,B=m.B,L=(k,d)=>{const a=A[k]??d,b=B[k]??a;retur
   const tb=L('tb',180);S=mvAdd(H,lb,tb);const C=mvAdd(S,13,tb),E=mvAdd(S,MV_L.a,L('aa',0)),W=mvAdd(E,MV_L.f,L('fa',0));return{F,K,H,S,C,E,W,K2,F2}}
 const exTh=e=>{const id=e.lib,k=id&&MOVE_OF[id];return k?`<button class="exth" data-a="exVid" data-id="${id}" aria-label="Vidéo du mouvement"><svg viewBox="0 0 260 205" data-movs="${k}"></svg><span>▶</span></button>`:''};
 function mvSvg(id,key){const m=MOVES[key];if(!m)return'';return`<svg class="movsvg" viewBox="0 0 260 205" data-mov="${key}" role="img" aria-label="Animation : ${m.n}"></svg>`}
-function mvDraw(svg,q){const m=MOVES[svg.dataset.mov];if(!m)return;const p=mvPose(m,q),hl=new Set(m.hl),c=k=>hl.has(k)?'var(--org)':'var(--ink)',ln=(a,b,w,col)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
-  let pr='';const P=new Set(m.prop);
-  if(P.has('bench'))pr+=`<rect x="60" y="${p.H[1]+6}" width="135" height="9" rx="3" fill="#55556a"/><rect x="80" y="${p.H[1]+15}" width="6" height="${190-p.H[1]-15}" fill="#55556a"/><rect x="170" y="${p.H[1]+15}" width="6" height="${190-p.H[1]-15}" fill="#55556a"/>`;
-  if(P.has('lowBench'))pr+=`<rect x="40" y="150" width="60" height="9" rx="3" fill="#55556a"/><rect x="62" y="159" width="6" height="31" fill="#55556a"/>`;
-  if(P.has('seat'))pr+=`<rect x="${m.H[0]-22}" y="${m.H[1]+6}" width="44" height="8" rx="3" fill="#55556a"/><rect x="${m.H[0]-3}" y="${m.H[1]+14}" width="6" height="${190-m.H[1]-14}" fill="#55556a"/><rect x="${m.H[0]-30}" y="${m.H[1]-60}" width="7" height="66" rx="3" fill="#55556a"/>`;
-  if(P.has('floorSeat'))pr+=`<rect x="70" y="${m.H[1]+6}" width="60" height="8" rx="3" fill="#55556a"/>`;
-  if(P.has('step'))pr+=`<rect x="110" y="190" width="40" height="6" fill="#55556a"/>`;
-  if(P.has('mat'))pr+=`<rect x="40" y="186" width="190" height="4" rx="2" fill="#3b82f6" opacity=".5"/>`;
-  if(P.has('incline'))pr+=`<path d="M40 196 L230 180" stroke="#55556a" stroke-width="6"/>`;
-  if(P.has('bars'))pr+=`<rect x="105" y="${p.W[1]+3}" width="60" height="6" rx="3" fill="#55556a"/><rect x="155" y="${p.W[1]+9}" width="6" height="${190-p.W[1]-9}" fill="#55556a"/>`;
-  if(P.has('barTop'))pr+=`<rect x="70" y="${(mvPose(m,0).W[1]-4).toFixed(0)}" width="130" height="6" rx="3" fill="#9b9bab"/>`;
-  if(P.has('cableTop'))pr+=ln([p.W[0]+4,12],p.W,2,'#9b9bab')+`<circle cx="${p.W[0]+4}" cy="12" r="5" fill="#9b9bab"/>`;
-  if(P.has('cableTopFront'))pr+=ln([230,20],p.W,2,'#9b9bab')+`<circle cx="230" cy="20" r="5" fill="#9b9bab"/>`;
-  if(P.has('cableFront'))pr+=ln([248,p.W[1]],p.W,2,'#9b9bab')+`<rect x="244" y="60" width="8" height="130" fill="#55556a"/>`;
-  if(P.has('cableLow'))pr+=ln([40,180],p.F,2,'#9b9bab')+`<circle cx="40" cy="180" r="5" fill="#9b9bab"/>`;
-  let it='';if(P.has('bar'))it+=`<line x1="${p.W[0]-0}" y1="${p.W[1]}" x2="${p.W[0]}" y2="${p.W[1]}" stroke="#9b9bab" stroke-width="5"/><circle cx="${p.W[0]}" cy="${p.W[1]}" r="12" fill="none" stroke="#9b9bab" stroke-width="5"/>`;
-  if(P.has('db'))it+=`<rect x="${p.W[0]-9}" y="${p.W[1]-4}" width="18" height="8" rx="3" fill="#9b9bab"/>`;
-  const legs=(p.K2?ln(p.H,p.K2,10,'#6b6b7b')+ln(p.K2,p.F2,9,'#6b6b7b'):'')+ln(p.H,p.K,10,c('th'))+ln(p.K,p.F,9,c('sh'))+ln(p.F,[p.F[0]+(m.root==='f'&&m.A.sa<0?-10:10),p.F[1]],6,c('sh'));
-  svg.innerHTML=`<line x1="10" y1="190.5" x2="250" y2="190.5" stroke="var(--line)" stroke-width="2"/>${pr}${legs}${ln(p.H,p.S,13,c('tb'))}<circle cx="${p.C[0].toFixed(1)}" cy="${p.C[1].toFixed(1)}" r="10" fill="var(--ink)"/>${ln(p.S,p.E,8,c('ua'))}${ln(p.E,p.W,7,c('ua'))}${it}`}
+let mvUid=0;
+function mvDraw(svg,q){const m=MOVES[svg.dataset.mov];if(!m)return;const p=mvPose(m,q),hl=new Set(m.hl),u=svg.dataset.uid||(svg.dataset.uid='m'+(++mvUid)),f=n=>n.toFixed(1);
+  const ln=(a,b,w,col)=>`<line x1="${f(a[0])}" y1="${f(a[1])}" x2="${f(b[0])}" y2="${f(b[1])}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
+  /* membre en volume : capsule effilée + contour + reflet, comme un mannequin 3D */
+  const cap=(a,b,r1,r2,fill)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L;
+    return`<path d="M${f(a[0]+nx*r1)} ${f(a[1]+ny*r1)} L${f(b[0]+nx*r2)} ${f(b[1]+ny*r2)} L${f(b[0]-nx*r2)} ${f(b[1]-ny*r2)} L${f(a[0]-nx*r1)} ${f(a[1]-ny*r1)} Z" fill="${fill}"/><circle cx="${f(a[0])}" cy="${f(a[1])}" r="${r1}" fill="${fill}"/><circle cx="${f(b[0])}" cy="${f(b[1])}" r="${r2}" fill="${fill}"/>`};
+  const shine=(a,b,r1,r2)=>{const dx=b[0]-a[0],dy=b[1]-a[1],L=Math.hypot(dx,dy)||1,nx=-dy/L,ny=dx/L,o=(r1+r2)/2*.45;return ln([a[0]+nx*o+dx*.12,a[1]+ny*o+dy*.12],[b[0]+nx*o-dx*.12,b[1]+ny*o-dy*.12],Math.max(1.2,(r1+r2)/2*.45),'rgba(255,255,255,.55)')};
+  const belly=(a,b,t,rx,ry)=>{const cx=a[0]+(b[0]-a[0])*t,cy=a[1]+(b[1]-a[1])*t,ang=Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI;return`<ellipse cx="${f(cx)}" cy="${f(cy)}" rx="${f(rx)}" ry="${ry}" transform="rotate(${f(ang)} ${f(cx)} ${f(cy)})" fill="url(#${u}mu)"/>`};
+  const D=(a,b)=>Math.hypot(b[0]-a[0],b[1]-a[1]);
+  const toe=[p.F[0]+(m.root==='f'&&m.A.sa<0?-11:11),p.F[1]-1.5];
+  const off=([x,y])=>[x+4,y-3];
+  /* segments : [a,b,r1,r2,clé muscle] */
+  const near=[[p.H,p.K,7.6,5.6,'th'],[p.K,p.F,5.4,3.6,'sh'],[p.F,toe,3.4,2.6],[p.H,p.S,9,11.2,'tb'],[p.S,p.C,4,4],[p.S,p.E,5.2,4.2,'ua'],[p.E,p.W,4.2,3.1]];
+  const far=[[off(p.S),off(p.E),5,4],[off(p.E),off(p.W),4,3]].concat(p.K2?[[p.H,p.K2,7.4,5.4],[p.K2,p.F2,5.2,3.4]]:[[off(p.H),off(p.K),7.4,5.4],[off(p.K),off(p.F),5.2,3.4],[off(p.F),off(toe),3.2,2.4]]);
+  const outline=segs=>segs.map(([a,b,r1,r2])=>cap(a,b,r1+1.4,r2+1.4,'#2b2e38')).join('');
+  const body=(segs,fill)=>segs.map(([a,b,r1,r2])=>cap(a,b,r1,r2,fill)).join('');
+  const mus=segs=>segs.filter(x=>x[4]&&hl.has(x[4])).map(([a,b,r1,r2,k])=>k==='tb'?belly(a,b,.68,D(a,b)*.3,r2*.82):belly(a,b,.5,D(a,b)*.4,Math.min(r1,r2)*.95)).join('');
+  let pr='';const P=new Set(m.prop),ST='#7d8391',PAD='#2a2c35',CB='#9aa1ae';
+  const pad=(x,y,w,h)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="4" fill="${PAD}"/><rect x="${x+3}" y="${y+1.5}" width="${w-6}" height="2" rx="1" fill="rgba(255,255,255,.18)"/>`;
+  if(P.has('bench'))pr+=pad(60,p.H[1]+6,135,10)+`<rect x="80" y="${p.H[1]+16}" width="6" height="${190-p.H[1]-16}" fill="${ST}"/><rect x="170" y="${p.H[1]+16}" width="6" height="${190-p.H[1]-16}" fill="${ST}"/><rect x="72" y="186" width="22" height="4" rx="2" fill="${ST}"/><rect x="162" y="186" width="22" height="4" rx="2" fill="${ST}"/>`;
+  if(P.has('lowBench'))pr+=pad(38,149,64,10)+`<rect x="62" y="159" width="6" height="31" fill="${ST}"/>`;
+  if(P.has('seat'))pr+=pad(m.H[0]-24,m.H[1]+6,48,9)+`<rect x="${m.H[0]-3}" y="${m.H[1]+15}" width="6" height="${190-m.H[1]-15}" fill="${ST}"/>`+pad(m.H[0]-33,m.H[1]-62,9,68)+`<rect x="${m.H[0]-16}" y="186" width="32" height="4" rx="2" fill="${ST}"/>`;
+  if(P.has('floorSeat'))pr+=pad(70,m.H[1]+6,60,9);
+  if(P.has('step'))pr+=`<rect x="108" y="189" width="44" height="7" rx="2" fill="${PAD}"/>`;
+  if(P.has('mat'))pr+=`<rect x="36" y="186" width="198" height="5" rx="2.5" fill="#3b82f6" opacity=".55"/>`;
+  if(P.has('incline'))pr+=`<path d="M36 198 L234 180 L234 186 L36 204 Z" fill="${PAD}"/><path d="M40 197 L230 180" stroke="rgba(255,255,255,.15)" stroke-width="1.5"/>`;
+  if(P.has('bars'))pr+=`<rect x="100" y="${f(p.W[1]+3)}" width="66" height="6" rx="3" fill="${ST}"/><rect x="155" y="${f(p.W[1]+9)}" width="7" height="${f(190-p.W[1]-9)}" fill="${ST}"/>`;
+  if(P.has('barTop'))pr+=`<rect x="66" y="${(mvPose(m,0).W[1]-4).toFixed(0)}" width="138" height="6" rx="3" fill="${CB}"/><rect x="66" y="${(mvPose(m,0).W[1]-4).toFixed(0)}" width="6" height="${(194-mvPose(m,0).W[1]).toFixed(0)}" fill="${ST}"/><rect x="198" y="${(mvPose(m,0).W[1]-4).toFixed(0)}" width="6" height="${(194-mvPose(m,0).W[1]).toFixed(0)}" fill="${ST}"/>`;
+  const pul=(x,y)=>`<circle cx="${x}" cy="${y}" r="6" fill="${PAD}"/><circle cx="${x}" cy="${y}" r="2.2" fill="${CB}"/>`;
+  if(P.has('cableTop'))pr+=ln([p.W[0]+4,12],p.W,1.6,'#4a4f5c')+pul(p.W[0]+4,12);
+  if(P.has('cableTopFront'))pr+=`<rect x="236" y="14" width="8" height="176" fill="${ST}"/>`+ln([230,20],p.W,1.6,'#4a4f5c')+pul(230,20);
+  if(P.has('cableFront'))pr+=`<rect x="243" y="50" width="10" height="140" fill="${ST}"/>`+ln([246,p.W[1]],p.W,1.6,'#4a4f5c')+pul(246,f(p.W[1]));
+  if(P.has('cableLow'))pr+=`<rect x="30" y="40" width="8" height="150" fill="${ST}"/>`+ln([40,180],p.F,1.6,'#4a4f5c')+pul(40,180);
+  let it='';
+  if(P.has('bar'))it+=`<circle cx="${f(p.W[0])}" cy="${f(p.W[1])}" r="15" fill="url(#${u}pl)" stroke="#15161b" stroke-width="1.5"/><circle cx="${f(p.W[0])}" cy="${f(p.W[1])}" r="9" fill="none" stroke="rgba(255,255,255,.14)" stroke-width="2"/><circle cx="${f(p.W[0])}" cy="${f(p.W[1])}" r="3" fill="${CB}"/>`;
+  if(P.has('db'))it+=`<rect x="${f(p.W[0]-11)}" y="${f(p.W[1]-2)}" width="22" height="4" rx="2" fill="${CB}"/><rect x="${f(p.W[0]-13)}" y="${f(p.W[1]-6)}" width="6" height="12" rx="2" fill="#1d1e24"/><rect x="${f(p.W[0]+7)}" y="${f(p.W[1]-6)}" width="6" height="12" rx="2" fill="#1d1e24"/>`;
+  const sx=(Math.min(p.F[0],p.H[0])+Math.max(p.F[0],p.H[0],p.S[0]))/2;
+  svg.innerHTML=`<defs><linearGradient id="${u}sk" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f1f2f6"/><stop offset="1" stop-color="#b9bdc9"/></linearGradient><linearGradient id="${u}fa" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#c9ccd6"/><stop offset="1" stop-color="#9196a3"/></linearGradient><radialGradient id="${u}mu" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#ff6b78"/><stop offset=".6" stop-color="#ff2a44"/><stop offset="1" stop-color="#c3102c"/></radialGradient><radialGradient id="${u}hd" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#ffffff"/><stop offset="1" stop-color="#b3b8c4"/></radialGradient><radialGradient id="${u}pl" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#4a4d57"/><stop offset="1" stop-color="#1b1c22"/></radialGradient><radialGradient id="${u}sh" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="rgba(20,22,30,.35)"/><stop offset="1" stop-color="rgba(20,22,30,0)"/></radialGradient></defs>
+    <rect x="0" y="191" width="260" height="14" fill="rgba(20,22,30,.05)"/><line x1="0" y1="191" x2="260" y2="191" stroke="rgba(20,22,30,.12)" stroke-width="1"/><ellipse cx="${f(sx)}" cy="192" rx="62" ry="6" fill="url(#${u}sh)"/>
+    ${pr}${outline(far)}${body(far,`url(#${u}fa)`)}${outline(near)}${body(near,`url(#${u}sk)`)}${mus(near)}${near.map(([a,b,r1,r2])=>shine(a,b,r1,r2)).join('')}
+    <circle cx="${f(p.C[0])}" cy="${f(p.C[1])}" r="11.4" fill="#2b2e38"/><circle cx="${f(p.C[0])}" cy="${f(p.C[1])}" r="10" fill="url(#${u}hd)"/>${it}`}
 let mvRaf=null,mvLast=0;function mvLoop(){const svgs=document.querySelectorAll('svg[data-mov]');if(!svgs.length){mvRaf=null;return}const now=performance.now()/1000,dt=mvLast?Math.min(.1,now-mvLast):0;mvLast=now;if(!mvPaused)mvAcc+=dt*mvSpeed;const t=mvAcc,T=3.6,ph=(t%T)/T;
   const e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;const q=ph<.3?e(ph/.3):ph<.4?1:ph<.9?1-e((ph-.4)/.5):0;
   svgs.forEach(s=>{if(s.getBoundingClientRect().bottom>0&&s.getBoundingClientRect().top<innerHeight)mvDraw(s,q)});mvRaf=requestAnimationFrame(mvLoop)}
