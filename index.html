@@ -307,6 +307,7 @@ html,body{overscroll-behavior-y:contain}
 <div id="login" hidden>
   <div class="whologo" id="loginLogo"></div>
   <h1>Connexion</h1>
+  <div id="iabNote" class="card" hidden style="border-color:var(--gold);margin-bottom:16px"><b style="color:var(--gold)">Tu es dans le navigateur d'une appli</b><div class="mute" style="font-size:14px;margin:6px 0 10px">La connexion Google ne marche pas ici. Utilise ton e-mail ci-dessous, ou mieux : ouvre le lien dans Safari (bouton ••• ou partager, puis « Ouvrir dans le navigateur ») et ajoute l'appli à ton écran d'accueil.</div><button class="btn sm" data-a="copyLink">Copier le lien</button></div>
   <p class="mute" style="margin:0 0 18px">Ton compte garde tes charges, ta nutrition et ta progression sur tous tes appareils, et te place dans le classement avec les autres.</p>
   <button class="btn wide" data-a="gLogin"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5a5.6 5.6 0 0 1-2.4 3.6v3h3.9c2.2-2.1 3.5-5.1 3.5-8.8z"/><path fill="#34A853" d="M12 24c3.2 0 6-1.1 8-2.9l-3.9-3c-1.1.7-2.5 1.2-4.1 1.2-3.1 0-5.8-2.1-6.7-5H1.3v3.1A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.3 14.3a7.2 7.2 0 0 1 0-4.6V6.6H1.3a12 12 0 0 0 0 10.8z"/><path fill="#EA4335" d="M12 4.8c1.8 0 3.3.6 4.6 1.8l3.4-3.4A12 12 0 0 0 1.3 6.6l4 3.1c.9-2.9 3.6-4.9 6.7-4.9z"/></svg>Continuer avec Google</button>
   <div class="mute" style="text-align:center;margin:14px 0;font-size:14px">ou avec ton e-mail</div>
@@ -578,8 +579,8 @@ let FB=null;
 async function initFirebase(){
   try{FB=await Promise.race([import('./fb.js'),tmo(15000)])}catch(e){console.warn(e);FB=null}
   if(!FB){try{const raw=localStorage.getItem('santosfit');if(raw)S.docs=JSON.parse(raw)}catch(e){}S.offline=true;return}
-  FB.init(window.FIREBASE_CONFIG);
-  const user=await new Promise(res=>{const un=FB.onUser(u=>{un();res(u)})});
+  try{FB.init(window.FIREBASE_CONFIG,{lite:IAB})}catch(e){console.warn(e);FB=null;S.offline=true;return}
+  const user=await Promise.race([new Promise(res=>{const un=FB.onUser(u=>{un();res(u)})}),tmo(8000).then(()=>null)]);
   if(!user){S.needLogin=true;return}
   await connectUser(user);
 }
@@ -591,7 +592,8 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false}
+const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
+function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
   let last=null;try{last=localStorage.getItem('santosfit-last')}catch(e){}if(last&&S.docs['p-'+last])openProf(last,true);else showWho()}
 function lgErr(e){$('#lgErr').style.color='#ff6b6b';$('#lgErr').textContent=authMsg(e)}
@@ -1679,6 +1681,7 @@ const A={
   me:()=>{ui.prevTab=ui.tab==='me'?ui.prevTab:ui.tab;ui.tab='me';render();scrollTo(0,0)},
   cropNo:()=>{cropEnd();closeSheet()},
   cropOk:()=>{if(!crop)return;if(crop.kind==='av'){P.photo=cropOut(192,192);P.thumb=cropOut(64,64);toast('Photo de profil mise à jour')}else{P.banner=cropOut(1080,400,400000);toast('Bannière mise à jour')}cropEnd();closeSheet();saveP();render()},
+  copyLink:()=>{const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Lien copié : colle-le dans Safari')).catch(()=>prompt('Copie ce lien et ouvre-le dans Safari :',u))},
   pickBan:()=>{const i=$('#banIn');i.value='';i.click()},
   rmBan:()=>{delete P.banner;saveP();render()},
   allBadges:()=>{ui.allBadges=!ui.allBadges;render()},
@@ -1795,7 +1798,7 @@ if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.p
   requestAnimationFrame(anim);
   const fonts=document.fonts?Promise.race([document.fonts.ready,tmo(1800)]):null;
   initSample();
-  await Promise.all([initStore(),fonts]);ready=true;
+  try{await Promise.all([Promise.race([initStore(),tmo(25000)]),fonts])}catch(e){console.warn(e)}ready=true;
   const wait=2000-(performance.now()-t0);if(wait>0)await tmo(wait);
   $('#loadPct').textContent='100%';$('#lbarI').style.width='100%';$('#loadTxt').textContent='CHARGEMENT';await tmo(180);
   clearInterval(tipIv);

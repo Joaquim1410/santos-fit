@@ -6,10 +6,13 @@ const [App, A, F, AI] = await Promise.all([
 ]);
 let auth, db, ai;
 
-export function init(cfg) {
+export function init(cfg, o) {
   const app = App.initializeApp(cfg);
-  auth = A.getAuth(app);
   try {
+    auth = A.initializeAuth(app, { persistence: [A.indexedDBLocalPersistence, A.browserLocalPersistence, A.inMemoryPersistence], popupRedirectResolver: A.browserPopupRedirectResolver });
+  } catch (e) { auth = A.getAuth(app); }
+  try {
+    if (o && o.lite) throw 0;
     db = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
   } catch (e) {
     db = F.initializeFirestore(app, { ignoreUndefinedProperties: true });
