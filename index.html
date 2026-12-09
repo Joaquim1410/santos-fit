@@ -14,6 +14,11 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#07070b">
+<script>(function(){var M={dark:'#07070b',light:'#f3f3f7',oled:'#000000',vice:'#0b0618',sunset:'#140a1c'};
+window.applyMode=function(m){var r=m||'dark';try{if(!m)r=localStorage.getItem('sf-mode')||'dark'}catch(e){}
+  var eff=r==='auto'?(matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):r;if(!M[eff])eff='dark';
+  document.documentElement.setAttribute('data-mode',eff);var t=document.querySelector('meta[name=theme-color]');if(t)t.setAttribute('content',M[eff]);return r};
+applyMode();try{matchMedia('(prefers-color-scheme: light)').addEventListener('change',function(){applyMode()})}catch(e){}})();</script>
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -30,6 +35,30 @@
    LAYOUT one-column phone app, large title, cards, bottom tab bar; centred 560px column on laptop */
 :root{color-scheme:dark;--bg:#07070b;--card:#14141b;--card2:#1d1d27;--line:rgba(255,255,255,.08);--ink:#f5f5f7;--mute:#9b9bab;--gold:#ffd23f;--org:#ff6a2b;--pink:#ff2d78;--cash:#3ddc84;--vio:#8b5cf6;--sun:linear-gradient(135deg,#ffd23f 0%,#ff6a2b 45%,#ff2d78 100%);--sb:env(safe-area-inset-bottom,0px);--st:env(safe-area-inset-top,0px)}
 :root[data-theme=light],:root[data-theme=dark]{color-scheme:dark}
+:root[data-mode=light]{color-scheme:light;--bg:#f3f3f7;--card:#ffffff;--card2:#ebebf1;--line:rgba(20,20,40,.1);--ink:#15151c;--mute:#6a6a7a;--gold:#b97800}
+[data-mode=light] .tabs{background:rgba(255,255,255,.82);border-color:rgba(0,0,0,.08);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+[data-mode=light] .tabs button.on{color:#15151c;background:rgba(0,0,0,.06)}
+[data-mode=light] .chip.on{background:#15151c;color:#fff;border-color:#15151c}
+[data-mode=light] .seg button.on{background:#fff;color:#15151c;box-shadow:0 1px 3px rgba(0,0,0,.12)}
+[data-mode=light] .tag{color:#4a4a58}
+[data-mode=light] #sheet .panel{background:var(--bg)}
+[data-mode=light] .chatbar{background:linear-gradient(rgba(243,243,247,0),var(--bg) 35%)}
+[data-mode=light] .card,[data-mode=light] .pcard,[data-mode=light] .stat{box-shadow:0 1px 3px rgba(20,20,40,.06)}
+:root[data-mode=oled]{--bg:#000;--card:#0b0b0e;--card2:#17171d}
+[data-mode=oled] #sheet .panel{background:#060608}
+[data-mode=oled] .chatbar{background:linear-gradient(rgba(0,0,0,0),#000 35%)}
+:root[data-mode=vice]{--bg:#0b0618;--card:#170d2b;--card2:#23143d;--line:rgba(0,240,255,.15);--mute:#a99bc4;--org:#ff2df1;--gold:#00f0ff;--pink:#ff2df1;--sun:linear-gradient(135deg,#00f0ff 0%,#8b5cf6 50%,#ff2df1 100%)}
+[data-mode=vice] #sheet .panel{background:#120a22}
+[data-mode=vice] .chatbar{background:linear-gradient(rgba(11,6,24,0),var(--bg) 35%)}
+[data-mode=vice] .tabs{background:rgba(30,14,56,.75);border-color:rgba(0,240,255,.2)}
+:root[data-mode=sunset]{--bg:#140a1c;--card:#221230;--card2:#2e1840;--line:rgba(255,140,90,.14);--mute:#c0a3b8}
+[data-mode=sunset] #sheet .panel{background:#1b0e26}
+[data-mode=sunset] .chatbar{background:linear-gradient(rgba(20,10,28,0),var(--bg) 35%)}
+[data-mode=sunset] .tabs{background:rgba(46,20,52,.75)}
+.modes{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.mode{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 4px;border-radius:14px;border:2px solid var(--line);background:var(--card2);font-size:13px;font-weight:600}
+.mode.on{border-color:var(--org)}
+.mode i{width:100%;height:38px;border-radius:9px;display:block;border:1px solid rgba(128,128,128,.25)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,-apple-system,"SF Pro Text",system-ui,sans-serif;overflow-x:clip}
@@ -601,7 +630,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=33; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=34; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1408,10 +1437,13 @@ function cropEnd(){if(crop)URL.revokeObjectURL(crop.url);crop=null}
 async function banImg(file){const url=URL.createObjectURL(file);try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
   const W=1080,H=400,sc=Math.max(W/img.width,H/img.height),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');
   g.drawImage(img,(W-img.width*sc)/2,(H-img.height*sc)/2,img.width*sc,img.height*sc);let q=.8,o=c.toDataURL('image/jpeg',q);while(o.length>400000&&q>.4){q-=.1;o=c.toDataURL('image/jpeg',q)}return o}finally{URL.revokeObjectURL(url)}}
+const MODES=[['auto','Auto','linear-gradient(135deg,#f3f3f7 50%,#07070b 50%)'],['dark','Nuit','linear-gradient(160deg,#14141b,#07070b)'],['light','Jour','linear-gradient(160deg,#fff,#e6e6ee)'],['oled','Noir total','#000'],['vice','Vice City','linear-gradient(135deg,#00f0ff,#8b5cf6,#ff2df1)'],['sunset','Coucher de soleil','linear-gradient(160deg,#ffd23f,#ff6a2b 45%,#ff2d78 75%,#140a1c)']];
+const curMode=()=>{try{return localStorage.getItem('sf-mode')||'dark'}catch(e){return'dark'}};
 function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   return`<div class="cover" style="${ban?`background-image:url(${ban})`:''}"><button class="btn sm" data-a="pickBan">${ban?'Changer la bannière':'Ajouter une bannière'}</button></div>
   <div class="mehead">${avHtml(P,96)}<div class="grow" style="min-width:0;padding-bottom:4px"><div style="font-weight:800;font-size:22px">${esc(P.name)}</div><div style="color:var(--gold);font-size:14px;font-weight:600">${tierChip(G.L.n)} « ${esc(curTitle(G))} »</div>${P.gym?`<div class="mute" style="font-size:13px">${esc(P.gym)}</div>`:''}</div></div>
   <div class="grid2" style="margin-bottom:14px"><button class="btn" data-a="pickAv">${P.photo?'Changer la photo':'Ajouter une photo'}</button>${ban?'<button class="btn" data-a="rmBan">Retirer la bannière</button>':P.photo?'<button class="btn" data-a="rmAv">Retirer la photo</button>':'<button class="btn" data-a="who">Changer de profil</button>'}</div>
+  <div class="card"><h2>Apparence</h2><div class="modes">${MODES.map(([k,l,bg])=>`<button class="mode ${curMode()===k?'on':''}" data-a="setMode" data-m="${k}" aria-pressed="${curMode()===k}"><i style="background:${bg}"></i>${l}</button>`).join('')}</div></div>
   <div class="sec">Mes muscles <small>baisse après 4 jours sans travail</small></div><div class="card">${bodyMap()}</div>
   <div class="card"><h2>Mes infos</h2>
   <div class="grid2"><label class="f">Prénom<input id="pName" value="${esc(P.name)}"></label><label class="f">Âge<input id="pAge" inputmode="numeric" value="${esc(P.age||'')}"></label>
@@ -1495,7 +1527,7 @@ function rSocial(){
       ${open?`<div>${cms===undefined?'<div class="mute" style="font-size:13px;padding:6px 0">Chargement…</div>':cms.map(c0=>{const c=live(c0);return`<div class="cm"><div data-a="seeUser" data-u="${esc(c.uid||'')}" data-p="${esc(c.pid||'')}" role="button" style="cursor:pointer">${avHtml(c,30)}</div><div class="grow" style="min-width:0"><b>${esc(String(c.name||'?').slice(0,24))}</b> <span class="mute" style="font-size:12px">${esc(ago(num(c.ts)))}</span><div style="white-space:pre-wrap;word-wrap:break-word">${esc(String(c.text||'').slice(0,500))}</div></div>${c.uid===uid||mine?`<button class="x" data-a="cmDel" data-id="${esc(p.id)}" data-c="${esc(c.id)}" aria-label="Supprimer le commentaire">✕</button>`:''}</div>`}).join('')}
         <form class="cmf" data-id="${esc(p.id)}"><input name="t" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Commentaire" autocomplete="off"><button class="btn sm pri" type="submit">Envoyer</button></form></div>`:''}</article>`}).join('');
   const ppl=ui.people?Object.values(ui.people).flat().filter(e=>e.uid!==uid):[];
-  const strip=ppl.length?`<div class="sec">Les joueurs</div><div class="chips" style="gap:14px;margin-bottom:6px">${ppl.map(e=>`<button data-a="seeUser" data-u="${esc(e.uid)}" data-p="${esc(e.pid)}" style="display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex:none;color:#fff;font-size:12.5px;font-weight:600">${avHtml(e,54)}<span style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span></button>`).join('')}</div>`:'';
+  const strip=ppl.length?`<div class="sec">Les joueurs</div><div class="chips" style="gap:14px;margin-bottom:6px">${ppl.map(e=>`<button data-a="seeUser" data-u="${esc(e.uid)}" data-p="${esc(e.pid)}" style="display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex:none;color:var(--ink);font-size:12.5px;font-weight:600">${avHtml(e,54)}<span style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span></button>`).join('')}</div>`:'';
   return strip+comp+feed+`<p class="mute" style="text-align:center;font-size:12.5px">Tire l'écran vers le bas pour actualiser.</p>`;
 }
 function rChat(){
@@ -1856,6 +1888,7 @@ const A={
   setFrame:el=>{P.frame=el.dataset.f;saveP();render()},
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
   seeUser:el=>seeUser(el.dataset.u,el.dataset.p),
+  setMode:el=>{const m=el.dataset.m;try{localStorage.setItem('sf-mode',m)}catch(e){}window.applyMode&&applyMode(m);const y=scrollY;render();scrollTo(0,y);toast('Mode '+(MODES.find(x=>x[0]===m)||['',''])[1])},
   togBoard:()=>{P.board=!P.board;saveP();render();toast(P.board?'Tu apparais dans le classement':'Tu n\'apparais plus dans le classement')},
   boardM:el=>{ui.boardM=el.dataset.k;render()},
   refreshBoard:()=>{ui.board=null;render()},
@@ -1947,10 +1980,12 @@ if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.p
 (async()=>{
   const upP=newVer();
   const t0=performance.now();let ready=false;
-  const anim=()=>{const p=Math.min((performance.now()-t0)/2000,1),v=ready?p:Math.min(p,.99);$('#loadPct').textContent=Math.round(v*100)+'%';$('#lbarI').style.width=(v*100).toFixed(1)+'%';if(p>=1&&!ready)$('#loadTxt').textContent='CONNEXION';if(!(p>=1&&ready))requestAnimationFrame(anim)};
+  const anim=()=>{if(window.__upd)return;const p=Math.min((performance.now()-t0)/2000,1),v=ready?p:Math.min(p,.99);$('#loadPct').textContent=Math.round(v*100)+'%';$('#lbarI').style.width=(v*100).toFixed(1)+'%';if(p>=1&&!ready)$('#loadTxt').textContent='CONNEXION';if(!(p>=1&&ready))requestAnimationFrame(anim)};
   requestAnimationFrame(anim);
   const fonts=document.fonts?Promise.race([document.fonts.ready,tmo(1800)]):null;
-  const nv=await upP;if(nv){$('#loadTxt').textContent='MISE À JOUR';if(await doUpdate(nv))return}
+  const nv=await upP;if(nv){let ok=true;try{ok=sessionStorage.getItem('sf-up')!==String(nv)}catch(e){}
+    if(ok){window.__upd=1;$('#loadTxt').textContent='MISE À JOUR v'+nv;const u0=performance.now();await new Promise(res=>{const st=()=>{const q=Math.min((performance.now()-u0)/1600,1);$('#loadPct').textContent=Math.round(q*100)+'%';$('#lbarI').style.width=(q*100).toFixed(1)+'%';q<1?requestAnimationFrame(st):res()};st()});
+      if(await doUpdate(nv))return;window.__upd=0;requestAnimationFrame(anim)}}
   initSample();
   try{await Promise.all([Promise.race([initStore(),tmo(25000)]),fonts])}catch(e){console.warn(e)}ready=true;
   const wait=2000-(performance.now()-t0);if(wait>0)await tmo(wait);
@@ -1958,6 +1993,7 @@ if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.p
   clearInterval(tipIv);
   let last=null;try{last=localStorage.getItem('santosfit-last')}catch(e){}
   if(S.needLogin)showLogin();else if(last&&S.docs['p-'+last])setTimeout(()=>openProf(last,true),0);else showWho();
+  try{if(sessionStorage.getItem('sf-up')===String(APPV)&&sessionStorage.getItem('sf-upok')!==String(APPV)){sessionStorage.setItem('sf-upok',String(APPV));setTimeout(()=>gta('Mise à jour','Version '+APPV+' installée'),900)}}catch(e){}
   $('#boot').classList.add('out');setTimeout(()=>$('#boot').remove(),600);
 })();
 }
