@@ -36,12 +36,12 @@ function coll(path) {
 }
 export const dbShim = { collection: coll };
 
-const MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
-async function gen(req, extra) {
+const MODELS = ['gemini-3.5-flash', 'gemini-3.5-flash-lite', 'gemini-flash-lite-latest'];
+async function gen(req, extra, quick) {
   let err;
-  for (const m of MODELS) {
+  for (const m of quick ? MODELS.slice(1).concat(MODELS[0]) : MODELS) {
     try { return (await AI.getGenerativeModel(ai, Object.assign({ model: m }, extra || {})).generateContent(req)).response; }
-    catch (e) { err = e; if (!/not found|404|not supported|unsupported|is not/i.test(String(e && e.message))) throw e; }
+    catch (e) { err = e; if (/40[013]|permission|api key|quota/i.test(String(e && e.message)) && !/404|not found|no longer/i.test(String(e && e.message))) throw e; }
   }
   throw err;
 }
@@ -69,7 +69,7 @@ export async function sample(input, opts = {}) {
     : undefined;
   for (let i = 0; i < 6; i++) {
     const req = tools ? { contents, tools } : { contents };
-    const r = await gen(req, opts.json ? { generationConfig: { responseMimeType: 'application/json' } } : undefined);
+    const r = await gen(req, opts.json ? { generationConfig: { responseMimeType: 'application/json' } } : undefined, opts.modelTier === 'quick');
     const calls = (r.functionCalls && r.functionCalls()) || [];
     if (!calls.length) { const text = r.text(); if (opts.onText) opts.onText({ text, delta: text }); return { text, truncated: false }; }
     contents.push(r.candidates[0].content);
