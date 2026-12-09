@@ -346,7 +346,7 @@ html,body{overscroll-behavior-y:contain}
 <div class="ptr" id="ptr" aria-live="polite"><div class="em" id="ptrE"></div><div class="tx" id="ptrT"></div></div>
 <div id="gta" aria-live="polite"><div><div class="a" id="gtaA"></div><div class="b" id="gtaB"></div></div></div>
 <input type="file" id="postIn" accept="image/*" hidden>
-<input type="file" id="photoIn" accept="image/*" capture="environment" hidden>
+<input type="file" id="photoIn" accept="image/*" hidden>
 <input type="file" id="avIn" accept="image/*" hidden>
 <input type="file" id="banIn" accept="image/*" hidden>
 
@@ -600,7 +600,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=26;
+const APPV=27;
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1101,13 +1101,19 @@ const withP=(p,fn)=>{const o=P;P=p;try{return fn()}finally{P=o}};
 function summary(p){return withP(p,()=>{const G=progress(),k=wkKey(dk()),lifts={};
   days().forEach(d=>{for(const key in d.lifts||{}){if(!LB[key])continue;const b=Math.max(0,...d.lifts[key].s.map(x=>x.w));if(b>(lifts[key]||0))lifts[key]=b}});
   const s30=days().filter(d=>Date.now()-pd(d.date)<30*864e5&&Object.values(d.lifts||{}).some(l=>l.s.length)).length;
-  return{pid:String(p.id||''),name:String(p.name||'?').slice(0,24),color:okCol(p.color),thumb:okImg(p.thumb),frame:FR.includes(p.frame)?p.frame:'none',title:curTitle(G),lvl:G.L.n,pts:G.pts,wk:G.ev.filter(e=>e.d>=k).reduce((a,e)=>a+e.p,0),sess:s30,pr:G.st.pr,lifts}})}
+  const recent=days().filter(d=>Object.values(d.lifts||{}).some(l=>l.s&&l.s.length)).slice(-6).reverse().map(d=>{const ss=sessById(todayS(d.date));
+    return{d:d.date,n:ss?String(ss.name||'').slice(0,30):'',l:Object.entries(d.lifts).filter(([,l])=>l.s&&l.s.length).slice(0,10).map(([key,l])=>({n:String(l.n||(LB[key]?LB[key].n:'Exercice')).slice(0,40),s:l.s.slice(0,8).map(x=>({w:num(x.w),r:num(x.r)}))}))}});
+  const prog=(p.sessions||[]).slice(0,7).map(s=>({n:String(s.name||'').slice(0,30),e:(s.ex||[]).slice(0,12).map(e=>String(exName(e)).slice(0,40))}));
+  return{pid:String(p.id||''),name:String(p.name||'?').slice(0,24),color:okCol(p.color),thumb:okImg(p.thumb),frame:FR.includes(p.frame)?p.frame:'none',title:curTitle(G),lvl:G.L.n,pts:G.pts,wk:G.ev.filter(e=>e.d>=k).reduce((a,e)=>a+e.p,0),sess:s30,pr:G.st.pr,lifts,recent,prog}})}
 function cleanEntry(e){const lifts={};if(e&&e.lifts&&typeof e.lifts==='object')for(const k in e.lifts)if(LB[k]){const v=num(e.lifts[k]);if(v>0&&v<1000)lifts[k]=v}
-  return{pid:String((e&&e.pid)||'').slice(0,40),name:String((e&&e.name)||'?').slice(0,24),color:okCol(e&&e.color),thumb:okImg(e&&e.thumb),frame:FR.includes(e&&e.frame)?e.frame:'none',title:String((e&&e.title)||'').slice(0,40),lvl:Math.max(1,Math.round(num(e&&e.lvl))),pts:num(e&&e.pts),wk:num(e&&e.wk),sess:num(e&&e.sess),pr:num(e&&e.pr),lifts}}
+  return{pid:String((e&&e.pid)||'').slice(0,40),name:String((e&&e.name)||'?').slice(0,24),color:okCol(e&&e.color),thumb:okImg(e&&e.thumb),frame:FR.includes(e&&e.frame)?e.frame:'none',title:String((e&&e.title)||'').slice(0,40),lvl:Math.max(1,Math.round(num(e&&e.lvl))),pts:num(e&&e.pts),wk:num(e&&e.wk),sess:num(e&&e.sess),pr:num(e&&e.pr),lifts,
+    recent:Array.isArray(e&&e.recent)?e.recent.slice(0,6).map(d=>({d:/^\d{4}-\d{2}-\d{2}$/.test(d&&d.d)?d.d:'',n:Str(d&&d.n,30),l:Arr(d&&d.l,10).map(l=>({n:Str(l&&l.n,40),s:Arr(l&&l.s,8).map(x=>({w:Math.min(999,Math.max(0,num(x&&x.w))),r:Math.min(999,Math.max(0,num(x&&x.r)))}))}))})).filter(d=>d.d):null,
+    prog:Arr(e&&e.prog,7).map(s=>({n:Str(s&&s.n,30),e:Arr(s&&s.e,12).map(x=>Str(x,40))}))}}
+const Str=(v,n)=>typeof v==='string'?v.slice(0,n):'',Arr=(v,n)=>Array.isArray(v)?v.slice(0,n):[];
 async function loadBoard(){
   if(ui.boardLoading)return;ui.boardLoading=true;const list=[];
   if(S.mode==='db'&&S.db){try{const snap=await Promise.race([S.db.collection('board').get(),tmo(10000)]);
-    if(snap){const pp={};for(const d of snap.docs){const v=d.data()||{},es=(Array.isArray(v.profiles)?v.profiles:[]).slice(0,6).map(cleanEntry);pp[d.id]=es;if(d.id===S.uid||v.uid===S.uid)continue;es.forEach(e=>list.push(e))}ui.people=pp}}catch(e){console.warn(e)}}
+    if(snap){const pp={};for(const d of snap.docs){const v=d.data()||{},es=(Array.isArray(v.profiles)?v.profiles:[]).slice(0,6).map(cleanEntry);es.forEach(e=>e.uid=d.id);pp[d.id]=es;if(d.id===S.uid||v.uid===S.uid)continue;es.forEach(e=>list.push(e))}ui.people=pp}}catch(e){console.warn(e)}}
   ui.board=list;ui.boardLoading=false;if(P&&ui.tab==='prog'&&ui.pseg==='rank')render();if(P&&ui.tab==='social'&&ui.people)render();
 }
 let boardJ='',boardT=null;
@@ -1126,10 +1132,10 @@ function rRank(){
   const rows=all.filter(e=>M!=='lift'||val(e)>0).sort((a,b)=>val(b)-val(a));
   const unit={pts:'pts',wk:'pts',sess:'séances',pr:'records',lift:'kg'}[M];
   const note=S.mode!=='db'?"Classement entre les profils de ce téléphone : crée un profil pour chaque pote qui s'entraîne avec toi.":ui.board===null?'Chargement du classement…':!ui.board.length?"Personne d'autre n'apparaît encore : partage l'appli à tes potes pour les défier.":ui.board.length+' autre'+(ui.board.length>1?'s':'')+' joueur'+(ui.board.length>1?'s':'')+' dans le classement.';
-  return`${S.mode!=='db'?'':`<div class="card ${P.board?'':'ai'}"><div class="row"><div class="grow"><b>Apparaître dans le classement</b><div class="mute" style="font-size:13px;margin-top:2px">Les autres utilisateurs de l'appli voient ton prénom, ta photo, ton titre, ton niveau, tes points, tes séances, tes records et tes charges max. Jamais ton poids, tes mensurations ni tes repas.</div></div><button class="tog ${P.board?'on':''}" data-a="togBoard" role="switch" aria-checked="${P.board?'true':'false'}" aria-label="Apparaître dans le classement"><i></i></button></div></div>`}
+  return`${S.mode!=='db'?'':`<div class="card ${P.board?'':'ai'}"><div class="row"><div class="grow"><b>Apparaître dans le classement</b><div class="mute" style="font-size:13px;margin-top:2px">Les autres utilisateurs de l'appli voient ton prénom, ta photo, ton titre, ton niveau, tes points, tes records, tes charges max, ton programme et tes dernières séances (exos, poids, reps). Jamais ton poids, tes mensurations ni tes repas.</div></div><button class="tog ${P.board?'on':''}" data-a="togBoard" role="switch" aria-checked="${P.board?'true':'false'}" aria-label="Apparaître dans le classement"><i></i></button></div></div>`}
   <div class="chips">${[['pts','Points'],['wk','Cette semaine'],['sess','Séances 30 j'],['pr','Records'],['lift','Charges']].map(([k,l])=>`<button class="chip ${M===k?'on':''}" data-a="boardM" data-k="${k}">${l}</button>`).join('')}</div>
   ${M==='lift'?(exs.length?`<select id="boardEx" style="margin-bottom:12px">${exs.map(k=>`<option value="${k}" ${k===ex?'selected':''}>${esc(LB[k].n)}</option>`).join('')}</select>`:''):''}
-  <div class="card list" style="padding:4px 10px">${rows.map((e,i)=>`<div class="item lb ${e.me?'me':''}"><div class="hud num" style="width:28px;text-align:center;font-size:22px;color:${i===0?'var(--gold)':i===1?'#d7d7e0':i===2?'#e0995a':'var(--mute)'}">${i+1}</div>${avHtml(e,44)}<div class="grow"><div class="t">${esc(e.name)}${e.me?' <span class="mute" style="font-weight:500">(toi)</span>':''}</div><div class="s">${tierChip(e.lvl)} ${esc(e.title)}</div></div><div class="hud num" style="font-size:21px">${M==='lift'?f1(val(e)):f0(val(e))} <span style="font-size:12px;color:var(--mute);font-family:Inter,sans-serif">${unit}</span></div></div>`).join('')||'<div class="empty">Personne n\'a encore de charge sur cet exercice.</div>'}</div>
+  <div class="card list" style="padding:4px 10px">${rows.map((e,i)=>`<div class="item lb ${e.me?'me':''}" data-a="seeUser" data-u="${esc(e.uid||'')}" data-p="${esc(e.pid||'')}" role="button" style="cursor:pointer"><div class="hud num" style="width:28px;text-align:center;font-size:22px;color:${i===0?'var(--gold)':i===1?'#d7d7e0':i===2?'#e0995a':'var(--mute)'}">${i+1}</div>${avHtml(e,44)}<div class="grow"><div class="t">${esc(e.name)}${e.me?' <span class="mute" style="font-weight:500">(toi)</span>':''}</div><div class="s">${tierChip(e.lvl)} ${esc(e.title)}</div></div><div class="hud num" style="font-size:21px">${M==='lift'?f1(val(e)):f0(val(e))} <span style="font-size:12px;color:var(--mute);font-family:Inter,sans-serif">${unit}</span></div></div>`).join('')||'<div class="empty">Personne n\'a encore de charge sur cet exercice.</div>'}</div>
   <div class="row" style="justify-content:space-between;margin:0 4px"><span class="mute" style="font-size:13px">${esc(note)}</span></div>`;
 }
 function checkLevel(){
@@ -1193,7 +1199,7 @@ function rFood(){
   <div><div class="mute" style="font-size:13px;font-weight:600">${rem.kcal>=0?'Reste':'Dépassé de'}</div><div class="hud num" style="font-size:44px;color:${rem.kcal>=0?'#fff':'#ff6b6b'}">${f0(Math.abs(rem.kcal))}<span style="font-size:.4em"> kcal</span></div>
   <div class="leg" style="margin-top:6px">${leg.map(([n,v,tg,u,c])=>`<div><span><span class="dot" style="background:${c}"></span>${n}</span><span class="num">${f0(v)} / ${f0(tg)} ${u}</span></div>`).join('')}</div></div></div>
   <div class="card ai" style="margin:12px 0 0;padding:12px 14px;font-size:14px">${esc(coachLine(rem))}</div></div>
-  <div class="grid2" ${SAMPLE?'':'style="grid-template-columns:minmax(0,1fr)"'}><button class="btn pri" data-a="photo" ${SAMPLE?'':'hidden'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo du plat</button><button class="btn" data-a="addFood">+ Aliment</button></div>
+  <div class="grid2" ${SAMPLE?'':'style="grid-template-columns:minmax(0,1fr)"'}><button class="btn pri" data-a="photo" ${SAMPLE?'':'hidden'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo ou galerie</button><button class="btn" data-a="addFood">+ Aliment</button></div>
   <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Eau</h2><span class="num mute">${f1((d.water||0)*.25)} / 2,5 L</span></div><div class="water">${Array.from({length:10},(_,i)=>`<button class="${i<(d.water||0)?'on':''}" data-a="water" data-i="${i}" aria-label="Verre ${i+1}"></button>`).join('')}</div></div>
   ${SLOTS.map(([s,n])=>{const ms=(d.meals||[]).filter(m=>m.slot===s),tot=ms.reduce((a,m)=>a+m.kcal,0);
     return`<div class="sec">${n} <small class="num">${f0(tot)} kcal</small></div><div class="card" style="padding:2px 14px 10px"><div class="list">${ms.map(m=>`<div class="item"><div class="grow"><div class="t">${esc(m.name)}</div><div class="s num">${m.g?f0(m.g)+' g · ':''}P ${f0(m.p)} · G ${f0(m.c)} · L ${f0(m.f)}</div></div><div class="num" style="font-weight:700">${f0(m.kcal)}</div><button class="x" data-a="delMeal" data-id="${m.id}" aria-label="Supprimer">✕</button></div>`).join('')}</div><form class="qadd" data-slot="${s}"><input name="q" placeholder="${esc(PH[s])}" aria-label="Ce que tu as mangé : ${n}" autocomplete="off"><button class="btn sm pri" type="submit">Calculer</button><button class="btn sm" type="button" data-a="addFood" data-s="${s}" aria-label="Chercher un aliment précis" title="Chercher un aliment"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></form></div>`}).join('')}
@@ -1410,6 +1416,24 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   <div class="card"><h2>Compte</h2>${S.user?`<div class="mute" style="font-size:14px;margin-bottom:10px">Connecté avec ${esc(S.user.email||'ton compte')}</div>`:''}
   <div class="grid2"><button class="btn" data-a="who">Changer de profil</button>${S.user?'<button class="btn del" data-a="logout">Se déconnecter</button>':'<button class="btn" data-a="exportData">Sauvegarder</button>'}</div><div class="row mute" style="justify-content:space-between;font-size:13px;margin-top:12px"><span>Version ${APPV}</span><button class="lnk" data-a="forceUp" style="font-size:13px">Forcer la mise à jour</button></div></div>`}
 
+/* ---------- profil d'un autre joueur ---------- */
+function findPerson(u,pid){
+  if(!u||u===S.uid){const lp=profiles().find(q=>String(q.id)===String(pid))||(profiles().length===1?profiles()[0]:null);if(lp)return Object.assign(summary(lp),{me:lp.id===P.id})}
+  const L=ui.people&&ui.people[u];if(!L)return null;return L.find(q=>q.pid&&q.pid===pid)||(L.length===1?L[0]:null)}
+const setTx=x=>x.w?f1(x.w)+' kg × '+f0(x.r):f0(x.r)+' reps';
+function seeUser(u,pid){
+  const e=findPerson(u,pid);
+  if(!e){sheet(head('Profil privé')+`<div class="empty">Ce joueur n'a pas activé « Apparaître dans le classement » (onglet Progrès) : ses séances ne sont pas visibles.</div>`);return}
+  const mine=e.me?null:summary(P).lifts,lk=Object.keys(e.lifts||{}).filter(k=>LB[k]).sort((a,b)=>e.lifts[b]-e.lifts[a]);
+  const rec=e.recent===null||e.recent===undefined?`<div class="empty">Ses séances apparaîtront quand il aura mis à jour l'appli.</div>`
+    :!e.recent.length?`<div class="empty">Aucune séance notée pour l'instant.</div>`
+    :e.recent.map(d=>`<div class="card" style="padding:12px 14px"><div class="row" style="justify-content:space-between"><b>${esc(d.n||'Séance')}</b><span class="mute" style="font-size:13px">${esc(dayLbl(d.d))}</span></div>${d.l.map(l=>`<div style="margin-top:8px"><div style="font-weight:600;font-size:14.5px">${esc(l.n)}</div><div class="mute num" style="font-size:13.5px">${l.s.map(setTx).join(' · ')}</div></div>`).join('')}</div>`).join('');
+  sheet(head(esc(e.name),`${tierChip(e.lvl)} ${esc(e.title)}`)+
+  `<div class="row" style="gap:14px;margin-bottom:14px">${avHtml(e,64)}<div class="grid3 grow">${[[f0(e.pts),'points'],[f0(e.sess),'séances 30 j'],[f0(e.pr),'records']].map(([v,l])=>`<div class="stat" style="text-align:center;padding:10px 6px"><div class="hud num" style="font-size:22px">${v}</div><div class="mute" style="font-size:11.5px">${l}</div></div>`).join('')}</div></div>
+  <div class="sec">Dernières séances</div>${rec}
+  ${lk.length?`<div class="sec">Charges max</div><div class="card list" style="padding:2px 14px">${lk.map(k=>`<div class="item"><div class="grow"><div class="t" style="font-size:15px">${esc(LB[k].n)}</div>${mine?`<div class="s">Toi : ${mine[k]?f1(mine[k])+' kg':'pas encore fait'}</div>`:''}</div><div class="hud num" style="font-size:20px">${f1(e.lifts[k])} <span style="font-size:12px;color:var(--mute);font-family:Inter,sans-serif">kg</span></div></div>`).join('')}</div>`:''}
+  ${e.prog&&e.prog.length?`<div class="sec">Son programme</div><div class="card list" style="padding:2px 14px">${e.prog.map(s=>`<div class="item" style="display:block"><div class="t" style="font-size:15px">${esc(s.n)}</div><div class="s">${s.e.map(esc).join(' · ')}</div></div>`).join('')}</div>`:''}`);
+}
 /* ---------- social ---------- */
 const okPost=v=>typeof v==='string'&&v.length<900000&&/^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/.test(v)?v:'';
 const ago=ts=>{const m=Math.round((Date.now()-ts)/6e4);if(m<1)return"à l'instant";if(m<60)return'il y a '+m+' min';const h=Math.round(m/60);if(h<24)return'il y a '+h+' h';const d=Math.round(h/24);if(d<7)return'il y a '+d+' j';return new Date(ts).toLocaleDateString('fr-FR',{day:'numeric',month:'short'})};
@@ -1449,13 +1473,15 @@ function rSocial(){
   const feed=ui.feed===null?'<div class="card row" style="justify-content:center;padding:28px"><div class="spin"></div><span class="mute">Chargement du fil…</span></div>'
     :!ui.feed.length?`<div class="card"><div class="empty" style="padding:6px 0">${ui.feedErr?"Impossible de charger le fil. Vérifie ta connexion.":"Aucune publication pour l'instant. Poste la première : une photo de ta séance, un record, un message."}</div></div>`
     :ui.feed.map(p0=>{const p=live(p0),likes=Array.isArray(p.likes)?p.likes:[],liked=likes.includes(uid),mine=p.uid===uid,img=okPost(p.img),open=ui.open[p.id],cms=ui.cm[p.id];
-      return`<article class="card post"><div class="row" style="gap:12px">${avHtml(p,42)}<div class="grow" style="min-width:0"><div style="font-weight:700">${esc(String(p.name||'?').slice(0,24))}</div><div class="mute" style="font-size:12.5px">${tierChip(Math.max(1,Math.round(num(p.lvl))))} ${esc(String(p.title||'').slice(0,40))} · ${esc(ago(num(p.ts)))}</div></div>${mine?`<button class="x" data-a="postDel" data-id="${esc(p.id)}" aria-label="Supprimer la publication">✕</button>`:''}</div>
+      return`<article class="card post"><div class="row" style="gap:12px"><div class="row grow" data-a="seeUser" data-u="${esc(p.uid||'')}" data-p="${esc(p.pid||'')}" role="button" style="gap:12px;cursor:pointer;min-width:0">${avHtml(p,42)}<div class="grow" style="min-width:0"><div style="font-weight:700">${esc(String(p.name||'?').slice(0,24))}</div><div class="mute" style="font-size:12.5px">${tierChip(Math.max(1,Math.round(num(p.lvl))))} ${esc(String(p.title||'').slice(0,40))} · ${esc(ago(num(p.ts)))}</div></div></div>${mine?`<button class="x" data-a="postDel" data-id="${esc(p.id)}" aria-label="Supprimer la publication">✕</button>`:''}</div>
       ${p.text?`<div class="txt">${esc(String(p.text).slice(0,1000))}</div>`:''}${img?`<img class="ph" src="${img}" alt="Photo de ${esc(String(p.name||''))}" loading="lazy">`:''}
       <div class="pact"><button class="${liked?'lk':''}" data-a="postLike" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="J'aime"><svg viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 15 12 20.5 12 20.5z"/></svg>${likes.length||''}</button>
       <button data-a="postCm" data-id="${esc(p.id)}" aria-expanded="${!!open}" aria-label="Commentaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>${num(p.nc)>0?num(p.nc):''}</button></div>
-      ${open?`<div>${cms===undefined?'<div class="mute" style="font-size:13px;padding:6px 0">Chargement…</div>':cms.map(c0=>{const c=live(c0);return`<div class="cm">${avHtml(c,30)}<div class="grow" style="min-width:0"><b>${esc(String(c.name||'?').slice(0,24))}</b> <span class="mute" style="font-size:12px">${esc(ago(num(c.ts)))}</span><div style="white-space:pre-wrap;word-wrap:break-word">${esc(String(c.text||'').slice(0,500))}</div></div>${c.uid===uid||mine?`<button class="x" data-a="cmDel" data-id="${esc(p.id)}" data-c="${esc(c.id)}" aria-label="Supprimer le commentaire">✕</button>`:''}</div>`}).join('')}
+      ${open?`<div>${cms===undefined?'<div class="mute" style="font-size:13px;padding:6px 0">Chargement…</div>':cms.map(c0=>{const c=live(c0);return`<div class="cm"><div data-a="seeUser" data-u="${esc(c.uid||'')}" data-p="${esc(c.pid||'')}" role="button" style="cursor:pointer">${avHtml(c,30)}</div><div class="grow" style="min-width:0"><b>${esc(String(c.name||'?').slice(0,24))}</b> <span class="mute" style="font-size:12px">${esc(ago(num(c.ts)))}</span><div style="white-space:pre-wrap;word-wrap:break-word">${esc(String(c.text||'').slice(0,500))}</div></div>${c.uid===uid||mine?`<button class="x" data-a="cmDel" data-id="${esc(p.id)}" data-c="${esc(c.id)}" aria-label="Supprimer le commentaire">✕</button>`:''}</div>`}).join('')}
         <form class="cmf" data-id="${esc(p.id)}"><input name="t" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Commentaire" autocomplete="off"><button class="btn sm pri" type="submit">Envoyer</button></form></div>`:''}</article>`}).join('');
-  return comp+feed+`<p class="mute" style="text-align:center;font-size:12.5px">Tire l'écran vers le bas pour actualiser.</p>`;
+  const ppl=ui.people?Object.values(ui.people).flat().filter(e=>e.uid!==uid):[];
+  const strip=ppl.length?`<div class="sec">Les joueurs</div><div class="chips" style="gap:14px;margin-bottom:6px">${ppl.map(e=>`<button data-a="seeUser" data-u="${esc(e.uid)}" data-p="${esc(e.pid)}" style="display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex:none;color:#fff;font-size:12.5px;font-weight:600">${avHtml(e,54)}<span style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span></button>`).join('')}</div>`:'';
+  return strip+comp+feed+`<p class="mute" style="text-align:center;font-size:12.5px">Tire l'écran vers le bas pour actualiser.</p>`;
 }
 function rChat(){
   const c=chatDoc();
@@ -1806,6 +1832,7 @@ const A={
   bonusRm:el=>{const D=LD(),d=getDay(D),k=el.dataset.k;if(!d.lifts[k])return;const old=d.lifts[k];delete d.lifts[k];saveDay(d);const y=scrollY;render();scrollTo(0,y);toast((old.n||'Bonus')+' retiré')},
   setFrame:el=>{P.frame=el.dataset.f;saveP();render()},
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
+  seeUser:el=>seeUser(el.dataset.u,el.dataset.p),
   togBoard:()=>{P.board=!P.board;saveP();render();toast(P.board?'Tu apparais dans le classement':'Tu n\'apparais plus dans le classement')},
   boardM:el=>{ui.boardM=el.dataset.k;render()},
   refreshBoard:()=>{ui.board=null;render()},
