@@ -670,7 +670,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=38; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=40; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1245,7 +1245,7 @@ let boardJ='',boardT=null;
 function publishBoard(){
   if(S.mode!=='db'||!S.db||!S.uid)return;clearTimeout(boardT);
   boardT=setTimeout(async()=>{const ps=profiles().map(summary),j=JSON.stringify(ps);if(j===boardJ)return;
-    if(!ps.length)return;
+    if(!ps.length){boardJ=j;try{await S.db.collection('board').doc(S.uid).delete()}catch(e){}return}
     boardJ=j;try{await S.db.collection('board').doc(S.uid).set({uid:S.uid,profiles:ps,updated:Date.now()})}catch(e){console.warn(e)}},2500);
 }
 function rRank(){
@@ -1464,14 +1464,20 @@ const okBan=v=>typeof v==='string'&&v.length<420000&&/^data:image\/(jpeg|png|web
 const MZ={pec:'pecs',pech:'pecs',pecf:'pecs',pecb:'pecs',lat:'dorsaux',latf:'dorsaux',row:'dos',lomb:'lombaires',dant:'epaules',dlat:'epaules',dpost:'arriere',trap:'traps',bic:'biceps',brach:'biceps',trilat:'triceps',trilong:'triceps',quad:'quads',ischio:'ischios',ischioh:'ischios',glute:'fessiers',gmed:'fessiers',add:'adducteurs',gastro:'mollets',sol:'mollets',absh:'abdos',absb:'abdos',core:'abdos',obl:'obliques'};
 const MUS={pecs:['Pectoraux',10],dorsaux:['Dorsaux',10],dos:['Milieu du dos',8],lombaires:['Lombaires',4],epaules:['Épaules',8],arriere:['Arrière d\'épaule',6],traps:['Trapèzes',4],biceps:['Biceps',8],triceps:['Triceps',8],avantbras:['Avant-bras',4],quads:['Quadriceps',10],ischios:['Ischios',8],fessiers:['Fessiers',8],adducteurs:['Adducteurs',4],mollets:['Mollets',6],abdos:['Abdos',8],obliques:['Obliques',4]};
 const SECM={lat:{biceps:.5,avantbras:.3},latf:{triceps:.3},row:{biceps:.5,arriere:.5,traps:.5,avantbras:.3},pec:{triceps:.5,epaules:.3},pech:{epaules:.5,triceps:.5},pecb:{triceps:.7},dant:{triceps:.5,traps:.3},dlat:{traps:.3},dpost:{traps:.3},bic:{avantbras:.3},brach:{avantbras:1},quad:{fessiers:.5},glute:{ischios:.3},ischio:{fessiers:.3},core:{obliques:.5,lombaires:.3},absb:{obliques:.3}},SECK={chinups:{biceps:1},'lying-leg-raise':{abdos:0}};
-const decay=a=>a<=3?1:a>=8?0:(8-a)/5;
-function muscleSets(){const c={},last={},T=pd(dk());for(const k in MUS)c[k]=0;
-  days().forEach(d=>{const age=Math.round((T-pd(d.date))/864e5),f=decay(age);for(const key in d.lifts||{}){const n=d.lifts[key].s.length*(key==='plank'||key==='side-plank'?.5:1);if(!n)continue;const zn=ZONE[key],z=MZ[zn];if(!z)continue;
-    const add=(m,x)=>{if(!x)return;if(f>0)c[m]+=n*x*f;if(age>=0&&(!last[m]||d.date>last[m]))last[m]=d.date};add(z,1);
+/* état d'un muscle = qualité du travail (volume) × fraîcheur (jours depuis la dernière séance) */
+const FRESH=[1,.9,.55,.4,.28,.18,.1,.05];
+const fresh=a=>a<0?1:a>=FRESH.length?0:FRESH[Math.floor(a)]-(a%1)*(FRESH[Math.floor(a)]-(FRESH[Math.floor(a)+1]||0));
+function muscleSets(){const c={},last={},ses={},T=pd(dk());for(const k in MUS){c[k]=0;ses[k]={}}
+  days().forEach(d=>{const age=Math.round((T-pd(d.date))/864e5);if(age<0)return;for(const key in d.lifts||{}){const n=d.lifts[key].s.length*(key==='plank'||key==='side-plank'?.5:1);if(!n)continue;const zn=ZONE[key],z=MZ[zn];if(!z)continue;
+    const add=(m,x)=>{if(!x)return;if(age<7)c[m]+=n*x;ses[m][d.date]=(ses[m][d.date]||0)+n*x;if(!last[m]||d.date>last[m])last[m]=d.date};add(z,1);
     const sc=Object.assign({},SECM[zn]||{},SECK[key]||{});for(const m in sc)if(m!==z)add(m,sc[m])}});
-  for(const k in c)c[k]=Math.round(c[k]*2)/2;muscleSets.last=last;return c}
-const mLvl=(v,t)=>v<=0?0:v<t*.5?1:v<t?2:3,MCOL=['#34343f','#ff5c5c','#ffb020','#3ddc84'];
-function bodyMap(){const c=muscleSets(),col=k=>MCOL[mLvl(c[k],MUS[k][1])],N='#25252e',st='stroke="#0b0b10" stroke-width="1.2" stroke-linejoin="round"';
+  const sc={},ag={};for(const k in c){c[k]=Math.round(c[k]*2)/2;const L=last[k];if(!L){sc[k]=0;continue}const t=MUS[k][1],a=Math.round((T-pd(L))/864e5),ls=ses[k][L]||0;
+    const vol=Math.min(1,Math.max(ls/(t*.5),c[k]/t)),hold=c[k]>=t?.5:0;ag[k]=a;sc[k]=Math.max(0,Math.min(1,(.35+.65*vol)*fresh(Math.max(0,a-hold))))}
+  muscleSets.last=last;muscleSets.score=sc;muscleSets.age=ag;return c}
+const MCOL=['#34343f','#8e1230','#ff1f3d','#ff5a2c','#ff9f1a','#ffd23f','#9be36b','#22d36b'];
+const LVN=['Pas travaillé','Presque perdu','Urgent','À retravailler','Ça baisse','Correct','Bien','Au top'];
+const mLvl=k=>{const v=(muscleSets.score||{})[k]||0;return v<=0?0:v<.12?1:v<.25?2:v<.42?3:v<.58?4:v<.72?5:v<.86?6:7};
+function bodyMap(){const c=muscleSets(),col=k=>MCOL[mLvl(k)],N='#25252e',st='stroke="#0b0b10" stroke-width="1.2" stroke-linejoin="round"';
   const mir=d=>d.replace(/([ML]|Q) ?([\d.]+) ([\d.]+)(?: ([\d.]+) ([\d.]+))?/g,(m,c0,a,b2,c2,d2)=>c2!==undefined?`${c0}${120-a} ${b2} ${120-c2} ${d2}`:`${c0}${120-a} ${b2}`);
   const K=t=>{const k=Object.keys(MUS).find(x=>t&&t.startsWith(MUS[x][0]+' :'));return k?` data-a="mus" data-k="${k}" style="cursor:pointer"${ui.mus===k?' stroke="#fff" stroke-width="2.2"':''}`:''};
   const P2=(d,f,t)=>`<path d="${d}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path><path d="${mir(d)}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path>`;
@@ -1499,13 +1505,13 @@ function bodyMap(){const c=muscleSets(),col=k=>MCOL[mLvl(c[k],MUS[k][1])],N='#25
     ${E2(52.5,120,8.5,10,col('fessiers'),T('fessiers'))}
     ${P2('M45 131 L58 132 L57 168 Q50 172 45 162 Q42 145 45 131 Z',col('ischios'),T('ischios'))}
     ${E2(51,196,7,20,col('mollets'),T('mollets'))}</svg>`;
-  const ks=Object.keys(MUS),LV=['Pas travaillé','Pas assez','Presque','Bien travaillé'],grp=[3,2,1,0].map(l=>[l,ks.filter(k=>mLvl(c[k],MUS[k][1])===l)]).filter(g=>g[1].length);
-  const sel=ui.mus&&MUS[ui.mus]?ui.mus:null,sl=sel?mLvl(c[sel],MUS[sel][1]):0;
+  const ks=Object.keys(MUS),LV=LVN,grp=[7,6,5,4,3,2,1,0].map(l=>[l,ks.filter(k=>mLvl(k)===l)]).filter(g=>g[1].length);
+  const sel=ui.mus&&MUS[ui.mus]?ui.mus:null,sl=sel?mLvl(sel):0;
   return`<div class="body2"><div>${front}<div class="lbl">Face</div></div><div>${back}<div class="lbl">Dos</div></div></div>
-  <div class="mleg"><span><i style="background:${MCOL[3]}"></i>Bien travaillé</span><span><i style="background:${MCOL[2]}"></i>Presque</span><span><i style="background:${MCOL[1]}"></i>Pas assez</span><span><i style="background:${MCOL[0]};border:1px solid #555"></i>Pas travaillé</span></div>
-  <div class="card" style="margin:10px 0 0;padding:12px 14px;background:var(--card2);${sel?`border-color:${MCOL[sl]}`:''}">${sel?`<div class="row"><span style="width:12px;height:12px;border-radius:4px;background:${MCOL[sl]};flex:none"></span><b class="grow">${MUS[sel][0]}</b><span class="num">${f1(c[sel])} / ${MUS[sel][1]} séries</span></div><div class="mute" style="font-size:13px;margin-top:4px">${LV[sl]}${(()=>{const L=muscleSets.last[sel];if(!L)return ' : pas travaillé ces derniers jours.';const a=Math.round((pd(dk())-pd(L))/864e5);return ' · dernier entraînement '+(a===0?"aujourd'hui":a===1?'hier':'il y a '+a+' jours')+'.'+(a>=4&&a<8?' Il commence à redescendre.':'')})()}${sl<3?' Encore '+f1(Math.max(0,MUS[sel][1]-c[sel]))+' série'+(MUS[sel][1]-c[sel]>1?'s':'')+' pour atteindre le volume conseillé.':''}</div>`:'<div class="mute" style="font-size:13px">Touche un muscle pour voir son nom et ses séries.</div>'}</div>
+  <div class="mleg">${[7,6,5,4,3,2,1,0].map(l=>`<span><i style="background:${MCOL[l]}${l?'':';border:1px solid #555'}"></i>${LVN[l]}</span>`).join('')}</div>
+  <div class="card" style="margin:10px 0 0;padding:12px 14px;background:var(--card2);${sel?`border-color:${MCOL[sl]}`:''}">${sel?`<div class="row"><span style="width:12px;height:12px;border-radius:4px;background:${MCOL[sl]};flex:none"></span><b class="grow">${MUS[sel][0]}</b><span class="num">${f1(c[sel])} / ${MUS[sel][1]} séries</span></div><div class="mute" style="font-size:13px;margin-top:4px">${LV[sl]} · état ${f0(((muscleSets.score||{})[sel]||0)*100)} %${(()=>{const L=muscleSets.last[sel];if(!L)return ' : pas travaillé ces derniers jours.';const a=Math.round((pd(dk())-pd(L))/864e5);return ' · dernier entraînement '+(a===0?"aujourd'hui":a===1?'hier':'il y a '+a+' jours')+'.'+(a<=1?' En récupération, laisse-le souffler 48 h.':a===2?' Idéal pour le retravailler aujourd\'hui ou demain.':' Retravaille-le vite pour remonter.')})()}${c[sel]<MUS[sel][1]?' Cette semaine : encore '+f1(Math.max(0,MUS[sel][1]-c[sel]))+' série'+(MUS[sel][1]-c[sel]>1?'s':'')+' pour le volume conseillé.':''}</div>`:'<div class="mute" style="font-size:13px">Touche un muscle pour voir son nom et ses séries.</div>'}</div>
   ${grp.map(([l,list])=>`<div style="font-weight:700;margin-top:12px;display:flex;align-items:center;gap:8px"><span style="width:10px;height:10px;border-radius:3px;background:${MCOL[l]}${l?'':';border:1px solid #555'}"></span>${LV[l]}${l===3?'s':l===0?'s':''}</div><div class="mrow">${list.map(k=>`<span data-a="mus" data-k="${k}" style="cursor:pointer">${MUS[k][0]} · ${f1(c[k])}/${MUS[k][1]}</span>`).join('')}</div>`).join('')}
-  <div class="mute" style="font-size:12px;margin-top:10px">Séries faites sur les 7 derniers jours, comparées au volume conseillé par semaine.</div>`}
+  <div class="mute" style="font-size:12px;margin-top:10px">La couleur mélange la qualité de ta dernière séance (et ton volume sur 7 jours) avec le temps écoulé : vert le jour même et le lendemain, orange dès 2 jours, rouge à partir de 3 à 4 jours, gris après une semaine. Un muscle qui a eu tout son volume de la semaine tient une demi-journée de plus.</div>`}
 let crop=null;
 function cropOpen(file,kind){const url=URL.createObjectURL(file),img=new Image();
   img.onerror=()=>{URL.revokeObjectURL(url);toast('Image illisible')};
@@ -1542,12 +1548,20 @@ const modeOk=(id,G)=>{const t=TH()[id];return!t||t.t===undefined||tierOf((G||pro
 function useMode(m){try{localStorage.setItem('sf-mode',m)}catch(e){}window.applyMode&&applyMode(m)}
 function modesSheet(){const G=progress(),cur=curMode(),T=TH(),cats=[...new Set(Object.values(T).map(x=>x.c))];
   sheet(head('Apparence','Choisis le style de ton appli')+cats.map(c=>`<div class="sec" style="margin:14px 2px 8px">${esc(c)}${c==='Arènes'?' <small>se débloquent avec ton rang</small>':''}</div><div class="mgrid">${Object.entries(T).filter(([,x])=>x.c===c).map(([k,x])=>{const ok=modeOk(k,G);return`<button class="mdot ${cur===k?'on':''} ${ok?'':'lock'}" data-a="setMode" data-m="${k}" aria-pressed="${cur===k}"><i style="background:${x.sw}">${ok?'':'🔒'}</i><span>${esc(x.n)}</span>${ok?'':`<small>Arène ${x.t+1}</small>`}</button>`}).join('')}</div>`).join(''))}
+function dangerSheet(kind){const r=kind==='reset';
+  sheet(head(r?'Réinitialiser le profil':'Supprimer le profil',esc(P.name))+`<p>${r?'Tu repars de zéro : séances, charges, repas, pesées, points, niveaux, arènes, coffres, badges, compétences et conversation avec le coach sont effacés. Tu gardes ton prénom, ta photo, tes infos et ton programme.':'Le profil et toutes ses données (séances, repas, pesées, progression, coach) sont effacés, et il disparaît du classement. Tes anciens posts du Crew restent, tu peux les supprimer un par un.'}</p>
+  <p class="mute" style="font-size:14px">Impossible d'annuler. Pour confirmer, écris <b style="color:var(--ink)">${esc(P.name)}</b> ci-dessous.</p>
+  <input id="dangerIn" autocomplete="off" autocapitalize="off" placeholder="${esc(P.name)}" aria-label="Prénom du profil pour confirmer">
+  <button class="btn del wide" style="margin-top:12px" data-a="${r?'resetGo':'delProfGo'}">${r?'Tout remettre à zéro':'Supprimer définitivement'}</button>
+  <button class="btn wide" style="margin-top:10px" data-a="close">Annuler</button>`)}
+function wipeData(id){for(const [k,d] of Object.entries(S.docs))if(d&&d.type!=='profile'&&d.pid===id)del(k);if(S.docs['c-'+id])del('c-'+id)}
+const dangerOk=()=>{const v=(($('#dangerIn')||{}).value||'').trim().toLowerCase();if(v!==String(P.name).trim().toLowerCase()){toast('Écris le prénom du profil pour confirmer');return false}return true};
 function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   return`<div class="cover" style="${ban?`background-image:url(${ban})`:''}"><button class="btn sm" data-a="pickBan">${ban?'Changer la bannière':'Ajouter une bannière'}</button></div>
   <div class="mehead">${avHtml(P,96)}<div class="grow" style="min-width:0;padding-bottom:4px"><div style="font-weight:800;font-size:22px">${esc(P.name)}</div><div style="color:var(--gold);font-size:14px;font-weight:600">${tierChip(G.L.n)} « ${esc(curTitle(G))} »</div>${P.gym?`<div class="mute" style="font-size:13px">${esc(P.gym)}</div>`:''}</div></div>
   <div class="grid2" style="margin-bottom:14px"><button class="btn" data-a="pickAv">${P.photo?'Changer la photo':'Ajouter une photo'}</button>${ban?'<button class="btn" data-a="rmBan">Retirer la bannière</button>':P.photo?'<button class="btn" data-a="rmAv">Retirer la photo</button>':'<button class="btn" data-a="who">Changer de profil</button>'}</div>
   <button class="card row" data-a="modes" style="width:100%;gap:14px;text-align:left"><i class="mcur" style="background:${(TH()[curMode()]||{}).sw}"></i><span class="grow"><b>Apparence</b><br><span class="mute" style="font-size:13px">${esc((TH()[curMode()]||{}).n||'')} · ${Object.keys(TH()).length} styles</span></span><span class="mute" style="font-size:22px">›</span></button>
-  <div class="sec">Mes muscles <small>baisse après 4 jours sans travail</small></div><div class="card">${bodyMap()}</div>
+  <div class="sec">Mes muscles <small>baisse dès 2 jours sans travail</small></div><div class="card">${bodyMap()}</div>
   <div class="card"><h2>Mes infos</h2>
   <div class="grid2"><label class="f">Prénom<input id="pName" value="${esc(P.name)}"></label><label class="f">Âge<input id="pAge" inputmode="numeric" value="${esc(P.age||'')}"></label>
   <label class="f">Taille (cm)<input id="pH" inputmode="numeric" value="${esc(P.height)}"></label><label class="f">Sexe<select id="pSex"><option value="h" ${P.sex!=='f'?'selected':''}>Homme</option><option value="f" ${P.sex==='f'?'selected':''}>Femme</option></select></label></div>
@@ -1557,6 +1571,7 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   <button class="btn wide" style="margin-top:12px" data-a="saveProf">Enregistrer</button></div>
   <div class="card"><h2>Mes besoins par jour</h2><div class="mute" style="white-space:normal">${f0(T.kcal)} kcal · ${T.p} g protéines · ${T.c} g glucides · ${T.f} g lipides</div></div>
   <div class="card"><h2>Compte</h2>${S.user?`<div class="mute" style="font-size:14px;margin-bottom:10px">Connecté avec ${esc(S.user.email||'ton compte')}</div>`:''}
+  <div class="card" style="border-color:rgba(255,80,80,.35)"><h2>Zone dangereuse</h2><div class="grid2"><button class="btn" data-a="resetProf">Réinitialiser à 0</button><button class="btn del" data-a="delProf">Supprimer le profil</button></div></div>
   <div class="grid2"><button class="btn" data-a="who">Changer de profil</button>${S.user?'<button class="btn del" data-a="logout">Se déconnecter</button>':'<button class="btn" data-a="exportData">Sauvegarder</button>'}</div><div class="row mute" style="justify-content:space-between;font-size:13px;margin-top:12px"><span>Version ${APPV}</span><button class="lnk" data-a="forceUp" style="font-size:13px">Forcer la mise à jour</button></div></div>`}
 
 /* ---------- profil d'un autre joueur ---------- */
@@ -2021,6 +2036,13 @@ const A={
   seeUser:el=>seeUser(el.dataset.u,el.dataset.p),
   modes:()=>modesSheet(),
   setMode:el=>{const m=el.dataset.m,t=TH()[m];if(!t)return;if(!modeOk(m)){toast('Atteins l\'arène '+(t.t+1)+' ('+TIERS[t.t]+') pour débloquer ce style');return}useMode(m);modesSheet();toast('Style '+t.n)},
+  resetProf:()=>dangerSheet('reset'),
+  delProf:()=>dangerSheet('del'),
+  resetGo:()=>{if(!dangerOk())return;const id=P.id;wipeData(id);const w=curW();
+    ['gifts','skt','lvl','ub','annT','goals','title','skills'].forEach(k=>delete P[k]);P.frame='none';P.body=[{d:dk(),w}];saveP();
+    try{if(!modeOk(curMode()))useMode('dark')}catch(e){}closeSheet();ui.tab='log';ui.feed=undefined;publishBoard();render();gta('Nouveau départ','Profil remis à zéro. Bienvenue à Los Santos')},
+  delProfGo:()=>{if(!dangerOk())return;const id=P.id,n=P.name;wipeData(id);del('p-'+id);try{localStorage.removeItem('santosfit-last')}catch(e){}
+    closeSheet();P=null;publishBoard();showWho();toast('Profil '+n+' supprimé')},
   togBoard:()=>{P.board=!P.board;saveP();render();toast(P.board?'Tu apparais dans le classement':'Tu n\'apparais plus dans le classement')},
   boardM:el=>{ui.boardM=el.dataset.k;render()},
   refreshBoard:()=>{ui.board=null;render()},
