@@ -1,0 +1,6 @@
+---
+description: Règles du projet Santos Fit
+globs: ["**/*.html", "**/*.js", "**/*.md"]
+alwaysApply: true
+---
+Suis AGENTS.md à la racine. Pour la logique sport, nutrition et compétences, lis .claude/skills/santos-fit-coach/SKILL.md ; pour le Crew, .claude/skills/santos-fit-social/SKILL.md ; pour les animations et les gestes, .claude/skills/apple-design/SKILL.md ; pour la qualité, la sécurité et les performances, les autres dossiers de .claude/skills/.
