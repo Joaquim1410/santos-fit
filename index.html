@@ -337,7 +337,7 @@ html,body{overscroll-behavior-y:contain}
     <button data-a="tab" data-t="prog"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H4v1a3 3 0 0 0 3 3M17 6h3v1a3 3 0 0 1-3 3M12 14v4M8 20h8"/></svg>Progrès</button>
     <button data-a="tab" data-t="food"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10M16.5 21V3c-2.5 1.5-3.5 4.5-3.5 8h3.5"/></svg>Nutrition</button>
     <button data-a="tab" data-t="coach"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg>Coach</button>
-    <button data-a="tab" data-t="social" id="tabSocial" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2a6.5 6.5 0 0 1 3 5.8"/></svg>Social</button>
+    <button data-a="tab" data-t="social" id="tabSocial" hidden><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0M16 4.6a3.5 3.5 0 0 1 0 6.8M18.5 14.2a6.5 6.5 0 0 1 3 5.8"/></svg>Crew</button>
   </nav>
 </div>
 
@@ -600,7 +600,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=27;
+const APPV=28;
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -713,7 +713,7 @@ ${showDots?pts.map((p,i)=>`<circle cx="${X(xs[i]).toFixed(1)}" cy="${Y(p[1]).toF
 const spark=vals=>{if(vals.length<2)return'';const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;return`<svg class="spark" viewBox="0 0 64 26" preserveAspectRatio="none"><polyline fill="none" stroke="${vals[vals.length-1]>=vals[0]?'#3ddc84':'#ff6b6b'}" stroke-width="2.2" stroke-linejoin="round" points="${vals.map((v,i)=>(i/(vals.length-1)*62+1).toFixed(1)+','+(24-(v-mn)/r*22).toFixed(1)).join(' ')}"/></svg>`};
 
 /* ---------- render: header & tabs ---------- */
-const TITLES={log:'Mes charges',gym:'Ma salle',prog:'Progression',food:'Nutrition',coach:'Coach',social:'Los Santos Social',me:'Mon profil'};
+const TITLES={log:'Mes charges',gym:'Ma salle',prog:'Progression',food:'Nutrition',coach:'Coach',social:'Le Crew de Los Santos',me:'Mon profil'};
 function render(){
   if(!P)return;
   $('#htitle').textContent=TITLES[ui.tab];
@@ -1453,8 +1453,15 @@ function live(x){if(!x||!x.uid)return x;let e=null;
 async function loadFeed(){
   if(ui.feedLoading)return;ui.feedLoading=true;
   try{const r=await Promise.race([FB.social.feed(40),tmo(12000)]);if(r)ui.feed=r;else if(!ui.feed)ui.feedErr=true}catch(e){console.warn(e);ui.feedErr=true;if(!ui.feed)ui.feed=[]}
-  ui.feedLoading=false;if(P&&ui.tab==='social')render();
+  ui.feedLoading=false;if(P&&ui.tab==='social')render();if(!ui.synced){ui.synced=1;syncPosts()}
 }
+let syncT=null;
+function syncPosts(){if(!(FB&&FB.social&&FB.social.mine&&S.user))return;clearTimeout(syncT);
+  syncT=setTimeout(async()=>{try{const ps=profiles(),mine=await FB.social.mine();
+    for(const x of mine){const p=ps.find(q=>String(q.id)===String(x.pid))||(ps.length===1?ps[0]:null);if(!p)continue;
+      const s=summary(p),v={name:s.name,color:s.color,thumb:s.thumb,frame:s.frame,lvl:s.lvl,title:s.title};
+      if(Object.keys(v).some(k=>x[k]!==v[k])){await FB.social.patch(x.id,v);const f=(ui.feed||[]).find(q=>q.id===x.id);if(f)Object.assign(f,v)}}
+    if(P&&ui.tab==='social')render()}catch(e){console.warn(e)}},1500)}
 async function loadCm(id){try{ui.cm[id]=await FB.social.comments(id)}catch(e){ui.cm[id]=[]}if(ui.tab==='social')render()}
 function todayShare(){
   const d=getDay(dk()),L=Object.values(d.lifts||{}).filter(l=>l.s.length),ts=sessById(todayS());
@@ -1764,7 +1771,7 @@ const A={
     P.body=(P.body||[]).filter(x=>x.d!==d);const o={d,w};const wa=num($('#bWa').value),ar=num($('#bA').value);if(wa)o.waist=wa;if(ar)o.arm=ar;P.body.push(o);saveP();render();toast('Pesée enregistrée')},
   delBody:el=>{P.body=P.body.filter(x=>x.d!==el.dataset.d);saveP();render()},
   goal:el=>{P.goal=el.dataset.g;saveP();render()},
-  saveProf:()=>{P.name=$('#pName').value.trim()||P.name;P.age=parseInt($('#pAge').value)||0;P.height=num($('#pH').value)||P.height;P.sex=$('#pSex').value;P.act=num($('#pAct').value)||1.55;P.gym=$('#pGym').value.trim();saveP();render();toast('Profil mis à jour')},
+  saveProf:()=>{setTimeout(syncPosts,600);P.name=$('#pName').value.trim()||P.name;P.age=parseInt($('#pAge').value)||0;P.height=num($('#pH').value)||P.height;P.sex=$('#pSex').value;P.act=num($('#pAct').value)||1.55;P.gym=$('#pGym').value.trim();saveP();render();toast('Profil mis à jour')},
   fday:el=>{const d=pd(ui.fdate);d.setDate(d.getDate()+ +el.dataset.v);if(dk(d)>dk())return;ui.fdate=dk(d);render()},
   water:el=>{const d=getDay(ui.fdate),i=+el.dataset.i;d.water=(d.water||0)===i+1?i:i+1;saveDay(d);render()},
   delMeal:el=>{const d=getDay(ui.fdate);d.meals=d.meals.filter(m=>m.id!==el.dataset.id);saveDay(d);render()},
@@ -1782,7 +1789,7 @@ const A={
   mus:el=>{ui.mus=ui.mus===el.dataset.k?null:el.dataset.k;const y=scrollY;render();scrollTo(0,y)},
   me:()=>{ui.prevTab=ui.tab==='me'?ui.prevTab:ui.tab;ui.tab='me';render();scrollTo(0,0)},
   cropNo:()=>{cropEnd();closeSheet()},
-  cropOk:()=>{if(!crop)return;if(crop.kind==='av'){P.photo=cropOut(192,192);P.thumb=cropOut(64,64);toast('Photo de profil mise à jour')}else{P.banner=cropOut(1080,400,400000);toast('Bannière mise à jour')}cropEnd();closeSheet();saveP();render()},
+  cropOk:()=>{if(!crop)return;setTimeout(syncPosts,600);if(crop.kind==='av'){P.photo=cropOut(192,192);P.thumb=cropOut(64,64);toast('Photo de profil mise à jour')}else{P.banner=cropOut(1080,400,400000);toast('Bannière mise à jour')}cropEnd();closeSheet();saveP();render()},
   copyLink:()=>{const u=location.href.split('#')[0];(navigator.clipboard?navigator.clipboard.writeText(u):Promise.reject()).then(()=>toast('Lien copié : colle-le dans Safari')).catch(()=>prompt('Copie ce lien et ouvre-le dans Safari :',u))},
   pickBan:()=>{const i=$('#banIn');i.value='';i.click()},
   rmBan:()=>{delete P.banner;saveP();render()},
