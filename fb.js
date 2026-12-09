@@ -1,0 +1,103 @@
+// Connexion, base de données et assistant (Firebase)
+const V = '12.19.0', B = 'https://www.gstatic.com/firebasejs/' + V + '/';
+const [App, A, F, AI] = await Promise.all([
+  import(B + 'firebase-app.js'), import(B + 'firebase-auth.js'),
+  import(B + 'firebase-firestore.js'), import(B + 'firebase-ai.js')
+]);
+let auth, db, ai;
+
+export function init(cfg) {
+  const app = App.initializeApp(cfg);
+  auth = A.getAuth(app);
+  try {
+    db = F.initializeFirestore(app, { ignoreUndefinedProperties: true, localCache: F.persistentLocalCache({ tabManager: F.persistentMultipleTabManager() }) });
+  } catch (e) {
+    db = F.initializeFirestore(app, { ignoreUndefinedProperties: true });
+  }
+  ai = AI.getAI(app, { backend: new AI.GoogleAIBackend() });
+}
+
+export const onUser = cb => A.onAuthStateChanged(auth, cb);
+export const signInGoogle = () => A.signInWithPopup(auth, new A.GoogleAuthProvider());
+export const signInEmail = (e, p) => A.signInWithEmailAndPassword(auth, e, p);
+export const signUpEmail = (e, p) => A.createUserWithEmailAndPassword(auth, e, p);
+export const resetPw = e => A.sendPasswordResetEmail(auth, e);
+export const signOut = () => A.signOut(auth);
+
+function coll(path) {
+  const c = F.collection(db, ...path.split('/'));
+  return {
+    doc: id => { const r = F.doc(c, id); return { set: v => F.setDoc(r, v), delete: () => F.deleteDoc(r) }; },
+    get: async () => {
+      const s = await F.getDocs(c);
+      return { docs: s.docs.map(d => ({ id: d.id, data: () => d.data() })), metadata: { fromCache: s.metadata.fromCache } };
+    }
+  };
+}
+export const dbShim = { collection: coll };
+
+const MODELS = ['gemini-flash-latest', 'gemini-2.5-flash'];
+async function gen(req, extra) {
+  let err;
+  for (const m of MODELS) {
+    try { return (await AI.getGenerativeModel(ai, Object.assign({ model: m }, extra || {})).generateContent(req)).response; }
+    catch (e) { err = e; if (!/not found|404|not supported|unsupported|is not/i.test(String(e && e.message))) throw e; }
+  }
+  throw err;
+}
+async function blobPart(b) {
+  const u = new Uint8Array(await b.arrayBuffer()); let s = '';
+  for (let i = 0; i < u.length; i += 0x8000) s += String.fromCharCode.apply(null, u.subarray(i, i + 0x8000));
+  return { inlineData: { mimeType: b.type || 'image/jpeg', data: btoa(s) } };
+}
+const toContents = input => typeof input === 'string'
+  ? [{ role: 'user', parts: [{ text: input }] }]
+  : input.map(m => ({ role: m.role === 'assistant' ? 'model' : 'user', parts: [{ text: String(m.content) }] }));
+function cleanSchema(s) {
+  if (Array.isArray(s)) return s.map(cleanSchema);
+  if (!s || typeof s !== 'object') return s;
+  const o = {};
+  for (const k in s) { if (k === 'enum') continue; o[k] = cleanSchema(s[k]); }
+  if (s.enum && !o.description) o.description = 'Une de : ' + s.enum.join(', ');
+  return o;
+}
+export async function sample(input, opts = {}) {
+  const contents = toContents(input);
+  if (opts.images && opts.images.length) contents[contents.length - 1].parts.push(...await Promise.all(opts.images.map(blobPart)));
+  const tools = opts.tools && opts.tools.length
+    ? [{ functionDeclarations: opts.tools.map(t => ({ name: t.name, description: t.description, parameters: cleanSchema(t.inputSchema || { type: 'object', properties: {} }) })) }]
+    : undefined;
+  for (let i = 0; i < 6; i++) {
+    const req = tools ? { contents, tools } : { contents };
+    const r = await gen(req, opts.json ? { generationConfig: { responseMimeType: 'application/json' } } : undefined);
+    const calls = (r.functionCalls && r.functionCalls()) || [];
+    if (!calls.length) { const text = r.text(); if (opts.onText) opts.onText({ text, delta: text }); return { text, truncated: false }; }
+    contents.push(r.candidates[0].content);
+    const parts = [];
+    for (const c of calls) {
+      const t = opts.tools.find(x => x.name === c.name); let out;
+      try { out = t ? await t.execute(c.args || {}) : { error: 'outil inconnu' }; } catch (e) { out = { error: String((e && e.message) || e) }; }
+      parts.push({ functionResponse: { name: c.name, response: { result: out } } });
+    }
+    contents.push({ role: 'user', parts });
+  }
+  return { text: '…', truncated: true };
+}
+sample.json = async (input, opts = {}) => {
+  const r = await sample(input, Object.assign({}, opts, { json: true }));
+  return JSON.parse(r.text.trim().replace(/^```(?:json)?/, '').replace(/```$/, ''));
+};
+sample.limits = async () => ({ images: true });
+
+// Fil social
+const me = () => auth.currentUser && auth.currentUser.uid;
+const P_ = id => F.doc(db, 'posts', id);
+export const social = {
+  feed: async n => (await F.getDocs(F.query(F.collection(db, 'posts'), F.orderBy('ts', 'desc'), F.limit(n || 40)))).docs.map(d => Object.assign({ id: d.id }, d.data())),
+  post: v => F.addDoc(F.collection(db, 'posts'), Object.assign({}, v, { uid: me(), ts: Date.now(), likes: [], nc: 0 })),
+  del: id => F.deleteDoc(P_(id)),
+  like: (id, on) => F.updateDoc(P_(id), { likes: on ? F.arrayUnion(me()) : F.arrayRemove(me()) }),
+  comments: async id => (await F.getDocs(F.query(F.collection(db, 'posts', id, 'c'), F.orderBy('ts')))).docs.map(d => Object.assign({ id: d.id }, d.data())),
+  comment: async (id, v) => { await F.addDoc(F.collection(db, 'posts', id, 'c'), Object.assign({}, v, { uid: me(), ts: Date.now() })); await F.updateDoc(P_(id), { nc: F.increment(1) }); },
+  delComment: async (id, cid) => { await F.deleteDoc(F.doc(db, 'posts', id, 'c', cid)); await F.updateDoc(P_(id), { nc: F.increment(-1) }); }
+};
