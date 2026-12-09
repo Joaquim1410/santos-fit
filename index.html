@@ -250,6 +250,8 @@ ol.steps li{margin:5px 0}
 .mrow{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}.mrow span{font-size:13px;padding:4px 10px;border-radius:999px;background:var(--card2);border:1px solid var(--line)}
 .sw{position:relative;overflow:hidden;border-radius:12px}.sw>.item{position:relative;z-index:1;background:var(--card);width:100%;transition:transform .22s ease;touch-action:pan-y}
 .sw.drag>.item{transition:none}.pbar{height:10px;border-radius:6px;background:#2a2a33;margin-top:6px;overflow:hidden}.pbar i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.dnav{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:8px;margin:-6px -6px 10px}.dnav span{font-weight:700;font-size:14px;color:#fff;text-align:center}.dnav button{width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.35);color:#fff;font-size:24px;line-height:1;cursor:pointer}.dnav button:disabled{opacity:.3}
+.mission.sl-l{animation:slL .28s ease}.mission.sl-r{animation:slR .28s ease}@keyframes slL{from{transform:translateX(40px);opacity:.3}}@keyframes slR{from{transform:translateX(-40px);opacity:.3}}
 .tdx{display:flex;align-items:center;gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}.tdx:last-child{border-bottom:0}.tdx .t{font-weight:600}.tdx .s{font-size:13px;color:var(--mute)}.tdx.ok .t{color:#3ddc84}.tdx .lnk{background:none;border:0;padding:0;color:var(--mute);text-decoration:underline;text-underline-offset:2px;font:inherit;font-size:13px;cursor:pointer}.tdw{width:64px;padding:8px;text-align:center}
 .swdel{position:absolute;right:0;top:2px;bottom:2px;width:100px;background:#ff3b30;color:#fff;font-weight:700;font-size:15px;border-radius:12px}
 .lift{display:flex;align-items:center;gap:12px}.lift svg{width:46px;height:46px;flex:none}.lift .bar{animation:lift 1.1s ease-in-out infinite}.lift .arm{transform-origin:24px 34px;animation:arm 1.1s ease-in-out infinite}
@@ -659,7 +661,10 @@ function targets(){
 }
 const dayTot=d=>(d.meals||[]).reduce((a,m)=>{a.kcal+=m.kcal;a.p+=m.p;a.c+=m.c;a.f+=m.f;return a},{kcal:0,p:0,c:0,f:0});
 const sessById=id=>P.sessions.find(s=>s.id===id);
-const todayS=()=>{const d=S.docs[dayKey(dk())];return d&&d.sess!==undefined?(d.sess||null):P.week[dow()]};
+const todayS=(D=dk())=>{const d=S.docs[dayKey(D)];return d&&d.sess!==undefined?(d.sess||null):P.week[dow(pd(D))]};
+const addD=(D,n)=>{const x=pd(D);x.setDate(x.getDate()+n);return dk(x)};
+const LD=()=>{const t=dk(),m=addD(t,1),v=ui.lday||t;return v>m?m:v<addD(t,-30)?addD(t,-30):v};
+const dayLbl=D=>{const t=dk(),n=Math.round((pd(D)-pd(t))/864e5);return n===0?"Aujourd'hui":n===-1?'Hier':n===-2?'Avant-hier':n===1?'Demain':pd(D).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase())};
 
 /* ---------- ui primitives ---------- */
 function toastUndo(m){const t=$('#toast');t.innerHTML=esc(m)+' <button data-a="undo" style="color:var(--org);font-weight:700;margin-left:8px;pointer-events:auto">Annuler</button>';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4500)}
@@ -723,11 +728,12 @@ function render(){
 function rLog(){
   const today=dk(),todaySid=todayS();
   if(!ui.sess||!sessById(ui.sess))ui.sess=todaySid||(P.sessions[0]&&P.sessions[0].id);
-  const ts=sessById(todaySid),td=getDay(today);
+  const D=LD(),fut=D>today,ts=sessById(todayS(D)),td=getDay(D),dl=dayLbl(D);
+  const nav=`<div class="dnav"><button data-a="lday" data-d="-1" aria-label="Jour précédent">‹</button><span>${esc(dl)}${D!==today?' · '+esc(dShort(D)):''}</span><button data-a="lday" data-d="1" aria-label="Jour suivant" ${fut?'disabled':''}>›</button></div>`;
   let banner;
   if(ts){const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
-    banner=`<div class="mission"><svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE DU JOUR · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Tout valider d'un coup</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer la séance du jour</button></div>`;}
-  else banner=`<div class="mission" style="background:linear-gradient(160deg,#0f1a3d,#1e3a5f 55%,#2a6f7a)"><svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE DU JOUR</div><div class="n">${P.sessions.length?'Repos prévu':'Pas encore de programme'}</div><div style="font-size:14px;color:#d6e4f0;position:relative">${P.sessions.length?"Tu vas à la salle quand même ? Choisis ta séance, puis valide ce que tu as fait.":"Crée ta première séance plus bas pour pouvoir la valider ici."}</div>${P.sessions.length?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px;position:relative">${P.sessions.map(x=>`<button class="btn sm" style="background:#fff;color:#111;border-color:#fff" data-a="setToday" data-s="${x.id}">${esc(x.code)} · ${esc(x.name)}</button>`).join('')}</div>`:''}</div>`;
+    banner=`<div class="mission" data-swd>${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())} · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length&&!fut?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Tout valider d'un coup</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer de séance</button></div>`;}
+  else banner=`<div class="mission" data-swd style="background:linear-gradient(160deg,#0f1a3d,#1e3a5f 55%,#2a6f7a)">${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())}</div><div class="n">${P.sessions.length?'Repos prévu':'Pas encore de programme'}</div><div style="font-size:14px;color:#d6e4f0;position:relative">${P.sessions.length?(D<today?"Tu as fait une séance ce jour-là ? Choisis-la, puis valide ce que tu as fait.":fut?"Rien de prévu. Tu peux quand même choisir une séance.":"Tu vas à la salle quand même ? Choisis ta séance, puis valide ce que tu as fait."):"Crée ta première séance plus bas pour pouvoir la valider ici."}</div>${P.sessions.length?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px;position:relative">${P.sessions.map(x=>`<button class="btn sm" style="background:#fff;color:#111;border-color:#fff" data-a="setToday" data-s="${x.id}">${esc(x.code)} · ${esc(x.name)}</button>`).join('')}</div>`:''}</div>`;
   const s=sessById(ui.sess);
   const all=days(),now=Date.now(),wk=all.filter(d=>now-pd(d.date)<7*864e5);
   const nS=wk.filter(d=>Object.values(d.lifts||{}).some(l=>l.s.length)).length;
@@ -738,7 +744,7 @@ function rLog(){
     const cur=last?last.best:e.w;const dlt=last&&prev?last.best-prev.best:0;
     const doneToday=last&&last.date===today;
     return`<div class="sw"><button class="swdel" data-a="swDel" data-id="${e.id}" data-s="${s.id}" tabindex="-1">Supprimer</button><button class="item" data-a="ex" data-id="${e.id}">${doneToday?`<span class="ck">${ICK}</span>`:''}<div class="grow"><div class="t">${esc(exName(e))}</div><div class="s">${esc(e.sets)} × ${esc(e.reps)}${e.rest?' · repos '+restTxt(e.rest):''}</div></div>${spark(h.slice(-8).map(x=>x.best))}<div style="text-align:right"><div class="hud num" style="font-size:22px">${cur?f1(cur)+' kg':'—'}</div>${dlt?`<div class="num ${dlt>0?'up':'dn'}" style="font-size:12px;font-weight:700">${dlt>0?'▲ +':'▼ '}${f1(dlt)} kg</div>`:''}</div></button></div>`}).join(''):'';
-  if(ts)banner+=todayCard(ts,td);
+  if(ts)banner+=todayCard(ts,td,D);
   return banner+`<div class="grid3"><div class="stat"><div class="v num">${nS}</div><div class="l">Séances, 7 jours</div></div><div class="stat"><div class="v num">${ton>=1000?f1(ton/1000)+' t':f0(ton)+' kg'}</div><div class="l">Tonnage, 7 jours</div></div><div class="stat"><div class="v num" style="color:var(--gold)">${recs}</div><div class="l">Records, 30 jours</div></div></div>
 ${P.sessions.length?'':`<div class="card" style="text-align:center;padding:22px 16px"><div class="hud" style="font-size:24px">CRÉE TON PROGRAMME</div><div class="mute" style="margin:6px 0 14px;font-size:14px">Ajoute tes séances et tes exercices. Le coach peut aussi t'aider : « crée-moi une séance pecs ».</div><button class="btn pri wide" data-a="newSess">Créer ma première séance</button></div>`}
 <div class="sec" ${P.sessions.length?'':'hidden'}>Séances</div>
@@ -764,24 +770,24 @@ function parseBonus(text){
     out.push({id,sets})});
   return{out,unk};
 }
-function planOf(e){const h=hist(exKey(e)).filter(x=>x.date<dk()),last=h[h.length-1];return{sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}}
-function todayCard(ts,td){const rows=ts.ex.map(e=>{const k=exKey(e),x=td.lifts[k],dn=x&&x.s.length,pl=planOf(e);
-    if(dn){const w=Math.max(...x.s.map(y=>y.w));return`<div class="tdx ok"><span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s num">${x.s.length} série${x.s.length>1?'s':''} · ${x.s.map(y=>y.r).join('-')} reps${w?' · '+f1(w)+' kg':''}</div></div><button class="btn sm" data-a="ex" data-id="${e.id}">Modifier</button></div>`}
-    return`<div class="tdx"><div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><button class="s lnk" data-a="ex" data-id="${e.id}">${pl.sets} × ${pl.r} reps · détailler</button></div><input class="tdw" id="tw-${e.id}" inputmode="decimal" value="${pl.w?String(pl.w).replace('.',','):''}" placeholder="0" aria-label="Charge pour ${esc(exName(e))}"><span class="mute" style="font-size:13px">kg</span><button class="btn sm pri" data-a="exOk" data-id="${e.id}">Valider</button></div>`}).join('');
+function planOf(e,D=dk()){const h=hist(exKey(e)).filter(x=>x.date<D),last=h[h.length-1];return{sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}}
+function todayCard(ts,td,D=dk()){const fut=D>dk();const rows=ts.ex.map(e=>{const k=exKey(e),x=td.lifts[k],dn=x&&x.s.length,pl=planOf(e,D);
+    if(dn){const w=Math.max(...x.s.map(y=>y.w));return`<div class="tdx ok"><span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s num">${x.s.length} série${x.s.length>1?'s':''} · ${x.s.map(y=>y.r).join('-')} reps${w?' · '+f1(w)+' kg':''}</div></div><button class="btn sm" data-a="exD" data-id="${e.id}">Modifier</button></div>`}
+    return`<div class="tdx"><div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><button class="s lnk" data-a="exD" data-id="${e.id}" ${fut?"disabled":""}>${pl.sets} × ${pl.r} reps · détailler</button></div><input class="tdw" id="tw-${e.id}" inputmode="decimal" value="${pl.w?String(pl.w).replace('.',','):''}" placeholder="0" aria-label="Charge pour ${esc(exName(e))}" ${fut?"disabled":""}><span class="mute" style="font-size:13px">kg</span><button class="btn sm pri" data-a="exOk" data-id="${e.id}" ${fut?"disabled":""}>Valider</button></div>`}).join('');
   const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
   return`<div class="card list tdl" style="padding:2px 14px">${rows||'<div class="empty">Aucun exercice dans cette séance.</div>'}</div>`+
-    (td.fin?`<div class="card row" style="justify-content:space-between;border-color:#3ddc84"><div><b style="color:#3ddc84">Séance terminée</b><div class="mute" style="font-size:13px">${done} / ${ts.ex.length} exercices faits</div></div><button class="btn sm" data-a="unfinish">Rouvrir</button></div>`
+    (fut?`<div class="mute" style="text-align:center;font-size:14px;margin:-4px 0 14px">C'est demain : tu valideras le jour même.</div>`:td.fin?`<div class="card row" style="justify-content:space-between;border-color:#3ddc84"><div><b style="color:#3ddc84">Séance terminée</b><div class="mute" style="font-size:13px">${done} / ${ts.ex.length} exercices faits</div></div><button class="btn sm" data-a="unfinish">Rouvrir</button></div>`
       :`<button class="btn pri wide" style="margin-bottom:14px" data-a="finish">Séance terminée</button>`)}
-function finishDay(){const ts=sessById(todayS()),td=getDay(dk());const ks=Object.keys(td.lifts||{}).filter(k=>td.lifts[k].s.length);if(!ks.length)return null;
+function finishDay(D=dk()){const ts=sessById(todayS(D)),td=getDay(D);const ks=Object.keys(td.lifts||{}).filter(k=>td.lifts[k].s.length);if(!ks.length)return null;
   td.fin=Date.now();saveDay(td);const ton=ks.reduce((a,k)=>a+td.lifts[k].s.reduce((b,y)=>b+y.w*y.r,0),0),sets=ks.reduce((a,k)=>a+td.lifts[k].s.length,0);
   const done=ts?ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length:ks.length,tot=ts?ts.ex.length:ks.length;
   return{done,tot,sets,ton,miss:ts?ts.ex.filter(e=>!(td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length)).map(exName):[]}}
 function quickSheet(){
-  const ts=sessById(todayS());if(!ts)return;const td=getDay(dk());
-  const L=ts.ex.filter(e=>!(td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length)).map(e=>{const h=hist(exKey(e)).filter(x=>x.date<dk()),last=h[h.length-1];
+  const D=LD(),ts=sessById(todayS(D));if(!ts)return;const td=getDay(D);
+  const L=ts.ex.filter(e=>!(td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length)).map(e=>{const h=hist(exKey(e)).filter(x=>x.date<D),last=h[h.length-1];
     return{id:e.id,n:exName(e),sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}});
   sheetCtx={quick:L};
-  sheet(head('Valider ma séance',esc(ts.name)+' · décoche ce que tu n\'as pas fait, corrige si besoin')+`<div class="card list" style="padding:2px 14px">${L.map((x,i)=>`<div class="item" style="flex-wrap:wrap;gap:8px"><label class="row grow" style="gap:10px"><input type="checkbox" id="qc${i}" checked style="width:22px;height:22px;flex:none"><span class="t">${esc(x.n)}</span></label>
+  sheet(head('Valider ma séance',esc(dayLbl(D))+' · '+esc(ts.name)+' · décoche ce que tu n\'as pas fait, corrige si besoin')+`<div class="card list" style="padding:2px 14px">${L.map((x,i)=>`<div class="item" style="flex-wrap:wrap;gap:8px"><label class="row grow" style="gap:10px"><input type="checkbox" id="qc${i}" checked style="width:22px;height:22px;flex:none"><span class="t">${esc(x.n)}</span></label>
     <div class="row" style="gap:6px;width:100%"><input id="qs${i}" inputmode="numeric" value="${x.sets}" aria-label="Séries" style="width:56px"><span class="mute">×</span><input id="qr${i}" inputmode="numeric" value="${x.r}" aria-label="Répétitions" style="width:60px"><span class="mute">à</span><input id="qw${i}" inputmode="decimal" value="${x.w?String(x.w).replace('.',','):''}" placeholder="0" aria-label="Charge" style="width:72px"><span class="mute">kg</span></div></div>`).join('')}</div>
   <button class="btn" style="width:100%;margin-top:12px" data-a="quickSave">Tout valider</button>`);
 }
@@ -1707,15 +1713,17 @@ const A={
   exportData:()=>{try{const b=new Blob([JSON.stringify(S.docs)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='santos-fit-'+dk()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Sauvegarde téléchargée')}catch(e){toast('Téléchargement impossible ici')}},
   importData:()=>{const i=$('#impIn');i.value='';i.click()},
   quickAll:()=>quickSheet(),
-  exOk:el=>{const f=findEx(el.dataset.id);if(!f)return;const{e}=f,k=exKey(e),pl=planOf(e),inp=$('#tw-'+e.id),w=inp?num(inp.value):pl.w;
-    const d=getDay(dk()),pb=Math.max(0,...hist(k).filter(y=>y.date<dk()).map(y=>y.best)),had=hist(k).some(y=>y.date<dk());
+  exD:el=>{sheetCtx={ex:el.dataset.id,date:LD()};exSheet(el.dataset.id)},
+  lday:el=>{const D=LD(),n=addD(D,+el.dataset.d);if(n>addD(dk(),1)||n<addD(dk(),-30))return;ui.lday=n;const y=scrollY;render();scrollTo(0,y);const m=$('.mission[data-swd]');if(m){m.classList.remove('sl-l','sl-r');void m.offsetWidth;m.classList.add(+el.dataset.d>0?'sl-l':'sl-r')}},
+  exOk:el=>{const f=findEx(el.dataset.id);if(!f)return;const{e}=f,k=exKey(e),D=LD(),pl=planOf(e,D),inp=$('#tw-'+e.id),w=inp?num(inp.value):pl.w;
+    const d=getDay(D),pb=Math.max(0,...hist(k).filter(y=>y.date<D).map(y=>y.best)),had=hist(k).some(y=>y.date<D);
     d.lifts[k]={n:exName(e),s:Array.from({length:Math.max(1,pl.sets)},()=>({w,r:pl.r}))};saveDay(d);const y=scrollY;render();scrollTo(0,y);
     if(had&&w>pb)gta('Nouveau record',`${exName(e)} : ${f1(w)} kg · +${f1(w-pb)} kg`);else toast(`${exName(e)} validé : ${pl.sets} × ${pl.r}${w?' à '+f1(w)+' kg':''}`)},
-  finish:()=>{const r=finishDay();if(!r){toast("Valide au moins un exercice avant de terminer");return}render();scrollTo(0,0);
+  finish:()=>{const r=finishDay(LD());if(!r){toast("Valide au moins un exercice avant de terminer");return}render();scrollTo(0,0);
     gta('Séance terminée',`${r.done} / ${r.tot} exos · ${r.sets} séries${r.ton?' · '+(r.ton>=1000?f1(r.ton/1000)+' t':f0(r.ton)+' kg')+' soulevés':''}`)},
-  unfinish:()=>{const d=getDay(dk());delete d.fin;saveDay(d);render()},
-  quickSave:()=>{const d=getDay(dk()),ts=sessById(todayS());let n=0,pr=null;(sheetCtx.quick||[]).forEach((x,i)=>{if(!$('#qc'+i).checked)return;const f=findEx(x.id);if(!f)return;const k=exKey(f.e),ns=Math.min(12,parseInt($('#qs'+i).value)||0),r=parseInt($('#qr'+i).value)||0,w=num($('#qw'+i).value);if(!ns||!r)return;
-      const pb=Math.max(0,...hist(k).filter(y=>y.date<dk()).map(y=>y.best));if(w>pb&&pb>0&&!pr)pr=[x.n,w,w-pb];
+  unfinish:()=>{const d=getDay(LD());delete d.fin;saveDay(d);render()},
+  quickSave:()=>{const D=LD(),d=getDay(D),ts=sessById(todayS(D));let n=0,pr=null;(sheetCtx.quick||[]).forEach((x,i)=>{if(!$('#qc'+i).checked)return;const f=findEx(x.id);if(!f)return;const k=exKey(f.e),ns=Math.min(12,parseInt($('#qs'+i).value)||0),r=parseInt($('#qr'+i).value)||0,w=num($('#qw'+i).value);if(!ns||!r)return;
+      const pb=Math.max(0,...hist(k).filter(y=>y.date<D).map(y=>y.best));if(w>pb&&pb>0&&!pr)pr=[x.n,w,w-pb];
       d.lifts[k]=d.lifts[k]||{n:x.n,s:[]};for(let j=0;j<ns;j++)d.lifts[k].s.push({w,r});n++});
     if(!n){toast('Rien à valider');return}saveDay(d);closeSheet();render();
     if(pr)gta('Nouveau record',`${pr[0]} : ${f1(pr[1])} kg · +${f1(pr[2])} kg`);else if(ts&&ts.ex.every(x=>d.lifts[exKey(x)]&&d.lifts[exKey(x)].s.length))gta('Mission accomplie',`${ts.name} terminée. Respect +`);else toast(n+' exercice'+(n>1?'s':'')+' validé'+(n>1?'s':''))},
@@ -1727,8 +1735,8 @@ const A={
   refreshBoard:()=>{ui.board=null;render()},
   pickAv:()=>{const i=$('#avIn');i.value='';i.click()},
   rmAv:()=>{delete P.photo;delete P.thumb;saveP();render()},
-  chgToday:()=>{const i=dow();sheet(head("Séance d'aujourd'hui",DAYS[i]+' : fais la séance que tu veux')+P.sessions.map(s=>`<button class="pcard" style="margin-bottom:10px" data-a="setToday" data-s="${s.id}"><div class="pav" style="background:var(--sun);width:44px;height:44px;font-size:18px">${esc(s.code)}</div><div class="t">${esc(s.name)}</div></button>`).join('')+`<button class="pcard" style="margin-bottom:10px" data-a="setToday" data-s=""><div class="pav" style="background:#2a2a36;color:#fff;width:44px;height:44px;font-size:14px">Zz</div><div class="t">Repos</div></button><label class="row" style="gap:10px;padding:8px 2px;font-size:15px"><input type="checkbox" id="chgAll" style="width:22px;height:22px;flex:none"> Garder ce choix tous les ${DAYS[i].toLowerCase()}s</label>`)},
-  setToday:el=>{const sid=el.dataset.s||'',d=getDay(dk());d.sess=sid;saveDay(d);const all=$('#chgAll');if(all&&all.checked){P.week[dow()]=sid||null;saveP()}if(sid)ui.sess=sid;closeSheet();render();const ss=sessById(sid);if(ss)gta('Nouvelle mission',ss.name+" aujourd'hui");else toast('Repos aujourd\'hui')},
+  chgToday:()=>{const D=LD(),i=dow(pd(D));sheet(head('Séance · '+dayLbl(D),DAYS[i]+' : choisis la séance faite ou prévue')+P.sessions.map(s=>`<button class="pcard" style="margin-bottom:10px" data-a="setToday" data-s="${s.id}"><div class="pav" style="background:var(--sun);width:44px;height:44px;font-size:18px">${esc(s.code)}</div><div class="t">${esc(s.name)}</div></button>`).join('')+`<button class="pcard" style="margin-bottom:10px" data-a="setToday" data-s=""><div class="pav" style="background:#2a2a36;color:#fff;width:44px;height:44px;font-size:14px">Zz</div><div class="t">Repos</div></button><label class="row" style="gap:10px;padding:8px 2px;font-size:15px"><input type="checkbox" id="chgAll" style="width:22px;height:22px;flex:none"> Garder ce choix tous les ${DAYS[i].toLowerCase()}s</label>`)},
+  setToday:el=>{const sid=el.dataset.s||'',D=LD(),d=getDay(D);d.sess=sid;saveDay(d);const all=$('#chgAll');if(all&&all.checked){P.week[dow(pd(D))]=sid||null;saveP()}if(sid)ui.sess=sid;closeSheet();render();const ss=sessById(sid);if(ss)gta('Nouvelle mission',ss.name+' · '+dayLbl(D).toLowerCase());else toast('Repos · '+dayLbl(D).toLowerCase())},
   gseg:el=>{ui.gseg=el.dataset.k;render()},
   pseg:el=>{ui.pseg=el.dataset.k;render()},
   busy:el=>{closeSheet();ui.tab='gym';ui.gseg='alt';ui.altEx=el.dataset.id;render();scrollTo(0,0)},
@@ -1788,6 +1796,9 @@ document.addEventListener('change',e=>{const t=e.target;
 });
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 
+(()=>{let x0=null,y0=0;
+  addEventListener('touchstart',e=>{const m=e.target.closest('.mission[data-swd],.tdl');if(!m||e.touches.length>1||e.target.closest('input,textarea')){x0=null;return}x0=e.touches[0].clientX;y0=e.touches[0].clientY},{passive:true});
+  addEventListener('touchend',e=>{if(x0===null)return;const t=e.changedTouches[0],dx=t.clientX-x0,dy=t.clientY-y0;x0=null;if(Math.abs(dx)>60&&Math.abs(dx)>Math.abs(dy)*1.5){const b=document.createElement('button');b.dataset.d=dx<0?1:-1;A.lday(b)}},{passive:true})})();
 /* ---------- boot ---------- */
 if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.protocol==='https:'){try{const had=!!navigator.serviceWorker.controller;let rl=false;
   navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
