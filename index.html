@@ -889,7 +889,7 @@ function readSessForm(){
 
 /* ---------- tab: progrès ---------- */
 const TIERS=['Bronze','Argent','Or','Platine','Élite','Champion','Champion suprême','Unreal'];
-const RANKS=['Abonné fantôme','Touriste du dimanche',"Il revient, c'est déjà ça",
+const RANKS=['Biceps en mode avion','Touriste du dimanche',"Il revient, c'est déjà ça",
   'Habitué du vestiaire','Ça commence à se voir','T-shirt qui serre',
   'Squatteur de banc','Pump permanent','Bête de salle',
   'Veines apparentes','Gabarit de videur',"Celui qu'on regarde",
@@ -1786,7 +1786,9 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden)closeSheet()});
 
 /* ---------- boot ---------- */
-if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.protocol==='https:'){try{navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}}
+if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.protocol==='https:'){try{const had=!!navigator.serviceWorker.controller;let rl=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!rl){rl=true;location.reload()}});
+  navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{const up=()=>r.update().catch(()=>{});up();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')up()})}).catch(()=>{})}catch(e){}}
 (async()=>{
   const t0=performance.now();let ready=false;
   const anim=()=>{const p=Math.min((performance.now()-t0)/2000,1),v=ready?p:Math.min(p,.99);$('#loadPct').textContent=Math.round(v*100)+'%';$('#lbarI').style.width=(v*100).toFixed(1)+'%';if(p>=1&&!ready)$('#loadTxt').textContent='CONNEXION';if(!(p>=1&&ready))requestAnimationFrame(anim)};
