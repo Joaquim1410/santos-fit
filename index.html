@@ -353,6 +353,11 @@ ol.steps li{margin:5px 0}
 .movc{display:flex;gap:12px;align-items:center;margin:10px 0 4px;padding:10px;border-radius:16px;background:var(--card2);border:1px solid var(--line)}.movsvg{width:46%;max-width:180px;flex:none;aspect-ratio:260/205;background:var(--card);border-radius:12px}.movt{min-width:0;font-size:14px}
 .bub .movc{background:rgba(0,0,0,.2)}
 @media (prefers-reduced-motion:reduce){.movsvg{opacity:.95}}
+.exth{position:relative;width:46px;height:46px;flex:none;border-radius:12px;background:#f4f4f7;overflow:hidden;border:1px solid var(--line)}.exth svg{width:100%;height:100%;--ink:#1d1d27;--line:#d8d8e0}.exth span{position:absolute;right:2px;bottom:1px;font-size:10px;color:#ff1f3d}
+.exthw{position:absolute;left:4px;top:50%;transform:translateY(-50%);z-index:2}.exthw+.item{padding-left:58px}
+.vplayer{position:relative;border-radius:18px;background:#0b0b10;border:1px solid var(--line);padding:10px;margin-top:4px}.vplayer .movsvg.big{width:100%;max-width:none;display:block;background:#f4f4f7;--ink:#1d1d27;--line:#d8d8e0;--org:#ff1f3d}.vbadge{position:absolute;left:18px;top:16px;z-index:1;font:700 10.5px/1 Inter,sans-serif;letter-spacing:.08em;color:#fff;background:#ff1f3d;padding:4px 7px;border-radius:6px}
+.vctl{display:flex;gap:8px;align-items:center;margin-top:10px;flex-wrap:wrap}.vctl .chip{min-height:34px}
+.body2.white svg{filter:drop-shadow(0 2px 6px rgba(0,0,0,.25))}
 .post.auto{border-color:var(--gold);background:linear-gradient(160deg,rgba(255,210,63,.12),var(--card) 55%)}
 .rkt{border:1px solid var(--line);border-radius:18px;padding:12px 14px;margin-bottom:10px;background:var(--card)}.rkt.cur{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold) inset}.rkl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line);font-size:15px}.rkl.lock{opacity:.55}.rkl.here{font-weight:700}.emb.sm{width:44px;height:44px;margin:0}.emb.sm i{inset:5px}.emb.sm b{font-size:16px}
 .pr{border-bottom:1px solid var(--line)}.pr:last-child{border-bottom:0}.prh{display:block;width:100%;text-align:left;background:none;border:0;color:inherit;font:inherit;padding:12px 0 12px;cursor:pointer}.prh .chev{color:var(--mute);transition:transform .35s ease}.pr.open .chev{transform:rotate(180deg)}
@@ -703,7 +708,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=52; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=53; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -853,7 +858,7 @@ function rLog(){
   const rows=s?s.ex.map(e=>{const k=exKey(e),h=hist(k),last=h[h.length-1],prev=h[h.length-2];
     const cur=last?last.best:e.w;const dlt=last&&prev?last.best-prev.best:0;
     const doneToday=last&&last.date===today;
-    return`<div class="sw"><button class="swdel" data-a="swDel" data-id="${e.id}" data-s="${s.id}" tabindex="-1">Supprimer</button><button class="item" data-a="ex" data-id="${e.id}">${doneToday?`<span class="ck">${ICK}</span>`:''}<div class="grow"><div class="t">${esc(exName(e))}</div><div class="s">${esc(e.sets)} × ${esc(e.reps)}${e.rest?' · repos '+restTxt(e.rest):''}</div></div>${spark(h.slice(-8).map(x=>x.best))}<div style="text-align:right"><div class="hud num" style="font-size:22px">${cur?f1(cur)+' kg':'—'}</div>${dlt?`<div class="num ${dlt>0?'up':'dn'}" style="font-size:12px;font-weight:700">${dlt>0?'▲ +':'▼ '}${f1(dlt)} kg</div>`:''}</div></button></div>`}).join(''):'';
+    return`<div class="sw"><button class="swdel" data-a="swDel" data-id="${e.id}" data-s="${s.id}" tabindex="-1">Supprimer</button>${exTh(e)?`<span class="exthw">${exTh(e)}</span>`:''}<button class="item" data-a="ex" data-id="${e.id}">${doneToday?`<span class="ck">${ICK}</span>`:''}<div class="grow"><div class="t">${esc(exName(e))}</div><div class="s">${esc(e.sets)} × ${esc(e.reps)}${e.rest?' · repos '+restTxt(e.rest):''}</div></div>${spark(h.slice(-8).map(x=>x.best))}<div style="text-align:right"><div class="hud num" style="font-size:22px">${cur?f1(cur)+' kg':'—'}</div>${dlt?`<div class="num ${dlt>0?'up':'dn'}" style="font-size:12px;font-weight:700">${dlt>0?'▲ +':'▼ '}${f1(dlt)} kg</div>`:''}</div></button></div>`}).join(''):'';
   if(ts)banner+=todayCard(ts,td,D);else if(!fut&&P.sessions.length)banner+=bonusBlock(D,null,td);
   return banner+`<div class="grid3"><div class="stat"><div class="v num">${nS}</div><div class="l">Séances, 7 jours</div></div><div class="stat"><div class="v num">${ton>=1000?f1(ton/1000)+' t':f0(ton)+' kg'}</div><div class="l">Tonnage, 7 jours</div></div><div class="stat"><div class="v num" style="color:var(--gold)">${recs}</div><div class="l">Records, 30 jours</div></div></div>
 ${P.sessions.length?'':`<div class="card" style="text-align:center;padding:22px 16px"><div class="hud" style="font-size:24px">CRÉE TON PROGRAMME</div><div class="mute" style="margin:6px 0 14px;font-size:14px">Ajoute tes séances et tes exercices. Le coach peut aussi t'aider : « crée-moi une séance pecs ».</div><button class="btn pri wide" data-a="newSess">Créer ma première séance</button></div>`}
@@ -910,9 +915,9 @@ function bonusBlock(D,ts,td){const sk=new Set(ts?ts.ex.map(exKey):[]),bk=Object.
 function planOf(e,D=dk()){const h=hist(exKey(e)).filter(x=>x.date<D),last=h[h.length-1];return{sets:last?last.s.length||e.sets:e.sets,r:last&&last.s[0]?last.s[0].r:parseInt(e.reps)||10,w:last?last.best:(e.w||0)}}
 function todayCard(ts,td,D=dk()){const fut=D>dk();const rows=ts.ex.map(e=>{const k=exKey(e),x=td.lifts[k],dn=x&&x.s.length,pl=planOf(e,D);
     if(isCardio(e)){return dn?`<div class="tdx ok"><span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s num">${x.s.map(setLbl).join(' + ')}</div></div><button class="btn sm" data-a="exD" data-id="${e.id}">Modifier</button></div>`
-      :`<div class="tdx"><div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><div class="s">Cardio · ${esc(e.reps)}</div></div><button class="btn sm pri" data-a="exD" data-id="${e.id}" ${fut?"disabled":""}>Noter le cardio</button></div>`}
-    if(dn){const w=Math.max(...x.s.map(y=>y.w));return`<div class="tdx ok"><span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s num">${x.s.length} série${x.s.length>1?'s':''} · ${x.s.map(y=>y.r).join('-')} reps${w?' · '+f1(w)+' kg':''}</div></div><button class="btn sm" data-a="exD" data-id="${e.id}">Modifier</button></div>`}
-    return`<div class="tdx"><div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><button class="s lnk" data-a="exD" data-id="${e.id}" ${fut?"disabled":""}>${pl.sets} × ${pl.r} reps · détailler</button></div><input class="tdw" id="tw-${e.id}" inputmode="decimal" value="${pl.w?String(pl.w).replace('.',','):''}" placeholder="0" aria-label="Charge pour ${esc(exName(e))}" ${fut?"disabled":""}><span class="mute" style="font-size:13px">kg</span><button class="btn sm pri" data-a="exOk" data-id="${e.id}" ${fut?"disabled":""}>Valider</button></div>`}).join('');
+      :`<div class="tdx">${exTh(e)}<div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><div class="s">Cardio · ${esc(e.reps)}</div></div><button class="btn sm pri" data-a="exD" data-id="${e.id}" ${fut?"disabled":""}>Noter le cardio</button></div>`}
+    if(dn){const w=Math.max(...x.s.map(y=>y.w));return`<div class="tdx ok">${exTh(e)}<span class="ck">${ICK}</span><div class="grow"><div class="t">${esc(exName(e))}</div><div class="s num">${x.s.length} série${x.s.length>1?'s':''} · ${x.s.map(y=>y.r).join('-')} reps${w?' · '+f1(w)+' kg':''}</div></div><button class="btn sm" data-a="exD" data-id="${e.id}">Modifier</button></div>`}
+    return`<div class="tdx">${exTh(e)}<div class="grow" style="min-width:0"><div class="t">${esc(exName(e))}</div><button class="s lnk" data-a="exD" data-id="${e.id}" ${fut?"disabled":""}>${pl.sets} × ${pl.r} reps · détailler</button></div><input class="tdw" id="tw-${e.id}" inputmode="decimal" value="${pl.w?String(pl.w).replace('.',','):''}" placeholder="0" aria-label="Charge pour ${esc(exName(e))}" ${fut?"disabled":""}><span class="mute" style="font-size:13px">kg</span><button class="btn sm pri" data-a="exOk" data-id="${e.id}" ${fut?"disabled":""}>Valider</button></div>`}).join('');
   const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
   return`<div class="card list tdl" style="padding:2px 14px">${rows||'<div class="empty">Aucun exercice dans cette séance.</div>'}</div>`+(fut?'':bonusBlock(D,ts,td))+
     (fut?`<div class="mute" style="text-align:center;font-size:14px;margin:-4px 0 14px">C'est demain : tu valideras le jour même.</div>`:td.fin?`<div class="card row" style="justify-content:space-between;border-color:#3ddc84"><div><b style="color:#3ddc84">Séance terminée</b><div class="mute" style="font-size:13px">${done} / ${ts.ex.length} exercices faits</div></div><button class="btn sm" data-a="unfinish">Rouvrir</button></div>`
@@ -1060,6 +1065,7 @@ function mvPose(m,q){const A=m.A,B=m.B,L=(k,d)=>{const a=A[k]??d,b=B[k]??a;retur
   if(m.root==='f'){F=[m.F[0],L('fy',m.F[1])];K=mvAdd(F,MV_L.s,L('sa',180));H=mvAdd(K,MV_L.t,L('ta',180))}
   else{H=[L('hx',m.H[0]),L('hy',m.H[1])];K=mvAdd(H,MV_L.t,L('th',0));F=mvAdd(K,MV_L.s,L('sh',0));if(A.th2!==undefined){K2=mvAdd(H,MV_L.t,L('th2',0));F2=mvAdd(K2,MV_L.s,L('sh2',0))}}
   const tb=L('tb',180);S=mvAdd(H,lb,tb);const C=mvAdd(S,13,tb),E=mvAdd(S,MV_L.a,L('aa',0)),W=mvAdd(E,MV_L.f,L('fa',0));return{F,K,H,S,C,E,W,K2,F2}}
+const exTh=e=>{const id=e.lib,k=id&&MOVE_OF[id];return k?`<button class="exth" data-a="exVid" data-id="${id}" aria-label="Vidéo du mouvement"><svg viewBox="0 0 260 205" data-movs="${k}"></svg><span>▶</span></button>`:''};
 function mvSvg(id,key){const m=MOVES[key];if(!m)return'';return`<svg class="movsvg" viewBox="0 0 260 205" data-mov="${key}" role="img" aria-label="Animation : ${m.n}"></svg>`}
 function mvDraw(svg,q){const m=MOVES[svg.dataset.mov];if(!m)return;const p=mvPose(m,q),hl=new Set(m.hl),c=k=>hl.has(k)?'var(--org)':'var(--ink)',ln=(a,b,w,col)=>`<line x1="${a[0].toFixed(1)}" y1="${a[1].toFixed(1)}" x2="${b[0].toFixed(1)}" y2="${b[1].toFixed(1)}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/>`;
   let pr='';const P=new Set(m.prop);
@@ -1080,13 +1086,23 @@ function mvDraw(svg,q){const m=MOVES[svg.dataset.mov];if(!m)return;const p=mvPos
   if(P.has('db'))it+=`<rect x="${p.W[0]-9}" y="${p.W[1]-4}" width="18" height="8" rx="3" fill="#9b9bab"/>`;
   const legs=(p.K2?ln(p.H,p.K2,10,'#6b6b7b')+ln(p.K2,p.F2,9,'#6b6b7b'):'')+ln(p.H,p.K,10,c('th'))+ln(p.K,p.F,9,c('sh'))+ln(p.F,[p.F[0]+(m.root==='f'&&m.A.sa<0?-10:10),p.F[1]],6,c('sh'));
   svg.innerHTML=`<line x1="10" y1="190.5" x2="250" y2="190.5" stroke="var(--line)" stroke-width="2"/>${pr}${legs}${ln(p.H,p.S,13,c('tb'))}<circle cx="${p.C[0].toFixed(1)}" cy="${p.C[1].toFixed(1)}" r="10" fill="var(--ink)"/>${ln(p.S,p.E,8,c('ua'))}${ln(p.E,p.W,7,c('ua'))}${it}`}
-let mvRaf=null;function mvLoop(){const svgs=document.querySelectorAll('svg[data-mov]');if(!svgs.length){mvRaf=null;return}const t=performance.now()/1000,T=3.6,ph=(t%T)/T;
+let mvRaf=null,mvLast=0;function mvLoop(){const svgs=document.querySelectorAll('svg[data-mov]');if(!svgs.length){mvRaf=null;return}const now=performance.now()/1000,dt=mvLast?Math.min(.1,now-mvLast):0;mvLast=now;if(!mvPaused)mvAcc+=dt*mvSpeed;const t=mvAcc,T=3.6,ph=(t%T)/T;
   const e=x=>x<.5?2*x*x:1-Math.pow(-2*x+2,2)/2;const q=ph<.3?e(ph/.3):ph<.4?1:ph<.9?1-e((ph-.4)/.5):0;
   svgs.forEach(s=>{if(s.getBoundingClientRect().bottom>0&&s.getBoundingClientRect().top<innerHeight)mvDraw(s,q)});mvRaf=requestAnimationFrame(mvLoop)}
-function mvStart(){if(!mvRaf&&document.querySelector('svg[data-mov]'))mvRaf=requestAnimationFrame(mvLoop)}
+function mvThumbs(){document.querySelectorAll('svg[data-movs]').forEach(s=>{if(!s.dataset.done){s.dataset.mov=s.dataset.movs;mvDraw(s,.6);delete s.dataset.mov;s.dataset.done=1}})}
+function mvStart(){mvThumbs();if(!mvRaf&&document.querySelector('svg[data-mov]'))mvRaf=requestAnimationFrame(mvLoop)}
 
+function exMus(id){const zn=ZONE[id],pr=MZ[zn],sec=new Set();const sc=Object.assign({},SECM[zn]||{},SECK[id]||{});for(const m in sc)if(sc[m]>=.5&&m!==pr)sec.add(m);return{pr,sec}}
+let mvSpeed=1,mvPaused=false,mvT0=0,mvAcc=0;
+function vidSheet(id){const k=MOVE_OF[id],x=LB[id];if(!k||!x)return;const {pr,sec}=exMus(id),col=m=>m===pr?'#ff1f3d':sec.has(m)?'#ff8f8f':'#f4f4f7';
+  const B=bodySvgs(col,'#f4f4f7','stroke="#a3a3b2" stroke-width="1" stroke-linejoin="round"');mvPaused=false;
+  sheet(head(esc(x.n),esc(x.eq))+`<div class="vplayer"><div class="vbadge">▶ VIDÉO DU MOUVEMENT</div>${mvSvg(id,k).replace('class="movsvg"','class="movsvg big"')}
+   <div class="vctl"><button class="btn sm" data-a="vidPlay" id="vidPlay">⏸ Pause</button>${[[.5,'0,5×'],[1,'1×'],[1.5,'1,5×']].map(([v,l])=>`<button class="chip ${mvSpeed===v?'on':''}" data-a="vidSpeed" data-v="${v}">${l}</button>`).join('')}</div></div>
+  <div class="sec" style="margin:14px 2px 8px">Muscles travaillés</div><div class="card"><div class="body2 white"><div>${B.front}<div class="lbl">Face</div></div><div>${B.back}<div class="lbl">Dos</div></div></div>
+   <div class="mleg"><span><i style="background:#ff1f3d"></i>Principal : ${esc(pr&&MUS[pr]?MUS[pr][0]:x.m.join(', '))}</span>${sec.size?`<span><i style="background:#ff8f8f"></i>Aussi : ${esc([...sec].map(m=>MUS[m][0]).join(', '))}</span>`:''}</div></div>
+  <div class="card" style="font-size:14.5px"><b>Technique</b><div style="margin-top:4px">${esc(x.t)}</div><div class="mute" style="font-size:12.5px;margin-top:6px">Rythme : montée 1 s, petite pause, descente contrôlée 2 s.</div></div>`)}
 function movCard(id,small){const k=MOVE_OF[id];if(!k||!LB[id])return'';const x=LB[id];
-  return`<div class="movc">${mvSvg(id,k)}<div class="movt"><b>${esc(x.n)}</b><div class="mute" style="font-size:12.5px">En orange : ${esc(x.m.join(', '))}</div>${small?'':`<div style="font-size:13.5px;margin-top:4px">${esc(x.t)}</div>`}<div class="mute" style="font-size:11.5px;margin-top:4px">Montée 1 s · pause · descente contrôlée 2 s</div></div></div>`}
+  return`<div class="movc" data-a="exVid" data-id="${id}" role="button" style="cursor:pointer">${mvSvg(id,k)}<div class="movt"><b>${esc(x.n)}</b><div class="mute" style="font-size:12.5px">En orange : ${esc(x.m.join(', '))}</div>${small?'':`<div style="font-size:13.5px;margin-top:4px">${esc(x.t)}</div>`}<div class="mute" style="font-size:11.5px;margin-top:4px">▶ Touche pour voir la vidéo et les muscles</div></div></div>`}
 function libInfo(id){const x=LB[id];if(!x)return;
   sheet(head(esc(x.n),esc(x.eq))+movCard(id,true)+`<div>${x.m.map(m=>`<span class="tag p">${esc(m)}</span>`).join('')}${x.s.map(m=>`<span class="tag">${esc(m)}</span>`).join('')}</div><p>${esc(x.t)}</p><div class="sec" style="margin:12px 0 6px">Variantes</div><ul style="margin:0 0 12px;padding-left:18px">${x.v.map(v=>`<li>${esc(v)}</li>`).join('')}</ul><button class="btn pri wide" data-a="libAdd" data-id="${x.id}">Ajouter à une séance</button>`)}
 function libAdd(id){const x=LB[id];
@@ -1660,6 +1676,35 @@ const mLvl=k=>{const v=(muscleSets.score||{})[k]||0;return v<=0?0:v<.2?1:v<.4?2:
 function musEx(m){const done=new Set(),out=[[],[]];for(const id in LB){const zn=ZONE[id];if(!zn)continue;if(MZ[zn]===m)out[0].push(id);else{const sc=Object.assign({},SECM[zn]||{},SECK[id]||{});if(sc[m]>=.5)out[1].push(id)}}
   const h=id=>{const x=hist(id);return x.length?x[x.length-1]:null};const row=id=>{const l=h(id);return`<button class="mex" data-a="libInfo" data-id="${id}"><span class="grow"><b>${esc(LB[id].n)}</b><br><small>${esc(LB[id].eq||'')}${l?' · dernière fois '+esc(dShort(l.date))+(l.best?' · '+f1(l.best)+' kg':''):''}</small></span><span class="mute">›</span></button>`};
   return(out[0].length?`<div class="mut">Ciblent directement</div>${out[0].map(row).join('')}`:'')+(out[1].length?`<div class="mut">Travaillent aussi la zone</div>${out[1].map(row).join('')}`:'')}
+function bodySvgs(col,N,st){
+  const mir=d=>d.replace(/([ML]|Q) ?([\d.]+) ([\d.]+)(?: ([\d.]+) ([\d.]+))?/g,(m,c0,a,b2,c2,d2)=>c2!==undefined?`${c0}${120-a} ${b2} ${120-c2} ${d2}`:`${c0}${120-a} ${b2}`);
+  const K=()=>'';
+  const P2=(d,f,t)=>`<path d="${d}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path><path d="${mir(d)}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></path>`;
+  const E2=(cx,cy,rx,ry,f,t)=>`<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></ellipse><ellipse cx="${120-cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${f}" ${st}${K(t)}><title>${t||''}</title></ellipse>`;
+  const T=k=>MUS[k][0];
+  const base=`<circle cx="60" cy="17" r="11" fill="${N}" ${st}/><rect x="54" y="26" width="12" height="10" rx="3" fill="${N}" ${st}/>${E2(29,96,5,15,col('avantbras'),T('avantbras'))}${E2(27,116,4,4,N)}${E2(52,232,7,4,N)}`;
+  const front=`<svg viewBox="0 0 120 242" role="img" aria-label="Muscles de face">${base}
+    ${P2('M46 38 L60 33 L60 40 L50 42 Z',col('traps'),T('traps'))}
+    ${E2(38,46,10,9,col('epaules'),T('epaules'))}
+    ${P2('M48 41 Q56 42 60 43 L60 65 Q50 69 42 61 Q39 49 48 41 Z',col('pecs'),T('pecs'))}
+    ${E2(32,68,6,13,col('biceps'),T('biceps'))}
+    <rect x="50.5" y="67" width="19" height="42" rx="6" fill="${col('abdos')}" ${st}${K(T('abdos'))}><title>${T('abdos')}</title></rect>
+    <path d="M50.5 78 L69.5 78 M50.5 89 L69.5 89 M50.5 99 L69.5 99 M60 68 L60 108" stroke="#0b0b10" stroke-width="1" opacity=".5" pointer-events="none"/>
+    ${P2('M42 64 L49.5 69 L49.5 108 L45 105 Q40 86 42 64 Z',col('obliques'),T('obliques'))}
+    ${P2('M45 112 L58 114 L57 168 Q50 172 45 162 Q41 136 45 112 Z',col('quads'),T('quads'))}
+    ${E2(57,130,2.6,13,col('adducteurs'),T('adducteurs'))}
+    ${E2(51,198,6,22,col('mollets'),T('mollets'))}</svg>`;
+  const back=`<svg viewBox="0 0 120 242" role="img" aria-label="Muscles de dos">${base}
+    ${P2('M45 38 L60 31 L60 50 L53 50 Z',col('traps'),T('traps'))}
+    ${E2(38,46,10,9,col('arriere'),T('arriere'))}
+    ${P2('M53 50 L60 50 L60 66 L55 64 Z',col('dos'),T('dos'))}
+    ${P2('M46 52 L53 51 L55 64 L60 67 L60 92 Q49 90 43 78 Q41 62 46 52 Z',col('dorsaux'),T('dorsaux'))}
+    <rect x="52" y="92" width="16" height="17" rx="5" fill="${col('lombaires')}" ${st}${K(T('lombaires'))}><title>${T('lombaires')}</title></rect>
+    ${E2(32,68,6,13,col('triceps'),T('triceps'))}
+    ${E2(52.5,120,8.5,10,col('fessiers'),T('fessiers'))}
+    ${P2('M45 131 L58 132 L57 168 Q50 172 45 162 Q42 145 45 131 Z',col('ischios'),T('ischios'))}
+    ${E2(51,196,7,20,col('mollets'),T('mollets'))}</svg>`;
+  return{front,back}}
 function bodyMap(){const c=muscleSets(),col=k=>MCOL[mLvl(k)],N='#25252e',st='stroke="#0b0b10" stroke-width="1.2" stroke-linejoin="round"';
   const mir=d=>d.replace(/([ML]|Q) ?([\d.]+) ([\d.]+)(?: ([\d.]+) ([\d.]+))?/g,(m,c0,a,b2,c2,d2)=>c2!==undefined?`${c0}${120-a} ${b2} ${120-c2} ${d2}`:`${c0}${120-a} ${b2}`);
   const K=t=>{const k=Object.keys(MUS).find(x=>t&&t.startsWith(MUS[x][0]+' :'));return k?` data-a="mus" data-k="${k}" style="cursor:pointer"${ui.mus===k?' stroke="#fff" stroke-width="2.2"':''}`:''};
@@ -2123,6 +2168,9 @@ const A={
   tab:el=>{ui.tab=el.dataset.t;render();scrollTo(0,0)},
   ranks:()=>ranksSheet(),
   openGift:el=>openGift(el.dataset.n),
+  exVid:el=>vidSheet(el.dataset.id),
+  vidPlay:el=>{mvPaused=!mvPaused;el.textContent=mvPaused?'▶ Lecture':'⏸ Pause'},
+  vidSpeed:el=>{mvSpeed=+el.dataset.v||1;document.querySelectorAll('[data-a="vidSpeed"]').forEach(b=>b.classList.toggle('on',b===el))},
   equipLoot:el=>equipLoot(el.dataset.id),
   coll:()=>collSheet(),
   banSheet:()=>banSheet(),
