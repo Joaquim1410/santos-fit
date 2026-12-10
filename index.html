@@ -331,7 +331,7 @@ ol.steps li{margin:5px 0}
 #gta{position:fixed;inset:0;z-index:55;display:grid;place-items:center;pointer-events:none;opacity:0}
 #gta.on{animation:gta 2.6s ease both}
 #gta div{width:100%;background:linear-gradient(90deg,transparent,rgba(0,0,0,.82) 15%,rgba(0,0,0,.82) 85%,transparent);text-align:center;padding:18px 10px}
-#gta .a{font:400 clamp(34px,10vw,60px)/1 Anton,Impact,sans-serif;color:var(--gold);text-transform:uppercase;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000}
+#gta .a{white-space:pre-line;font:400 clamp(30px,9vw,56px)/1.05 Anton,Impact,sans-serif;color:var(--gold);text-transform:uppercase;-webkit-text-stroke:2px #000;paint-order:stroke fill;text-shadow:3px 3px 0 #000}
 #gta .b{font:600 16px Inter,sans-serif;margin-top:8px}
 @keyframes gta{0%{opacity:0;transform:scale(1.15)}12%{opacity:1;transform:scale(1)}80%{opacity:1}100%{opacity:0}}
 .seg.top{margin-bottom:14px}
@@ -838,7 +838,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=76; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=77; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2882,10 +2882,20 @@ function createProf(t){
   const id=rid();
   const p={type:'profile',id,name,age:parseInt($('#nA').value)||0,height:h,weight:w,sex:$('#nS').value,goal:$('#nG').value,act:1.55,gym:$('#nY').value.trim(),color:t==='j'?'#ff6a2b':COLORS[profiles().length%COLORS.length],sessions:tp.sessions,week:tp.week,body:[{d:dk(),w}],created:Date.now(),musAsk:1};if(MUSIC[ui.nMus])p.music={s:ui.nMus};
   put('p-'+id,p);closeSheet();openProf(id);
-  gta(t==='j'?'Bienvenue à Los Santos':'Profil créé',tv==='empty'?'Première mission : crée ta séance dans l\'onglet Salle.':"Ton programme est prêt. Première mission : noter tes charges.");if(tv==='empty'){ui.tab='gym';ui.gseg='plan';render()}
+  hello(p,tv==='empty'?'Première mission : crée ta séance dans l\'onglet Salle.':"Ton programme est prêt. Première mission : noter tes charges.");if(tv==='empty'){ui.tab='gym';ui.gseg='plan';render()}
   if(p.music&&p.music.s==='spotify'&&spoId()&&!spoOn())setTimeout(()=>{if(P===p&&$('#sheet').hidden)musicSheet()},2600);
 }
-function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)gta('Bienvenue à Los Santos','Salut '+P.name+', prêt pour la mission ?');try{dmStart()}catch(e){}if(SANTE_IN){const r=SANTE_IN;SANTE_IN=null;setTimeout(()=>applySteps(r,'sante'),700)}if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
+/* accueil : « Bienvenue » + prénom avec un titre drôle, tiré au hasard */
+const WT={h:{a:['Roi','Empereur','Seigneur','Baron','Duc','Lord','Prince','Capitaine','Général','Sa Majesté','Le Grand','Docteur','Commandant','Boss','Président'],
+  b:['le Magnifique','le Colosse',"l'Inarrêtable",'des Haltères','de Los Santos','aux Mollets d\'Acier','Terreur du Leg Day','Biceps d\'Or','le Titan','Prince du Pump','Dévoreur de Poulet','le Sans-Repos','Roi du Shaker','le Bien Gainé','Briseur de Barres']},
+ f:{a:['Reine','Impératrice','Duchesse','Baronne','Princesse','Lady','Capitaine','Générale','Sa Majesté','La Grande','Docteure','Commandante','Boss','Présidente','Légende'],
+  b:['la Magnifique',"l'Inarrêtable",'des Haltères','de Los Santos','aux Mollets d\'Acier','Terreur du Leg Day','Biceps d\'Or','la Titane','Reine du Pump','Dévoreuse de Poulet','la Sans-Repos','Reine du Shaker','la Bien Gainée','Briseuse de Barres','la Légendaire']}};
+const WS=['Prêt pour la mission ?','Los Santos t\'attendait.','Les haltères tremblent déjà.','La salle est à toi aujourd\'hui.','Le Crew t\'observe. Fais-le rêver.','Tes muscles réclamaient ton retour.','Le banc est libre. Pour une fois.','On ne saute pas le leg day, hein ?','Le shaker est prêt. Et toi ?','Aujourd\'hui, on casse des records.'];
+const rnd=a=>a[Math.floor(Math.random()*a.length)];
+function welcomeName(p){const w=WT[p&&p.sex==='f'?'f':'h'],n=String((p&&p.name)||'').trim().split(/\s+/)[0].slice(0,14)||'champion',r=Math.random();
+  return r<.4?rnd(w.a)+' '+n:r<.8?n+' '+rnd(w.b):rnd(w.a)+' '+n+' '+rnd(w.b)}
+function hello(p,sub){gta('Bienvenue\n'+welcomeName(p),sub||rnd(WS))}
+function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)hello(P);try{dmStart()}catch(e){}if(SANTE_IN){const r=SANTE_IN;SANTE_IN=null;setTimeout(()=>applySteps(r,'sante'),700)}if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
 
 /* ---------- actualiser ---------- */
 const FUN=[['🏋️','Le coach soulève toute l\'appli…'],['🍗','Recharge en protéines…'],['💪','Gonflage des biceps en cours…'],['🌴','Retour à Los Santos…'],['🚓','Les flics de Los Santos vérifient tes perfs…'],['🥚','Cuisson de 6 œufs durs…'],['🦍','Un gorille a pris la presse, on attend…'],['🥤','Shake de whey dans le mixeur…'],['😤','Dernière rep, allez !'],['🧃','Pause créatine…'],['🦵','On ne saute pas le leg day…'],['🔥','Ça chauffe à la salle…'],['🚗','Drive-by au rayon haltères…'],['🛌','Réveil après 8 h de sommeil…']];
