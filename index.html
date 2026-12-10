@@ -1094,7 +1094,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=122; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=123; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1481,14 +1481,21 @@ function cdmGym(){const D=dk(),td=getDay(D),ts=sessById(todayS(D)),L=td.lifts||{
   if(!ts)return`Vu : ${sets} séries notées aujourd'hui${bn.length?' ('+bn.join(', ')+')':''}. Jour de repos et t'es venu quand même. Respect. 💪`+fin;
   return`Vu : ${done.length}/${ts.ex.length} exos de ${ts.name}${bn.length?' + '+bn.join(', '):''}, ${sets} séries.`+(sk.length?` ${sk.join(', ')} sauté${sk.length>1?'s':''}${bn.length?', mais t\'as compensé':''} : ça compte, séance validée. 💪`:' Séance complète. Propre. 💪')+fin}
 function cdmReply(t){const q=t.toLowerCase(),r=a=>a[Math.floor(Math.random()*a.length)];
-  if(/\b(bu|eau|verre|bois|gourde)/.test(q)&&(num(getDay(dk()).water)||0)>0)return`Vu, ${num(getDay(dk()).water)} verre${num(getDay(dk()).water)>1?'s':''} noté${num(getDay(dk()).water)>1?'s':''} aujourd'hui. Continue. 💧`;
+  const lv=Math.min(nagOf().n|0,4),td=getDay(dk()),done=Object.values(td.lifts||{}).some(l=>l&&l.s&&l.s.length),plan=!!todayS(dk()),tone=done?'fier':lv===0?'calme':'tendu',nm=String(P.name||'').split(/\s+/)[0]||'champion';
+  if(/\b(bu|eau|verre|bois|gourde)/.test(q)&&(num(td.water)||0)>0)return`Vu, ${num(td.water)} verre${num(td.water)>1?'s':''} noté${num(td.water)>1?'s':''} aujourd'hui. Continue. 💧`;
   if(/\b(bu|eau|verre|bois|gourde)/.test(q))return"Je te crois quand je le vois : coche tes verres dans Nutrition. 💧";
-  if(/mang|repas|bouff|faim/.test(q))return"Note ton repas dans Nutrition. Sinon, pour moi, t'as rien mangé. 🍗";
-  if(/séance|seance|salle|muscu|entra[iî]n|valid|fini|termin|fait|remplac|dips|exo/.test(q)){const st=cdmGym();if(st)return st;return"Valide tes séries dans Séance. Pas de preuve, pas de séance. 🏋️"}
-  if(/d[ée]sol|pardon|\bdsl\b/.test(q))return"Les excuses, ça fait pas de muscle. Au boulot.";
-  if(/merci/.test(q))return"Me remercie pas. Bouge.";
+  if(/mang|repas|bouff|faim/.test(q))return(td.meals||[]).length?`Vu, ${(td.meals||[]).length} repas noté${(td.meals||[]).length>1?'s':''} aujourd'hui. Vise tes protéines. 🍗`:"Note ton repas dans Nutrition. Sinon, pour moi, t'as rien mangé. 🍗";
+  if(/humeur|calme|tendu|[ée]nerv|f[aâ]ch|pourquoi tu|t.?es (s[eè]c|dur|m[ée]chant|froid)/.test(q))return`Mon humeur monte quand tu rates mes rappels (eau, repas, séance) et redescend dès que tu valides. Là je suis ${MOODS[lv].toLowerCase()}${lv===0?" : je parle cash, c'est mon style, mais je suis de ton côté.":'. Valide ta journée et je me calme.'}`;
+  if(/fier|content de moi|bien jou|je g[eè]re|bravo/.test(q))return done?r([`Fier, oui. T'as fait ta séance aujourd'hui, ${nm}. C'est comme ça qu'on avance. 💪`,`Franchement oui. Séance validée, continue comme ça.`]):plan?"Je serai fier quand ta séance du jour sera validée. Tu peux le faire.":"Jour de repos aujourd'hui. Récupère, et je serai fier de toi demain. 😉";
+  if(/s[ée]ance|salle|muscu|entra[iî]n|valid|fini|termin|fait|remplac|dips|exo/.test(q)){const st=cdmGym();if(st)return st;return"Valide tes séries dans Séance. Pas de preuve, pas de séance. 🏋️"}
+  if(/comment (tu )?vas|[çc]a va|\bcv\b|la forme|et toi/.test(q))return tone==='tendu'?"Ça ira mieux quand t'auras validé ta journée.":r([`Ça va bien, merci ${nm}. Et toi, la forme ?`,"Toujours en forme. Un coach, ça ne se fatigue pas. Et toi ?"]);
+  if(/^(salut|slt|bonjour|bjr|yo|wesh|coucou|hello|cc)\b/.test(q.trim()))return tone==='tendu'?`Salut ${nm}. On a du boulot.`:tone==='fier'?`Salut ${nm} ! Belle séance aujourd'hui. 💪`:`Salut ${nm}. Prêt à bosser ?`;
+  if(/d[ée]sol|pardon|\bdsl\b/.test(q))return tone==='tendu'?"Les excuses, ça fait pas de muscle. Au boulot.":"Pas grave. On se rattrape, c'est tout.";
+  if(/merci/.test(q))return tone==='tendu'?"Me remercie pas. Bouge.":"Avec plaisir. Continue comme ça.";
   if(/ta gueule|\btg\b|ferme[ -]la|\bcon\b|connard|nul/.test(q))return"Parle mieux à ton coach. 20 pompes. Maintenant.";
-  return r(["Moins de blabla, plus de répétitions.","Tu discutes ou tu soulèves ?","C'est ça, c'est ça…","Je t'ai connu plus motivé.","Va t'entraîner, on parlera après.","Message reçu. Maintenant bouge.","Écrire, c'est pas du cardio."])}
+  if(tone==='fier')return r(["Bien bossé aujourd'hui. Mange assez de protéines ce soir. 🍗","Séance validée, je suis content. Maintenant, repos et sommeil.","T'as fait le job aujourd'hui. Pense à boire. 💧"]);
+  if(tone==='calme')return r(["Je t'écoute. Dis-moi ce que t'as fait aujourd'hui : séance, repas, eau.","Reçu. Pour une question sur ton programme, va dans l'onglet Coach.","Bien noté. On garde le rythme.","Ok. On reste concentré sur l'objectif."]);
+  return r(["Moins de blabla, plus de répétitions.","Tu discutes ou tu soulèves ?","Je t'ai connu plus motivé.","Va t'entraîner, on parlera après.","Écrire, c'est pas du cardio."])}
 /* notifications même appli fermée */
 const PUSHK=window.COACH_PUSH_KEY||'';
 const standalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
