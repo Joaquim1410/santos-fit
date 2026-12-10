@@ -35,7 +35,8 @@ Le projet est à Joaquim (Joaquim1410), et ses collaborateurs ont **les mêmes d
 2. **Avant de pousser** : refaire `git pull --rebase origin main`. En cas de conflit, garder les deux changements (le sien et celui de l'autre), jamais en effacer un.
 3. **Jamais de `git push --force`** sur `main` : ça supprimerait le travail de l'autre.
 4. **Numéro de version** : après le pull, prendre le numéro le plus haut présent sur `main`, plus 1, dans `index.html` **et** `sw.js`.
-5. Une fonctionnalité par commit, avec un message en français, pour que chacun voie ce que l'autre a changé (`git log`).
+5. **Auteur des commits** : toujours son propre pseudo GitHub, jamais le nom d'un assistant. Par exemple `git -c user.name=sallesromain07-create -c user.email=sallesromain07-create@users.noreply.github.com commit -m "…"`, sans ligne `Co-Authored-By`.
+6. Une fonctionnalité par commit, avec un message en français, pour que chacun voie ce que l'autre a changé (`git log`).
 
 ## Style et identité du site
 
