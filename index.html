@@ -1060,7 +1060,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=115; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=116; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -3239,7 +3239,7 @@ function rChat(){
   <div class="msgs" id="msgs">${c.msgs.map(m=>`<div class="bub ${m.r==='u'?'u':'a'}">${m.img&&okImg(m.img)?(Array.isArray(m.imgs)&&m.imgs.length?`<div class="row" style="gap:6px;margin-bottom:6px">${[m.img].concat(m.imgs).filter(okImg).map(u=>`<img src="${u}" alt="Photo envoyée" style="width:31%;height:120px;object-fit:cover;border-radius:10px">`).join('')}</div>`:`<img src="${m.img}" alt="Photo envoyée" style="display:block;max-width:100%;max-height:260px;border-radius:12px;margin-bottom:${m.t?6:0}px">`):''}${m.r==='u'?esc(m.t):fmtMsg(m.t)}${Array.isArray(m.anim)?m.anim.filter(id=>MOVE_OF[id]&&LB[id]).map(id=>movCard(id,false)).join(''):''}</div>`).join('')}${ui.chatBusy?`<div class="bub a" id="liveBub"><div class="lift"><svg viewBox="0 0 48 48" aria-hidden="true"><g class="bar"><rect x="4" y="10" width="40" height="3" rx="1.5" fill="#d7d7e0"/><rect x="3" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="40" y="4" width="5" height="15" rx="2" fill="var(--org)"/><rect x="8" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/><rect x="37" y="6" width="3" height="11" rx="1" fill="#ff3d7f"/></g><circle cx="24" cy="30" r="5" fill="#f0c9a0"/><rect x="19" y="36" width="10" height="12" rx="4" fill="#3ddc84"/></svg><span id="liftTx">${esc(THINK[0])}</span></div></div>`:''}</div>
   ${c.msgs.length?'':`<div class="chips" style="flex-wrap:wrap">${(SAMPLE?SUGG:SUGG_L).map(x=>`<button class="chip" data-a="sugg">${esc(x)}</button>`).join('')}</div>`}
   ${ui.chatImg?`<div class="chatbar" style="position:static;padding:0;background:none"><div style="position:relative"><img src="${ui.chatImg.th}" alt="Photo à envoyer" style="height:90px;border-radius:12px;display:block"><button class="x" data-a="chatNoImg" aria-label="Retirer la photo" style="position:absolute;top:4px;right:4px;background:rgba(0,0,0,.6)">✕</button></div></div>`:''}
-  <form class="chatbar" id="chatF">${SAMPLE?`<button type="button" class="btn" data-a="chatPhoto" aria-label="Envoyer une photo" style="width:46px;padding:0;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>`:''}<textarea id="chatIn" rows="1" placeholder="${ui.chatImg?'Ajoute un message (optionnel)…':'Ta séance, ton repas…'}" aria-label="Message au coach"></textarea><button class="btn pri" type="submit" ${ui.chatBusy?'disabled':''}>Envoyer</button></form>
+  <form class="chatbar" id="chatF">${SAMPLE?`<button type="button" class="btn" data-a="chatPhoto" aria-label="Envoyer une photo" style="width:46px;padding:0;flex:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>`:''}<textarea id="chatIn" rows="1" placeholder="${ui.chatImg?'Ajoute un message (optionnel)…':'Écris au coach…'}" aria-label="Message au coach"></textarea><button class="btn pri" type="submit" ${ui.chatBusy?'disabled':''}>Envoyer</button></form>
   ${c.msgs.length?'<button class="lnk" data-a="clearChat" style="font-size:13px">Effacer la conversation</button>':''}`;
 }
 function todayStatus(){const D=dk(),td=getDay(D),ts=sessById(todayS(D)),done=Object.entries(td.lifts||{}).filter(([,l])=>l.s&&l.s.length);
@@ -3489,9 +3489,12 @@ function newProfSheet(t){
   <div class="f" style="margin-top:4px">Ta musique à la salle${mTiles('','nMus','sm')}</div>
   <button class="btn pri wide" style="margin-top:14px" data-a="createProf" data-t="${j?'j':'n'}">C'est parti</button>`);
 }
+/* valeurs du corps plausibles : évite des objectifs absurdes (ex. 18 000 kcal) après une faute de frappe */
+function bodyBad(a,h,w){if(a&&(a<12||a>99))return'Âge entre 12 et 99 ans';if(h&&(h<120||h>230))return'Taille en cm, entre 120 et 230';if(w&&(w<30||w>250))return'Poids en kg, entre 30 et 250';return''}
 function createProf(t){
   const name=$('#nN').value.trim(),h=num($('#nH').value),w=num($('#nW').value);
   if(!name||!h||!w){toast('Prénom, taille et poids sont nécessaires');return}
+  const bad=bodyBad(parseInt($('#nA').value)||0,h,w);if(bad){toast(bad);return}
   const tv=t==='j'?'':$('#nT').value;const tp=t==='j'?tplJoaquim():tv==='empty'||!TPLB[tv]?{sessions:[],week:[null,null,null,null,null,null,null]}:TPLB[tv].b();
   const id=rid();
   const p={type:'profile',id,name,age:parseInt($('#nA').value)||0,height:h,weight:w,sex:$('#nS').value,goal:$('#nG').value,act:1.55,gym:$('#nY').value.trim(),color:t==='j'?'#ff6a2b':COLORS[profiles().length%COLORS.length],sessions:tp.sessions,week:tp.week,body:[{d:dk(),w}],created:Date.now(),musAsk:1};if(MUSIC[ui.nMus])p.music={s:ui.nMus};
@@ -3615,7 +3618,7 @@ const A={
     P.body=(P.body||[]).filter(x=>x.d!==d);const o={d,w};const wa=num($('#bWa').value),ar=num($('#bA').value);if(wa)o.waist=wa;if(ar)o.arm=ar;P.body.push(o);saveP();render();toast('Pesée enregistrée')},
   delBody:el=>{P.body=P.body.filter(x=>x.d!==el.dataset.d);saveP();render()},
   goal:el=>{P.goal=el.dataset.g;saveP();render()},
-  saveProf:()=>{setTimeout(syncPosts,600);P.name=$('#pName').value.trim()||P.name;P.age=parseInt($('#pAge').value)||0;P.height=num($('#pH').value)||P.height;P.sex=$('#pSex').value;P.act=num($('#pAct').value)||1.55;P.gym=$('#pGym').value.trim();saveP();render();toast('Profil mis à jour')},
+  saveProf:()=>{const bad=bodyBad(parseInt($('#pAge').value)||0,num($('#pH').value),0);if(bad){toast(bad);return}setTimeout(syncPosts,600);P.name=$('#pName').value.trim()||P.name;P.age=parseInt($('#pAge').value)||0;P.height=num($('#pH').value)||P.height;P.sex=$('#pSex').value;P.act=num($('#pAct').value)||1.55;P.gym=$('#pGym').value.trim();saveP();render();toast('Profil mis à jour')},
   fday:el=>{const d=pd(ui.fdate);d.setDate(d.getDate()+ +el.dataset.v);if(dk(d)>dk())return;ui.fdate=dk(d);ui.banch=ui.fdate;render()},
   water:el=>{const d=getDay(ui.fdate),i=+el.dataset.i;d.water=(d.water||0)===i+1?i:i+1;saveDay(d);render()},
   delMeal:el=>{const d=getDay(ui.fdate);d.meals=d.meals.filter(m=>m.id!==el.dataset.id);saveDay(d);render()},
