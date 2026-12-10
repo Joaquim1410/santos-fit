@@ -660,6 +660,7 @@ html,body{overscroll-behavior-y:contain}
 #tvf .tvs{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
 #tvf .tvpost,#tvf .tvvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 @media (min-aspect-ratio:10/16){#tvf .tvpost,#tvf .tvvid{object-fit:contain}}
+#tvf .tvvid{z-index:1;background:#000}
 #tvf .tvpause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);font-size:72px;color:#fff;opacity:0;transition:.15s;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none;z-index:2}
 #tvf .tvs.paused .tvpause{opacity:.9;transform:translate(-50%,-50%) scale(1)}
 #tvf .tvside{position:absolute;right:10px;bottom:calc(120px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:18px}
@@ -1059,7 +1060,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=113; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=114; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
