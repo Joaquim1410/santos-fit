@@ -764,7 +764,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=62; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=63; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2042,11 +2042,11 @@ const fresh=a=>a<0||a>=FRESH.length?0:FRESH[a];
 function muscleSets(){const c={},last={},ses={},T=pd(dk());for(const k in MUS){c[k]=0;ses[k]={}}
   days().forEach(d=>{const age=Math.round((T-pd(d.date))/864e5);if(age<0)return;const f=fresh(age);for(const key in d.lifts||{}){const n=d.lifts[key].s.length;if(!n)continue;const w=mw(key);if(!w)continue;
     const add=(m,x)=>{if(!x)return;if(f>0){c[m]+=n*x*f;ses[m][age]=(ses[m][age]||0)+n*x}if(x>=.5&&(!last[m]||d.date>last[m]))last[m]=d.date};for(const m in w)add(m,w[m])}});
-  const sc={};for(const k in c){const t=MUS[k][1];let best=0;const need=Math.max(3,Math.round(t*.6));for(const a in ses[k])best=Math.max(best,Math.min(1,ses[k][a]/need)*fresh(+a));c[k]=Math.round(c[k]*2)/2;sc[k]=Math.max(c[k]/t,best)}
+  const sc={};for(const k in c){const t=MUS[k][1];let best=0;const need=Math.max(2,Math.round(t*.45));for(const a in ses[k])best=Math.max(best,Math.min(1,ses[k][a]/need)*fresh(+a));c[k]=Math.round(c[k]*2)/2;sc[k]=Math.max(c[k]/t,best)}
   muscleSets.last=last;muscleSets.score=sc;return c}
 const MCOL=['#34343f','#8e1230','#ff1f3d','#ff5a2c','#ff9f1a','#ffd23f','#9be36b','#22d36b'];
 const LVN=['Pas travaillé','Très peu','Pas assez','À retravailler','Ça baisse','Presque','Bien','Au top'];
-const mLvl=k=>{const v=(muscleSets.score||{})[k]||0;return v<=0?0:v<.2?1:v<.4?2:v<.55?3:v<.7?4:v<.85?5:v<1?6:7};
+const mLvl=k=>{const v=(muscleSets.score||{})[k]||0;return v<=0?0:v<.15?1:v<.3?2:v<.45?3:v<.6?4:v<.72?5:v<.9?6:7};
 function musEx(m){const done=new Set(),out=[[],[]];for(const id in LB){const w=mw(id);if(!w)continue;if(prim(id)===m)out[0].push(id);else if(w[m]>=.5)out[1].push(id)}
   const h=id=>{const x=hist(id);return x.length?x[x.length-1]:null};const row=id=>{const l=h(id);return`<button class="mex" data-a="libInfo" data-id="${id}"><span class="grow"><b>${esc(LB[id].n)}</b><br><small>${esc(LB[id].eq||'')}${l?' · dernière fois '+esc(dShort(l.date))+(l.best?' · '+f1(l.best)+' kg':''):''}</small></span><span class="mute">›</span></button>`};
   return(out[0].length?`<div class="mut">Ciblent directement</div>${out[0].map(row).join('')}`:'')+(out[1].length?`<div class="mut">Travaillent aussi la zone</div>${out[1].map(row).join('')}`:'')}
