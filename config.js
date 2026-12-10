@@ -14,4 +14,4 @@ window.SPOTIFY_CLIENT_ID = "";
 window.SANTE_SHORTCUT = "";
 
 // Clé publique des notifications du coach, donnée par tools/cle-coach.html (la clé privée va dans le secret GitHub COACH_KEY).
-window.COACH_PUSH_KEY = "";
+window.COACH_PUSH_KEY = "BMTU6Eojy-zLO8tyH0N_4LKQMfO3vHbZpm0EfVvgpPF3UPPXM89POEvcaxKwxNUGbGBFp1W7Smb-TGeEZdNsjdo";
