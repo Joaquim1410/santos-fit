@@ -24,7 +24,13 @@
       ["🏋️ {n}, grosse feignasse, bouge ton cul à la salle ou je supprime tes records.", "🏋️ T'es une larve. Une larve qui avait une séance de prévue. Lève-toi, putain.", "🏋️ Dernier appel, sac de patates : séance maintenant ou je te renomme « Crevette » dans le classement."]
     ]
   };
-  // st : { d:'AAAA-MM-JJ', water, meals, done, next:{'AAAA-MM-JJ':1} }  h : heure locale  today : 'AAAA-MM-JJ'
+  // Ton bienveillant (profil « maison », 55 ans et plus) : jamais d'insulte, un seul niveau.
+  const SOFT = {
+    water: [["💧 {n}, pense à boire un verre d'eau.", "💧 Petit rappel : un verre d'eau, ça fait du bien.", "💧 {n}, ta bouteille d'eau t'attend."]],
+    eat: [["🍽️ {n}, pense à noter ton repas quand tu as mangé.", "🍽️ Un repas avec des protéines aide tes muscles, {n}.", "🍽️ Petit rappel : note ce que tu as mangé aujourd'hui."]],
+    sess: [["🏠 {n}, ta séance de 30 minutes à la maison t'attend.", "🏠 C'est le jour de ta séance, {n}. Une chaise, un peu de place, et c'est parti.", "🏠 30 minutes pour toi aujourd'hui, {n} ? Le téléphone te guide."]]
+  };
+  // st : { d:'AAAA-MM-JJ', water, meals, done, next:{'AAAA-MM-JJ':1}, soft }  h : heure locale  today : 'AAAA-MM-JJ'
   function need(st, h, today) {
     const fresh = st.d === today, w = fresh ? +st.water || 0 : 0, m = fresh ? +st.meals || 0 : 0, done = fresh && !!st.done;
     const plan = !!(st.next && st.next[today]), out = [];
@@ -38,11 +44,11 @@
   function pick(st, h, today, lvl, lastK) {
     const ks = need(st, h, today);
     if (!ks.length) return null;
-    const k = ks.find(x => x !== lastK) || ks[0], L = M[k][Math.max(0, Math.min(lvl | 0, M[k].length - 1))];
+    const k = ks.find(x => x !== lastK) || ks[0], B = st.soft ? SOFT : M, L = B[k][Math.max(0, Math.min(lvl | 0, B[k].length - 1))];
     const n = String(st.name || '').trim().split(/\s+/)[0] || 'champion';
     return { k, t: 'Coach Los Santos', b: L[Math.floor(Math.random() * L.length)].replace(/\{n\}/g, n) };
   }
-  const C = { M, need, pick };
+  const C = { M, SOFT, need, pick };
   root.COACH = C;
   if (typeof module !== 'undefined' && module.exports) module.exports = C;
 })(typeof self !== 'undefined' ? self : globalThis);
