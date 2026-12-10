@@ -255,6 +255,9 @@ ol.steps li{margin:5px 0}
 .dml{display:flex;flex-direction:column;gap:6px;padding:12px 0;min-height:42vh}.dmd{align-self:center;font-size:11.5px;color:var(--mute);margin:8px 0 2px;text-transform:capitalize}
 .bub{position:relative;max-width:78%;align-self:flex-start;padding:8px 12px 18px;border-radius:18px 18px 18px 6px;background:var(--card2);font-size:15px;line-height:1.35;white-space:pre-wrap;word-break:break-word}.bub.me{align-self:flex-end;border-radius:18px 18px 6px 18px;background:linear-gradient(135deg,#ff6a2b,#ff2d78);color:#fff}
 .bub time{position:absolute;right:10px;bottom:3px;font-size:10px;opacity:.65}.bub.fun{padding:4px 4px 18px;background:none}.bub.fun .fcard{width:210px}
+.gav{border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#7b2ff7,#ff2d78);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
+.bub .bn{display:block;font-size:12px;font-weight:700;margin-bottom:2px}.dsys{align-self:center;font-size:12px;color:var(--mute);background:var(--card2);padding:4px 10px;border-radius:10px;margin:4px 0}
+.gpick{width:100%;text-align:left;gap:12px}.gck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800}.gpick.on .gck{background:linear-gradient(135deg,#ff6a2b,#ff2d78);border-color:transparent;color:#fff}.gpick.on .gck::after{content:'✓'}
 .dmf{position:sticky;bottom:calc(-24px - var(--sb));display:flex;gap:8px;align-items:center;margin:0 -18px;padding:10px 18px calc(10px + var(--sb));background:var(--panel,#101016);border-top:1px solid var(--line)}.dmf input{flex:1;min-width:0;border-radius:22px}
 .dmk,.dms{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;font-size:22px;background:var(--card2);color:var(--ink)}.dms{background:var(--sun);color:#111}.dms svg{width:22px;height:22px}
 .dmtray{display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:0 -2px;scroll-snap-type:x mandatory}.dmtray button{flex:none;border:0;background:none;padding:0;scroll-snap-align:start}.dmtray .fcard{width:150px;min-height:150px}
@@ -845,7 +848,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=79; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=80; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2596,6 +2599,9 @@ function funSwipe(v){const F=funState(),id=funNext()[0];if(!id)return;const el=$
   document.addEventListener('pointerup',end);document.addEventListener('pointercancel',end)})();
 /* ---------- messages privés ---------- */
 const dmId=(a,b)=>[a,b].sort().join('_');
+const gAv=(sz)=>`<div class="gav" style="width:${sz}px;height:${sz}px;font-size:${Math.round(sz*.46)}px" aria-hidden="true">👥</div>`;
+const crew=()=>ui.people?Object.values(ui.people).flat().filter(e=>e.pid!==P.id&&e.uid):[];
+const gNames=c=>(c.p||[]).filter(x=>x!==P.id).map(x=>String(((c.n||{})[x]||{}).name||'Joueur').split(/\s+/)[0]);
 const dmOn=()=>!!(FB&&FB.dm&&S.user);
 const myConvs=()=>(ui.convs||[]).filter(c=>Array.isArray(c.p)&&c.p.includes(P.id)&&c.last).sort((a,b)=>num(b.ts)-num(a.ts));
 const dmOther=c=>{const o=(c.p||[]).find(x=>x!==P.id)||P.id,i=(c.p||[]).indexOf(o),pp=ui.people?Object.values(ui.people).flat():[],e=pp.find(x=>x.pid===o)||{};const n=(c.n&&c.n[o])||{};return Object.assign({pid:o,uid:(c.u||[])[i],name:n.name||'Joueur',color:okCol(n.color)},e)};
@@ -2608,12 +2614,28 @@ function rDM(){if(!dmOn())return`<div class="card empty">Connecte-toi avec ton c
   dmStart();if(ui.people===undefined&&!ui.boardLoading){ui.people=null;loadBoard()}
   if(ui.dmErr==='permission-denied')return`<div class="card"><b>Messagerie pas encore activée</b><p class="mute" style="font-size:14px;margin:6px 0 0">Les règles de sécurité Firebase doivent autoriser les messages privés (collection dms). Demande à l'admin de l'appli.</p></div>`;
   const L=myConvs();
-  return`<button class="btn pri wide" data-a="dmNew" style="margin-bottom:12px">✏️ Nouveau message</button>
+  return`<div class="grid2" style="margin-bottom:12px"><button class="btn pri" data-a="dmNew">✏️ Message</button><button class="btn" data-a="grpNew">👥 Groupe</button></div>
   ${ui.convs===undefined?'<div class="card row" style="justify-content:center;padding:24px"><div class="spin"></div></div>':!L.length?'<div class="card empty">Aucune conversation. Écris à un joueur du Crew : touche « Nouveau message » ou ouvre son profil.</div>':
-  `<div class="card list dmlist" style="padding:2px 6px">${L.map(c=>{const o=dmOther(c),un=dmUnread(c),mine=c.last.from===P.id;return`<button class="item dmrow${un?' un':''}" data-a="dmOpen" data-p="${esc(o.pid)}" data-u="${esc(o.uid||'')}">${avHtml(o,46)}<div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(String(o.name).slice(0,24))}</b><span class="mute" style="font-size:12px;flex:none">${esc(ago(num(c.ts)))}</span></div><div class="s">${mine?'Toi : ':''}${esc(msgPrev(c.last).slice(0,70))}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button>`}).join('')}</div>`}`}
+  `<div class="card list dmlist" style="padding:2px 6px">${L.map(c=>{const un=dmUnread(c),mine=c.last.from===P.id;if(c.g){const who=mine?'Toi : ':esc(String(((c.n||{})[c.last.from]||{}).name||'').split(/\s+/)[0])+(c.last.from?' : ':'');return`<button class="item dmrow${un?' un':''}" data-a="dmOpenG" data-id="${esc(c.id)}">${gAv(46)}<div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(String(c.g.name||'Groupe').slice(0,30))}</b><span class="mute" style="font-size:12px;flex:none">${esc(ago(num(c.ts)))}</span></div><div class="s">${who}${esc(msgPrev(c.last).slice(0,70))}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button>`}const o=dmOther(c);return`<button class="item dmrow${un?' un':''}" data-a="dmOpen" data-p="${esc(o.pid)}" data-u="${esc(o.uid||'')}">${avHtml(o,46)}<div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(String(o.name).slice(0,24))}</b><span class="mute" style="font-size:12px;flex:none">${esc(ago(num(c.ts)))}</span></div><div class="s">${mine?'Toi : ':''}${esc(msgPrev(c.last).slice(0,70))}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button>`}).join('')}</div>`}`}
 function dmPick(cb,title){const pp=ui.people?Object.values(ui.people).flat().filter(e=>e.pid!==P.id&&e.uid):[];ui.dmPickCb=cb;
   sheet(head(title||'Nouveau message','Choisis un joueur du Crew')+(pp.length?`<input id="dmQ" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off" style="margin-bottom:10px"><div class="list" id="dmPL">${pp.map(e=>`<button class="item" data-a="dmPicked" data-p="${esc(e.pid)}" data-u="${esc(e.uid)}" data-n="${esc(String(e.name||'').toLowerCase())}" style="width:100%;text-align:left;gap:12px">${avHtml(e,40)}<div class="grow"><div class="t">${esc(String(e.name||'?').slice(0,24))}</div><div class="s">${esc(e.title||'')}</div></div></button>`).join('')}</div>`:'<div class="empty">Aucun autre joueur pour le moment.</div>'))}
 let dmUnsub2=null;
+function grpNew(){const pp=crew();ui.grpSel={};
+  sheet(head('Nouveau groupe','Choisis au moins 2 joueurs du Crew')+(pp.length<2?'<div class="empty">Il faut au moins 2 autres joueurs dans le Crew pour créer un groupe.</div>':`<label class="f">Nom du groupe<input id="gN" maxlength="30" placeholder="ex. Team Pecs du lundi" autocomplete="off"></label>
+  <input id="dmQ" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off" style="margin:4px 0 10px"><div class="list" id="dmPL">${pp.map(e=>`<button class="item gpick" data-a="grpTog" data-p="${esc(e.pid)}" data-n="${esc(String(e.name||'').toLowerCase())}" aria-pressed="false">${avHtml(e,40)}<div class="grow"><div class="t">${esc(String(e.name||'?').slice(0,24))}</div><div class="s">${esc(e.title||'')}</div></div><i class="gck"></i></button>`).join('')}</div>
+  <button class="btn pri wide" id="grpGo" data-a="grpGo" disabled style="position:sticky;bottom:calc(-14px - var(--sb));margin-top:12px">Choisis au moins 2 joueurs</button>`))}
+function grpBtn(){const n=Object.keys(ui.grpSel||{}).length,b=$('#grpGo');if(!b)return;b.disabled=n<2;b.textContent=n<2?'Choisis au moins 2 joueurs':'Créer le groupe ('+(n+1)+' membres)'}
+async function grpGo(){const sel=Object.keys(ui.grpSel||{}),pp=crew().filter(e=>sel.includes(e.pid));if(pp.length<2||!dmOn())return;const me=meCard();
+  const name=(($('#gN')||{}).value||'').trim().slice(0,30)||pp.slice(0,3).map(e=>String(e.name||'').split(/\s+/)[0]).join(', ')+(pp.length>3?'…':'')+' et moi';
+  const c={g:{name,by:P.id},u:[S.uid].concat(pp.map(e=>e.uid)),p:[P.id].concat(pp.map(e=>e.pid)),n:{[P.id]:{name:me.name,color:me.color}}};
+  pp.forEach(e=>c.n[e.pid]={name:String(e.name||'Joueur').slice(0,24),color:okCol(e.color)});
+  const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+  dmOpenG(id,c);await dmSend({t:String(me.name).split(/\s+/)[0]+' a créé le groupe « '+name+' »',sys:1})}
+function dmOpenG(id,c0){const c=(ui.convs||[]).find(x=>x.id===id)||c0;if(!c)return;ui.dmCur={id,g:1,c};const nm=gNames(c);
+  sheet(`<div class="dmh">${gAv(40)}<div class="grow" style="min-width:0"><b>${esc(String(c.g.name||'Groupe').slice(0,30))}</b><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc('Toi, '+nm.join(', '))}</span></div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>
+  <div id="dmList" class="dml" data-id="${esc(id)}"><div class="row" style="justify-content:center;padding:24px"><div class="spin"></div></div></div>
+  <form id="dmF" class="dmf"><button type="button" class="dmk" data-a="dmFun" aria-label="Envoyer une carte drôle">😂</button><input id="dmIn" maxlength="1000" placeholder="Message au groupe…" autocomplete="off" aria-label="Message"><button class="dms" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4L3.4 3.6l.1 6.5 12.5 1.9-12.5 1.9z"/></svg></button></form>`);
+  ui.dmMsgs=null;dmWatch(id)}
 function dmOpen(pid,uid,pre){const o=dmOther({p:[P.id,pid],u:[S.uid,uid],n:{}});const id=dmId(P.id,pid);ui.dmCur={id,pid,uid,o};
   sheet(`<div class="dmh">${avHtml(o,40)}<div class="grow"><b>${esc(String(o.name).slice(0,24))}</b><span>${esc(o.title||'Joueur du Crew')}</span></div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>
   <div id="dmList" class="dml" data-id="${esc(id)}"><div class="row" style="justify-content:center;padding:24px"><div class="spin"></div></div></div>
@@ -2623,11 +2645,15 @@ function dmWatch(id){if(dmUnsub2)try{dmUnsub2()}catch(e){}dmUnsub2=null;
   const un=FB.dm.watch(id,(M,err)=>{const box=$('#dmList');if(!box||box.dataset.id!==id){try{un()}catch(e){}if(dmUnsub2===un)dmUnsub2=null;return}
     if(!M){ui.dmMsgs=null;box.innerHTML=`<div class="empty">${err&&err.code==='permission-denied'?'Écris le premier message pour démarrer la conversation.':'Impossible de charger les messages.'}</div>`;return}
     ui.dmMsgs=M;dmPaint();const c=(ui.convs||[]).find(x=>x.id===id);if(c&&dmUnread(c))FB.dm.read(id,P.id).catch(()=>{})});dmUnsub2=un}
-function dmPaint(){const box=$('#dmList');if(!box)return;const M=ui.dmMsgs||[];let lastD='';
-  box.innerHTML=M.length?M.map(m=>{const me=m.from===P.id,d=new Date(num(m.ts)),dl=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),i=funOf(m.k);const sep=dl!==lastD?`<div class="dmd">${esc(dl)}</div>`:'';lastD=dl;
-    return sep+`<div class="bub${me?' me':''}${i>=0?' fun':''}"${me?` data-a="dmDel" data-id="${esc(m.id)}"`:''}>${i>=0?funCard(i,'mini'):esc(String(m.t||'').slice(0,1000))}<time>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<div class="empty">Dis bonjour 👋</div>';
+function dmPaint(){const box=$('#dmList');if(!box)return;const M=ui.dmMsgs||[];let lastD='',lastF='';const cur=ui.dmCur||{},gc=cur.g?((ui.convs||[]).find(x=>x.id===cur.id)||cur.c||{}):null;
+  box.innerHTML=M.length?M.map(m=>{const me=m.from===P.id,d=new Date(num(m.ts)),dl=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),i=funOf(m.k);const sep=dl!==lastD?`<div class="dmd">${esc(dl)}</div>`:'';if(sep)lastF='';lastD=dl;
+    if(m.sys){lastF='';return sep+`<div class="dsys">${esc(String(m.t||'').slice(0,120))}</div>`}
+    const who=gc&&!me&&m.from!==lastF?(gc.n||{})[m.from]||{}:null;lastF=m.from;
+    return sep+`<div class="bub${me?' me':''}${i>=0?' fun':''}"${me?` data-a="dmDel" data-id="${esc(m.id)}"`:''}>${who?`<b class="bn" style="color:${okCol(who.color)||'#ff9a3d'}">${esc(String(who.name||'Joueur').slice(0,24))}</b>`:''}${i>=0?funCard(i,'mini'):esc(String(m.t||'').slice(0,1000))}<time>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<div class="empty">Dis bonjour 👋</div>';
   const pn=$('#sheet .panel');if(pn)pn.scrollTop=pn.scrollHeight}
 async function dmSend(m){const c=ui.dmCur;if(!c||!dmOn())return;const me=meCard(),o=c.o;
+  if(c.g){const gc=(ui.convs||[]).find(x=>x.id===c.id)||c.c;const hd={g:gc.g,u:gc.u,p:gc.p,n:Object.assign({},gc.n,{[P.id]:{name:me.name,color:me.color}}),r:{[P.id]:Date.now()}};
+    try{await FB.dm.send(c.id,hd,Object.assign({from:P.id},m));if(ui.dmMsgs==null&&$('#dmList'))dmWatch(c.id)}catch(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Groupes pas encore activés par l\'admin':'Message non envoyé, réessaie')}return}
   const head={u:[S.uid,c.uid],p:[P.id,c.pid],n:{[P.id]:{name:me.name,color:me.color},[c.pid]:{name:String(o.name||'Joueur').slice(0,24),color:okCol(o.color)}},r:{[P.id]:Date.now()}};
   const ord=[P.id,c.pid].sort();if(ord[0]!==P.id){head.u.reverse();head.p.reverse()}
   try{await FB.dm.send(c.id,head,Object.assign({from:P.id},m));if(ui.dmMsgs==null&&$('#dmList'))dmWatch(c.id)}catch(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Messagerie pas encore activée par l\'admin':'Message non envoyé, réessaie')}}
@@ -3114,6 +3140,10 @@ const A={
   dmPicked:el=>{const cb=ui.dmPickCb;ui.dmPickCb=null;if(cb)cb(el.dataset.p,el.dataset.u)},
   dmOpen:el=>{if(!dmOn()){toast('Connecte-toi pour envoyer des messages');return}if(!el.dataset.u){toast('Ce joueur doit mettre à jour son appli');return}dmOpen(el.dataset.p,el.dataset.u)},
   dmFun:()=>dmTray(),
+  grpNew:()=>{if(!dmOn()){toast('Connecte-toi pour créer un groupe');return}grpNew()},
+  grpTog:el=>{const p=el.dataset.p,S0=ui.grpSel||(ui.grpSel={});if(S0[p])delete S0[p];else{if(Object.keys(S0).length>=11){toast('11 joueurs maximum');return}S0[p]=1}el.classList.toggle('on',!!S0[p]);el.setAttribute('aria-pressed',S0[p]?'true':'false');grpBtn()},
+  grpGo:()=>grpGo(),
+  dmOpenG:el=>dmOpenG(el.dataset.id),
   dmK:el=>{const t=$('#dmTray');if(t)t.remove();dmSend({k:el.dataset.k})},
   dmDel:el=>{if(!ui.dmCur||!confirm('Supprimer ce message ?'))return;FB.dm.del(ui.dmCur.id,el.dataset.id).catch(()=>toast('Suppression impossible'))},
   funSw:el=>funSwipe(+el.dataset.v),
