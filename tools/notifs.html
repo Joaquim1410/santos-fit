@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Installer les notifs · Santos Fit</title>
+<style>
+body{margin:0;background:#0b0b10;color:#f4f4f8;font:16px/1.45 -apple-system,system-ui,sans-serif;padding:20px 16px 40px}
+main{max-width:560px;margin:0 auto}
+h1{font-size:24px;margin:0 0 6px}p{color:#b9b9c6;margin:6px 0 14px}
+.box{background:#17171f;border:1px solid #2a2a36;border-radius:16px;padding:14px;margin:14px 0}
+.box>b{display:block;margin-bottom:6px;font-size:17px}
+ol{margin:6px 0 0;padding-left:22px;color:#d6d6e0}li{margin:5px 0}
+code{background:#0b0b10;border:1px solid #2a2a36;border-radius:6px;padding:1px 6px;font:14px ui-monospace,Menlo,monospace;color:#fff}
+textarea{width:100%;box-sizing:border-box;background:#0b0b10;color:#fff;border:1px solid #2a2a36;border-radius:10px;padding:10px;font:13px/1.4 ui-monospace,Menlo,monospace;resize:none}
+button{width:100%;margin-top:8px;padding:13px;border:0;border-radius:12px;font-weight:700;font-size:16px;background:linear-gradient(135deg,#ff6a2b,#ff2d78);color:#fff}
+button.sec{background:#2a2a36}
+.warn{color:#ffcf6a;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+<h1>Installer les notifs</h1>
+<p>Une fois en place, l'appli envoie de vraies notifs sur le téléphone : messages, likes, commentaires, stories des potes et rappels du coach. Compte environ 10 minutes. Un ordi est plus pratique pour l'étape 3.</p>
+
+<div class="box">
+<b>1. La clé des notifs</b>
+<p>Elle est fabriquée ici, sur ton appareil. Rien n'est envoyé nulle part.</p>
+<button id="go">Créer la clé</button>
+<div id="out" hidden>
+<p style="margin-top:12px"><b style="color:#fff">Secret <code>VAPID</code></b> : à coller seulement dans Cloudflare (étape 3), ne l'envoie à personne.</p>
+<textarea id="secret" rows="4" readonly></textarea>
+<button data-copy="secret">Copier le secret VAPID</button>
+<p style="margin-top:12px"><b style="color:#fff">Clé publique</b> : à m'envoyer à la fin (étape 5).</p>
+<textarea id="pub" rows="3" readonly></textarea>
+<button class="sec" data-copy="pub">Copier la clé publique</button>
+<p class="warn">Garde cette page ouverte jusqu'à la fin : si tu la recharges, une nouvelle clé est créée.</p>
+</div>
+</div>
+
+<div class="box">
+<b>2. Le code du serveur</b>
+<button class="sec" id="code">Copier le code du serveur</button>
+<textarea id="src" rows="3" readonly hidden></textarea>
+</div>
+
+<div class="box">
+<b>3. Le serveur sur Cloudflare (gratuit)</b>
+<ol>
+<li>Crée un compte sur <b>dash.cloudflare.com</b> (pas besoin de carte bancaire).</li>
+<li>Va dans <b>Workers &amp; Pages</b> › <b>Créer</b> › <b>Worker</b>. Appelle-le <code>santos-notifs</code> et touche <b>Déployer</b>.</li>
+<li>Touche <b>Modifier le code</b>, efface tout, colle le code de l'étape 2, puis <b>Déployer</b>.</li>
+<li>Dans <b>Paramètres</b> › <b>Variables et secrets</b>, ajoute un <b>secret</b> nommé <code>VAPID</code> avec le secret de l'étape 1.</li>
+</ol>
+</div>
+
+<div class="box">
+<b>4. L'accès à la base Firebase</b>
+<ol>
+<li>Ouvre <b>console.firebase.google.com</b>, projet <b>santos-fit</b>.</li>
+<li>Roue dentée ⚙️ › <b>Paramètres du projet</b> › <b>Comptes de service</b> › <b>Générer une nouvelle clé privée</b>. Un fichier <code>.json</code> se télécharge.</li>
+<li>Ouvre ce fichier et copie tout son contenu.</li>
+<li>Dans Cloudflare, ajoute un deuxième <b>secret</b> nommé <code>FIREBASE_SA</code> et colle ce contenu.</li>
+<li>Toujours dans les paramètres du Worker, section <b>Déclencheurs</b> › <b>Événements Cron</b>, ajoute <code>17 * * * *</code> : c'est ce qui envoie les rappels du coach toutes les heures.</li>
+</ol>
+<p class="warn">Ce fichier donne accès à toute la base : ne le colle que dans Cloudflare, puis supprime-le de ton appareil.</p>
+</div>
+
+<div class="box">
+<b>5. Envoie-moi deux infos</b>
+<ol>
+<li>L'adresse du Worker, du genre <code>https://santos-notifs.ton-nom.workers.dev</code>.</li>
+<li>La clé publique de l'étape 1.</li>
+</ol>
+<p>Je les mets dans l'appli et les notifs démarrent. Chacun devra juste retoucher <b>Activer les notifs</b> une fois si on le lui redemande.</p>
+</div>
+</main>
+<script>
+const b64u = a => btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+document.getElementById('go').onclick = async () => {
+  const k = await crypto.subtle.generateKey({ name: 'ECDSA', namedCurve: 'P-256' }, true, ['sign', 'verify']);
+  const j = await crypto.subtle.exportKey('jwk', k.privateKey);
+  document.getElementById('secret').value = JSON.stringify({ d: j.d, x: j.x, y: j.y });
+  document.getElementById('pub').value = b64u(await crypto.subtle.exportKey('raw', k.publicKey));
+  document.getElementById('out').hidden = false;
+  document.getElementById('go').hidden = true;
+};
+const copy = async (t, btn) => {
+  try { await navigator.clipboard.writeText(t.value); } catch (x) { t.hidden = false; t.select(); document.execCommand('copy'); }
+  btn.textContent = 'Copié ✓';
+};
+// le code est chargé tout de suite : sur iPhone, la copie doit se faire au moment même du toucher
+fetch('./notifs-worker.js', { cache: 'no-store' }).then(r => r.text()).then(t => { document.getElementById('src').value = t; }).catch(() => { document.getElementById('code').textContent = 'Code introuvable, recharge la page'; });
+document.getElementById('code').onclick = e => { const t = document.getElementById('src'); if (t.value) copy(t, e.target); };
+document.addEventListener('click', e => {
+  const id = e.target.dataset && e.target.dataset.copy; if (id) copy(document.getElementById(id), e.target);
+});
+</script>
+</body>
+</html>

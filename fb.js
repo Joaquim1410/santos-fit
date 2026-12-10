@@ -105,7 +105,7 @@ export const social = {
   del: id => F.deleteDoc(P_(id)),
   like: (id, on) => F.updateDoc(P_(id), { likes: on ? F.arrayUnion(me()) : F.arrayRemove(me()) }),
   comments: async id => (await F.getDocs(F.query(F.collection(db, 'posts', id, 'c'), F.orderBy('ts')))).docs.map(d => Object.assign({ id: d.id }, d.data())),
-  comment: async (id, v) => { await F.addDoc(F.collection(db, 'posts', id, 'c'), Object.assign({}, v, { uid: me(), ts: Date.now() })); await F.updateDoc(P_(id), { nc: F.increment(1) }); },
+  comment: async (id, v) => { const r = await F.addDoc(F.collection(db, 'posts', id, 'c'), Object.assign({}, v, { uid: me(), ts: Date.now() })); await F.updateDoc(P_(id), { nc: F.increment(1) }); return r.id; },
   delComment: async (id, cid) => { await F.deleteDoc(F.doc(db, 'posts', id, 'c', cid)); await F.updateDoc(P_(id), { nc: F.increment(-1) }); }
 };
 
@@ -123,6 +123,13 @@ export const dm = {
   },
   read: (id, pid) => F.setDoc(DM_(id), { r: { [pid]: Date.now() } }, { merge: true }),
   del: (id, mid) => F.deleteDoc(F.doc(db, 'dms', id, 'm', mid))
+};
+
+// Notifs instantanées : prévient le serveur (window.NOTIF_URL, tools/notifs-src.js) qu'un événement vient d'avoir lieu.
+// Le serveur relit l'événement dans Firestore avant d'envoyer la notif aux bonnes personnes.
+export const notify = async v => {
+  const u = window.NOTIF_URL; if (!u || !auth.currentUser) return;
+  try { const t = await auth.currentUser.getIdToken(); await fetch(u, { method: 'POST', keepalive: true, headers: { Authorization: 'Bearer ' + t, 'Content-Type': 'application/json' }, body: JSON.stringify(v) }); } catch (e) { }
 };
 
 // Notifications du coach : users/{uid}/push/{profil} (eau, repas, séance du jour, abonnement)
