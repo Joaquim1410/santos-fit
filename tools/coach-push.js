@@ -60,7 +60,7 @@ const enc = v => typeof v === 'boolean' ? { booleanValue: v } : Number.isInteger
     const lvl = +st.n || 0, m = COACH.pick(st, h, today, lvl, st.k);
     if (!m) continue;
     try {
-      await webpush.sendNotification(st.sub, JSON.stringify({ t: m.t, b: m.b, k: m.k, tag: 'coach-' + m.k }), { TTL: 3600, urgency: 'high' });
+      await webpush.sendNotification(st.sub, JSON.stringify({ t: m.t, b: m.b, k: m.k, n: Math.min(lvl + 1, 9), tag: 'coach-' + m.k }), { TTL: 3600, urgency: 'high' });
       sent++;
       const log = (Array.isArray(st.log) ? st.log : []).concat({ b: m.b, k: m.k, ts: now }).slice(-20);
       await patch(row.document.name, { n: Math.min(lvl + 1, 9), last: now, nd: today, cnt: cnt + 1, k: m.k, log });

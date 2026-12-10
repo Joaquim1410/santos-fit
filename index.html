@@ -891,7 +891,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=86; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=87; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2726,7 +2726,7 @@ const dmOn=()=>!!(FB&&FB.dm&&S.user);
 const myConvs=()=>(ui.convs||[]).filter(c=>Array.isArray(c.p)&&c.p.includes(P.id)&&c.last).sort((a,b)=>num(b.ts)-num(a.ts));
 const dmOther=c=>{const o=(c.p||[]).find(x=>x!==P.id)||P.id,i=(c.p||[]).indexOf(o),pp=ui.people?Object.values(ui.people).flat():[],e=pp.find(x=>x.pid===o)||{};const n=(c.n&&c.n[o])||{};return Object.assign({pid:o,uid:(c.u||[])[i],name:n.name||'Joueur',color:okCol(n.color)},e)};
 const dmUnread=c=>!!(c.last&&c.last.from!==P.id&&num(c.last.ts)>num(c.r&&c.r[P.id]));
-function dmBadge(){const n=P?myConvs().filter(dmUnread).length+(cdmUnread()?1:0):0,t=$('#tabSocial');if(t){let b=t.querySelector('.tbadge');if(n){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n>9?'9+':n}else if(b)b.remove()}return n}
+function dmBadge(){const n=P?myConvs().filter(dmUnread).length+(cdmUnread()?1:0):0;try{if(navigator.setAppBadge&&!document.hidden&&n!==ui.appBadge){ui.appBadge=n;(n?navigator.setAppBadge(n):navigator.clearAppBadge()).catch(()=>{})}}catch(e){}const t=$('#tabSocial');if(t){let b=t.querySelector('.tbadge');if(n){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n>9?'9+':n}else if(b)b.remove()}return n}
 function dmStart(){if(ui.dmUnsub||!dmOn())return;try{ui.dmUnsub=FB.dm.watchList((L,err)=>{if(!L){ui.dmErr=(err&&err.code)||'erreur';ui.convs=ui.convs||[];if(ui.tab==='social'&&ui.sseg==='dm')render();return}ui.dmErr=null;ui.convs=L;dmBadge();if($('#dmList')&&ui.dmMsgs)dmPaint();
   if(ui.tab==='social'&&ui.sseg==='dm'&&$('#sheet').hidden)render()})}catch(e){console.warn(e)}}
 const msgPrev=m=>m.k&&funOf(m.k)>=0?'😂 '+FUNC[funOf(m.k)][1]:String(m.t||'');
