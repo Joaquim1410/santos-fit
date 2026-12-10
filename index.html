@@ -14,6 +14,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png?v=103">
 <link rel="icon" href="icon-192.png?v=103">
 <meta name="theme-color" content="#07070b">
+<meta name="color-scheme" content="dark light">
 <script>(function(){
 var D={hl:'rgba(255,255,255,.04)',bg:'#07070b',card:'#14141b',card2:'#1d1d27',line:'rgba(255,255,255,.08)',ink:'#f5f5f7',mute:'#9b9bab',gold:'#ffd23f',org:'#ff6a2b',pink:'#ff2d78',sun:'linear-gradient(135deg,#ffd23f 0%,#ff6a2b 45%,#ff2d78 100%)'};
 var L={bg:'#f3f3f7',card:'#ffffff',card2:'#ebebf1',line:'rgba(20,20,40,.1)',ink:'#15151c',mute:'#6a6a7a',gold:'#b97800'};
@@ -110,7 +111,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--org);box-shadow:0 0 0
 #circ .cbar{height:8px;border-radius:4px;background:#25252e;overflow:hidden;margin:8px 0 12px}#circ .cbar i{display:block;height:100%;width:0;background:var(--org);transition:width .2s linear}
 #circ .cbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px}#circ .cbtns .btn{min-height:56px;font-size:17px}
 #circ .cfb{margin:auto 0;text-align:center}#circ .cfb .big{font:400 44px/1.1 Anton,Impact,sans-serif;color:var(--gold);margin-bottom:6px}#circ .cfb>.btn{display:block;width:100%;min-height:62px;font-size:20px;margin-top:10px}
-.cxon #tabs,.cxon #cnot{display:none}
+.cxon #tabs,.cxon #cnot{display:none}html.cxon #toast,html.cxon.vvb #toast,html.cxon.kb #toast{z-index:95;top:calc(70px + var(--st));bottom:auto;transform:translateX(-50%)}@media (max-height:680px){#circ .ct{font-size:64px}#circ .cn{font-size:22px}#circ .ctip{font-size:15px;min-height:0}#circ .cbtns .btn{min-height:50px}}
 input.ferr,select.ferr{border-color:#ff4d5e!important;box-shadow:0 0 0 3px rgba(255,77,94,.3)!important}
 button:focus-visible,[data-a]:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 .hud{font-family:Anton,Impact,"Arial Narrow",sans-serif;font-weight:400;letter-spacing:.01em;line-height:1}
@@ -1133,7 +1134,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=127; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=128; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1732,11 +1733,26 @@ function circCard(ts,td,D){const fut=D>dk(),c=ts.circ,ok=e=>td.lifts[e.lib]&&td.
   const h=(c.h||[]).slice(-1)[0];
   return`<div class="card"><b style="font-size:17px">Séance guidée · ${cxMin(ts)} min</b><div class="mute" style="font-size:14px;margin:4px 0 10px;line-height:1.4">Échauffement 4 min, puis ${c.n} tours de ${ts.ex.length} exercices : ${c.w} s d'effort, ${c.r} s de pause. Étirements à la fin. Le téléphone te guide à voix haute.${eq?'<br>À préparer : '+esc(eq)+'.':''}</div>
     ${fut?'<div class="mute" style="font-size:14px">C\'est un autre jour : tu la lanceras le jour même.</div>':`<button class="btn pri wide" style="min-height:58px;font-size:18px" data-a="circGo">${td.fin?'↻ Refaire la séance guidée':'▶ Démarrer la séance guidée'}</button>`}
+    ${fut?'':`<div class="row" style="gap:8px;margin-top:10px;flex-wrap:wrap"><button class="btn sm" data-a="cxTest">🔊 Tester le son</button>${INST.e&&!standalone()?'<button class="btn sm" data-a="instApp">📲 Mettre sur l\'écran d\'accueil</button>':''}</div>`}
     ${h?`<div class="mute" style="font-size:13px;margin-top:8px">Dernier avis : ${{easy:'trop facile',ok:'bien',hard:'trop dur'}[h.v]||''} (${esc(dShort(h.d))}). La séance a été adaptée.</div>`:''}</div>
   <div class="card list tdl" style="padding:2px 14px">${rows}</div>`+(td.fin?`<div class="card row" style="justify-content:space-between;border-color:#3ddc84"><div><b style="color:#3ddc84">Séance faite</b><div class="mute" style="font-size:13px">${ts.ex.filter(ok).length} / ${ts.ex.length} exercices · bravo</div></div><button class="btn sm" data-a="unfinish">Rouvrir</button></div>`:'')}
-let CX=null;
-function cxBeep(f=880,d=.12){try{const a=CX&&CX.ac;if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.start();o.stop(a.currentTime+d)}catch(e){}}
-function cxSay(t){if(!CX||!CX.voice)return;try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=1;speechSynthesis.cancel();speechSynthesis.speak(u)}catch(e){}}
+let CX=null;const INST={e:null};
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();INST.e=e;try{if(P&&$('#sheet').hidden&&(P.sessions||[]).some(x=>x&&x.circ))render()}catch(x){}});
+addEventListener('appinstalled',()=>{INST.e=null;toast('Santos Fit est sur ton écran d\'accueil 👍')});
+function voiceHelp(none){sheet(head('Le son et la voix',none?'Ton téléphone n\'a pas de voix française':'Si tu n\'entends rien')+`<div class="card" style="font-size:15px;line-height:1.55"><ol style="margin:0;padding-left:20px">
+  <li>Monte le <b>volume</b> avec le bouton sur le côté du téléphone, pendant que la séance tourne.</li>
+  <li>Sur un <b>Samsung</b> : ouvre <b>Paramètres › Gestion globale › Synthèse vocale</b> (ou « Text-to-speech »). Choisis <b>Samsung</b> ou <b>Google</b> comme moteur, puis la langue <b>Français</b>. Touche ⚙️ pour télécharger la voix si on te le propose.</li>
+  <li>Sur un autre Android : <b>Paramètres › Accessibilité › Synthèse vocale</b>, même réglage.</li>
+  <li>Reviens ici et touche <b>Tester le son</b>.</li></ol></div>
+  <div class="mute" style="font-size:14px;margin-top:10px">Sans la voix, la séance marche quand même : bips et vibrations à chaque changement, et tout est écrit en grand.</div>`)}function cxBeep(f=880,d=.12){try{const a=CX&&CX.ac;if(!a)return;if(a.state==='suspended')a.resume().catch(()=>{});const o=a.createOscillator(),g=a.createGain();o.frequency.value=f;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+d);o.start();o.stop(a.currentTime+d)}catch(e){}}
+let CXV=null;
+function cxVoiceFr(){try{const v=speechSynthesis.getVoices()||[];if(!v.length)return null;const fr=v.filter(x=>/^fr/i.test(x.lang||''));
+  return fr.find(x=>/fr.FR/i.test(x.lang)&&x.localService)||fr.find(x=>/fr.FR/i.test(x.lang))||fr[0]||false}catch(e){return null}}
+try{if('speechSynthesis' in window){CXV=cxVoiceFr();speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{CXV=cxVoiceFr()})}}catch(e){}
+function cxSpeak(t,rate){try{const u=new SpeechSynthesisUtterance(t);u.lang='fr-FR';u.rate=rate||.95;if(CXV)u.voice=CXV;
+  const go=()=>{try{speechSynthesis.resume()}catch(e){}speechSynthesis.speak(u)};
+  if(speechSynthesis.speaking||speechSynthesis.pending){speechSynthesis.cancel();setTimeout(go,80)}else go();return u}catch(e){return null}}
+function cxSay(t){if(!CX||!CX.voice)return;cxSpeak(t)}
 function circGo(){const D=LD(),ts=sessById(todayS(D));if(!ts||!ts.circ||D>dk())return;closeSheet();const c=ts.circ;
   const ex=ts.ex.filter(e=>LB[e.lib]).map((e,i)=>({i,lib:e.lib,hard:false,eased:false,done:0}));if(!ex.length)return;const st=[];
   CX_WARM.forEach(([n,t,mv])=>st.push({k:'warm',n,t,d:60,mv}));
@@ -1749,8 +1765,11 @@ function circGo(){const D=LD(),ts=sessById(todayS(D));if(!ts||!ts.circ||D>dk())r
     <div class="cph" id="cxPh"></div><div class="cn" id="cxN"></div><div class="cxa"><canvas class="mv3d" id="cxCv"></canvas><div id="cxSv"></div></div>
     <div class="ct num" id="cxT"></div><div class="ctip" id="cxTip"></div><div class="cbar"><i id="cxBar"></i></div><div class="cbtns" id="cxB"></div>`;
   document.body.appendChild(el);document.documentElement.classList.add('cxon');
-  try{navigator.wakeLock&&navigator.wakeLock.request('screen').then(w=>{if(CX)CX.wl=w}).catch(()=>{})}catch(e){}
-  mv3Drag($('#cxCv'));cxShow();CX.tm=setInterval(cxTick,200)}
+  cxWake();try{history.pushState({cx:1},'')}catch(e){}
+  mv3Drag($('#cxCv'));cxShow();CX.tm=setInterval(cxTick,200);setTimeout(()=>{if(CX&&CX.i===0)cxAnnounce()},300)}
+function cxWake(){try{if(!CX||!navigator.wakeLock||(CX.wl&&!CX.wl.released))return;navigator.wakeLock.request('screen').then(w=>{if(CX)CX.wl=w;else w.release()}).catch(()=>{})}catch(e){}}
+document.addEventListener('visibilitychange',()=>{const C=CX;if(!C||C.end||!C.st[C.i])return;if(document.hidden){if(!C.paused){C.paused=true;C.auto=1;mvPaused=true;try{speechSynthesis.cancel()}catch(e){}cxShow()}}else{cxWake();if(C.ac&&C.ac.state==='suspended')C.ac.resume().catch(()=>{});if(C.auto){C.auto=0;toast('Séance en pause. Touche Reprendre quand tu es prêt.')}}});
+addEventListener('popstate',()=>{const C=CX;if(!C)return;if(C.end){cxFb('ok');return}try{history.pushState({cx:1},'')}catch(e){}A.circStop()});
 function cxAnim(lib){const cv=$('#cxCv'),sv=$('#cxSv');if(!cv)return;
   if(lib&&MV3[lib]&&hasGL()&&!cv.dataset.fail){cv.dataset.mv3=lib;cv.style.display='';sv.innerHTML=''}
   else{cv.removeAttribute('data-mv3');cv.style.display='none';sv.innerHTML=lib&&MOVE_OF[lib]?mvSvg(lib,MOVE_OF[lib]).replace('class="movsvg"','class="movsvg big"'):'<div class="cemo">🧘</div>'}
@@ -1769,11 +1788,11 @@ function cxShow(){const C=CX;if(!C)return;const s=C.st[C.i],c=C.c,n=C.ex.length;
 function cxPaint(){const C=CX;if(!C)return;const s=C.st[C.i],t=Math.max(0,Math.ceil(C.left));$('#cxT').textContent=t>=60?Math.floor(t/60)+':'+String(t%60).padStart(2,'0'):t;$('#cxBar').style.width=Math.min(100,100*(1-C.left/s.d))+'%'}
 function cxAnnounce(){const C=CX,s=C.st[C.i];if(s.k==='work')cxSay((s.r===0&&s.i===0?'C\'est parti. ':'')+LB[s.x.lib].n);else if(s.k==='rest')cxSay(s.round?`Fin du tour ${s.r+1}. Une minute de pause. Prochain exercice : ${LB[s.x.lib].n}`:`Pause. Prochain : ${LB[s.x.lib].n}`);else cxSay(s.n)}
 function cxTick(){const C=CX;if(!C||C.paused)return;const now=Date.now();C.left-=(now-C.last)/1000;C.last=now;const t=Math.ceil(C.left);
-  if(t<=3&&t>=1&&t!==C.beat){C.beat=t;cxBeep(660,.1)}if(C.left<=0){cxNext(true);return}cxPaint()}
+  if(t<=3&&t>=1&&t!==C.beat){C.beat=t;cxBeep(660,.1);try{navigator.vibrate&&navigator.vibrate(40)}catch(e){}}if(C.left<=0){cxNext(true);return}cxPaint()}
 function cxNext(auto){const C=CX;if(!C)return;const s=C.st[C.i];if(s.k==='work'&&(auto||C.left<s.d/2))s.x.done++;
   C.i++;C.beat=99;if(C.i>=C.st.length){cxEnd();return}const n=C.st[C.i];C.left=n.d;C.last=Date.now();cxBeep(n.k==='work'?988:740,.25);try{navigator.vibrate&&navigator.vibrate(n.k==='work'?[120]:[60,60,60])}catch(e){}cxShow();cxAnnounce()}
 function cxStopTimers(){const C=CX;if(!C)return;clearInterval(C.tm);try{C.wl&&C.wl.release()}catch(e){}try{speechSynthesis.cancel()}catch(e){}}
-function cxEnd(stopped){const C=CX;if(!C)return;cxStopTimers();const did=C.ex.filter(x=>x.done).length;
+function cxEnd(stopped){const C=CX;if(!C||C.end)return;C.end=1;cxStopTimers();const did=C.ex.filter(x=>x.done).length;
   if(!did){cxClose();toast(stopped?'Séance arrêtée. Rien n\'est enregistré.':'Rien à enregistrer');return}
   if(!stopped){cxSay('Bravo, séance terminée ! Dis-moi comment c\'était.')}
   const min=Math.max(1,Math.round((Date.now()-C.t0)/60000)),nm=String(P.name||'').split(/\s+/)[0];
@@ -1783,7 +1802,7 @@ function cxEnd(stopped){const C=CX;if(!C)return;cxStopTimers();const did=C.ex.fi
     <button class="btn" data-a="cxFb" data-v="easy">😎 Trop facile</button><button class="btn ok" data-a="cxFb" data-v="ok">👍 Bien</button><button class="btn" data-a="cxFb" data-v="hard">😮‍💨 Trop dur</button>
     <div style="font-size:15px;margin:16px 0 6px">Un exercice était trop compliqué ? Touche-le :</div><div class="chips" id="cxHard">${C.ex.map((x,i)=>`<button class="chip${x.hard?' on':''}" data-a="cxHard" data-i="${i}">${esc(LB[x.lib].n)}</button>`).join('')}</div>`;
   el.appendChild(fb);mvPaused=true}
-function cxClose(){cxStopTimers();CX=null;const el=$('#circ');if(el)el.remove();document.documentElement.classList.remove('cxon');mvPaused=false}
+function cxClose(){cxStopTimers();CX=null;try{if(history.state&&history.state.cx)history.back()}catch(e){}const el=$('#circ');if(el)el.remove();document.documentElement.classList.remove('cxon');mvPaused=false}
 function circAdapt(ts,v,X){const c=ts.circ,ch=[],lvl=(e,d)=>{const L=ladOf(e.lib),k=L?L.indexOf(e.lib):-1;if(!L||k<0||!L[k+d])return false;const a=LB[e.lib].n;e.lib=L[k+d];ch.push(`${a} → ${LB[e.lib].n} (${d<0?'plus facile':'plus dur'})`);return true};
   c.h=(c.h||[]).concat([{d:dk(),v}]).slice(-30);
   X.forEach(x=>{const e=ts.ex[x.i];if(!e)return;if(x.hard&&!lvl(e,-1))ch.push(`${exName(e)} : c'est déjà la version la plus simple. Fais-le plus lentement, sans forcer.`)});
@@ -3968,7 +3987,13 @@ const A={
     d.lifts[k]={n:exName(e),s:Array.from({length:Math.max(1,pl.sets)},()=>({w,r:pl.r}))};saveDay(d);const y=scrollY;render();scrollTo(0,y);
     if(had&&w>pb)gta('Nouveau record',`${exName(e)} : ${f1(w)} kg · +${f1(w-pb)} kg`);else toast(`${exName(e)} validé : ${pl.sets} × ${pl.r}${w?' à '+f1(w)+' kg':''}`)},
   circGo:()=>circGo(),
-  circStop:()=>{if(!CX)return;if(CX.st[CX.i]&&confirm('Arrêter la séance ? Ce que tu as déjà fait sera gardé.'))cxEnd(true)},
+  cxTest:()=>{try{const a=new(window.AudioContext||window.webkitAudioContext)();const o=a.createOscillator(),g=a.createGain();o.frequency.value=880;o.connect(g);g.connect(a.destination);g.gain.setValueAtTime(.25,a.currentTime);g.gain.exponentialRampToValueAtTime(.001,a.currentTime+.3);o.start();o.stop(a.currentTime+.3);setTimeout(()=>a.close().catch(()=>{}),800)}catch(e){}
+    try{navigator.vibrate&&navigator.vibrate(120)}catch(e){}
+    if(!('speechSynthesis' in window)){voiceHelp(1);return}CXV=cxVoiceFr();if(CXV===false){voiceHelp(1);return}
+    const nm=String(P&&P.name||'').split(/\s+/)[0];const u=cxSpeak(`Bonjour ${nm}. Je suis prêt, on y va quand tu veux.`);let ok=false;if(u){u.onstart=()=>{ok=true};u.onerror=()=>{}}
+    toast('🔊 Tu dois entendre un bip puis une voix');setTimeout(()=>{if(!ok&&$('#sheet').hidden)voiceHelp(CXV===false)},4000)},
+  instApp:async()=>{const e=INST.e;if(!e){toast('Menu ⋮ du navigateur › Installer l\'appli (ou Ajouter à l\'écran d\'accueil)');return}INST.e=null;try{e.prompt();await e.userChoice}catch(x){}render()},
+  circStop:()=>{if(!CX)return;if(CX.end){cxFb('ok');return}if(CX.st[CX.i]&&confirm('Arrêter la séance ? Ce que tu as déjà fait sera gardé.'))cxEnd(true)},
   cxPause:()=>{if(!CX)return;CX.paused=!CX.paused;CX.last=Date.now();mvPaused=CX.paused;try{CX.paused?speechSynthesis.cancel():0}catch(e){}cxShow()},
   cxNext:()=>cxNext(false),
   cxVoice:el=>{if(!CX)return;CX.voice=!CX.voice;el.textContent=CX.voice?'🔊':'🔇';if(!CX.voice)try{speechSynthesis.cancel()}catch(e){}},
