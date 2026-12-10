@@ -891,7 +891,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=85; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=86; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1278,7 +1278,16 @@ async function pushOn(){if(!S.user||!FB||!FB.push){toast('Connecte-toi à ton co
   if(perm!=='granted'){toast('Notifs refusées : autorise-les dans Réglages › Notifications › Santos Fit');return}
   try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(PUSHK)});
     P.push={on:1,k:PUSHK.slice(0,12)};saveP();await pushSync(true,sub);render();toast('Le coach peut maintenant te harceler 📲')}catch(e){console.warn(e);toast('Activation impossible, réessaie')}}
-async function pushOff(){P.push={on:0};saveP();render();try{await FB.push.save(P.id,{on:false})}catch(e){}toast('Notifs du coach coupées')}
+function pushAsk(){if(!P||!PUSHK||!S.user||!FB||!FB.push||(P.push&&P.push.on))return;
+  if(pushOk()&&Notification.permission==='granted'&&(!isIOS()||standalone())){pushOn();return}
+  if(P.push&&P.push.off)return;if(pushOk()&&Notification.permission==='denied')return;if(Date.now()-num(P.pushAsk)<4*864e5)return;
+  const ios=isIOS()&&!standalone();if(!ios&&!pushOk())return;if(!$('#sheet').hidden||!$('#who').hidden||document.documentElement.classList.contains('cvopen'))return;
+  P.pushAsk=Date.now();saveP();
+  sheet(`<div style="text-align:center;padding:14px 4px 6px"><div class="coachav" style="width:72px;height:72px;font-size:28px;margin:0 auto 12px;border-radius:20px">LS</div>
+  <h3 style="margin:0 0 6px;font-size:22px">Le coach veut pouvoir t'écrire</h3><p class="mute" style="margin:0 0 16px;font-size:15px">Pas bu, pas mangé, séance zappée : il t'envoie une notif, même appli fermée. Plus tu l'ignores, plus il s'énerve 😤</p></div>
+  ${ios?`<div class="card" style="text-align:left"><b>Sur iPhone, une étape avant :</b><ol style="margin:8px 0 0;padding-left:20px;font-size:15px;line-height:1.55"><li>Touche <b>Partager</b> ⬆️ dans Safari</li><li><b>Sur l'écran d'accueil</b></li><li>Ouvre Santos Fit depuis l'icône : le coach te reproposera les notifs</li></ol></div><button class="btn pri wide" data-a="close" style="margin-top:12px">Compris</button>`
+  :`<button class="btn pri wide" data-a="pushOnAsk">Activer les notifs</button>`}<button class="btn wide" data-a="pushLater" style="margin-top:8px;background:none">Plus tard</button>`)}
+async function pushOff(){P.push={on:0,off:1};saveP();render();try{await FB.push.save(P.id,{on:false})}catch(e){}toast('Notifs du coach coupées')}
 function pushData(){const st=nagState(),next={};for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dk(d);next[k]=todayS(k)?1:0}
   let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
   return{on:true,tz,name:String(P.name||'').trim().split(/\s+/)[0].slice(0,20),d:st.d,water:st.water,meals:st.meals,done:st.done,next}}
@@ -3082,7 +3091,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function welcomeName(p){const w=WT[p&&p.sex==='f'?'f':'h'],n=String((p&&p.name)||'').trim().split(/\s+/)[0].slice(0,14)||'champion',r=Math.random();
   return r<.4?rnd(w.a)+' '+n:r<.8?n+' '+rnd(w.b):rnd(w.a)+' '+n+' '+rnd(w.b)}
 function hello(p,sub){gta('Bienvenue\n'+welcomeName(p),sub||rnd(WS))}
-function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)hello(P);try{dmStart()}catch(e){}{const q=P;if(COACH_IN&&!ui.coachIn){ui.coachIn=1;setTimeout(()=>{if(P===q)coachInbox()},900)}else pushImport().finally(()=>setTimeout(()=>{if(P===q)coachNag()},welcome?4200:1500));setTimeout(()=>{if(P===q)pushSync(true)},3000)}if(SANTE_IN){const r=SANTE_IN;SANTE_IN=null;setTimeout(()=>applySteps(r,'sante'),700)}if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
+function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)hello(P);try{dmStart()}catch(e){}{const q=P;setTimeout(()=>{if(P===q)pushAsk()},welcome?9000:5000);if(COACH_IN&&!ui.coachIn){ui.coachIn=1;setTimeout(()=>{if(P===q)coachInbox()},900)}else pushImport().finally(()=>setTimeout(()=>{if(P===q)coachNag()},welcome?4200:1500));setTimeout(()=>{if(P===q)pushSync(true)},3000)}if(SANTE_IN){const r=SANTE_IN;SANTE_IN=null;setTimeout(()=>applySteps(r,'sante'),700)}if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
 
 /* ---------- actualiser ---------- */
 const FUN=[['🏋️','Le coach soulève toute l\'appli…'],['🍗','Recharge en protéines…'],['💪','Gonflage des biceps en cours…'],['🌴','Retour à Los Santos…'],['🚓','Les flics de Los Santos vérifient tes perfs…'],['🥚','Cuisson de 6 œufs durs…'],['🦍','Un gorille a pris la presse, on attend…'],['🥤','Shake de whey dans le mixeur…'],['😤','Dernière rep, allez !'],['🧃','Pause créatine…'],['🦵','On ne saute pas le leg day…'],['🔥','Ça chauffe à la salle…'],['🚗','Drive-by au rayon haltères…'],['🛌','Réveil après 8 h de sommeil…']];
@@ -3305,6 +3314,8 @@ const A={
   convBack:()=>convClose(),
   pushOn:()=>pushOn(),
   pushOff:()=>pushOff(),
+  pushOnAsk:()=>{closeSheet();pushOn()},
+  pushLater:()=>closeSheet(),
   grpNew:()=>{if(!dmOn()){toast('Connecte-toi pour créer un groupe');return}grpNew()},
   grpTog:el=>{const p=el.dataset.p,S0=ui.grpSel||(ui.grpSel={});if(S0[p])delete S0[p];else{if(Object.keys(S0).length>=11){toast('11 joueurs maximum');return}S0[p]=1}el.classList.toggle('on',!!S0[p]);el.setAttribute('aria-pressed',S0[p]?'true':'false');grpBtn()},
   grpGo:()=>grpGo(),
