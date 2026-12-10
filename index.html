@@ -1094,7 +1094,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=123; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=124; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1141,7 +1141,7 @@ const saveP=()=>put('p-'+P.id,P);
 const days=()=>Object.values(S.docs).filter(d=>d.type==='day'&&d.pid===P.id).sort((a,b)=>a.date<b.date?-1:1);
 const dayKey=d=>'d-'+P.id+'-'+d;
 const getDay=d=>S.docs[dayKey(d)]||{type:'day',pid:P.id,date:d,lifts:{},meals:[],water:0};
-const saveDay=o=>{if(o.date===dk()&&Object.values(o.lifts||{}).some(l=>l.s&&l.s.length))o.upd=Date.now();put(dayKey(o.date),o)};
+const saveDay=o=>{if(o.date===dk()&&Object.values(o.lifts||{}).some(l=>l.s&&l.s.length))o.upd=Date.now();put(dayKey(o.date),o);if(o.date===dk()&&!o.congr)setTimeout(()=>{try{coachCongr(o.date)}catch(e){console.warn(e)}},3000)};
 const exKey=e=>e.lib||('c-'+e.id);
 const exName=e=>e.name||(LB[e.lib]?LB[e.lib].n:'Exercice');
 const curW=()=>{const b=(P.body||[]).slice().sort((a,b)=>a.d<b.d?-1:1);return b.length?b[b.length-1].w:P.weight||70};
@@ -1480,6 +1480,18 @@ function cdmGym(){const D=dk(),td=getDay(D),ts=sessById(todayS(D)),L=td.lifts||{
   const fin=td.fin?'':' Touche « Terminer la séance » dans Séance pour la clôturer.';
   if(!ts)return`Vu : ${sets} séries notées aujourd'hui${bn.length?' ('+bn.join(', ')+')':''}. Jour de repos et t'es venu quand même. Respect. 💪`+fin;
   return`Vu : ${done.length}/${ts.ex.length} exos de ${ts.name}${bn.length?' + '+bn.join(', '):''}, ${sets} séries.`+(sk.length?` ${sk.join(', ')} sauté${sk.length>1?'s':''}${bn.length?', mais t\'as compensé':''} : ça compte, séance validée. 💪`:' Séance complète. Propre. 💪')+fin}
+function coachCongr(D){if(!P)return;const td=getDay(D);if(td.congr)return;const L=td.lifts||{},ok=k=>L[k]&&L[k].s&&L[k].s.length,ks=Object.keys(L).filter(ok);if(!ks.length)return;
+  const ts=sessById(todayS(D)),all=ts&&ts.ex.length&&ts.ex.every(e=>ok(exKey(e)));if(!td.fin&&!all)return;
+  td.congr=Date.now();put(dayKey(D),td);
+  const nm=String(P.name||'').split(/\s+/)[0]||'champion',sets=ks.reduce((a,k)=>a+L[k].s.length,0),ton=ks.reduce((a,k)=>a+L[k].s.reduce((b,y)=>b+(y.w||0)*(y.r||0),0),0);
+  const kk=new Set(ts?ts.ex.map(exKey):[]),done=ts?ts.ex.filter(e=>ok(exKey(e))).length:ks.length,tot=ts?ts.ex.length:ks.length,bn=ks.filter(k=>!kk.has(k)).map(k=>L[k].n||(LB[k]?LB[k].n:k));
+  const r=a=>a[Math.floor(Math.random()*a.length)],st=`${ts?done+'/'+tot+' exos':ks.length+' exos'}, ${sets} séries${ton?', '+(ton>=1000?f1(ton/1000)+' t':f0(ton)+' kg')+' soulevés':''}${bn.length?' + '+bn.join(', '):''}`;
+  const t=(done>=tot?r([`Bravo ${nm} ! Séance terminée : ${st}. Je suis fier de toi. 💪`,`Propre, ${nm}. ${st}. Mange bien et dors, c'est là que le muscle pousse. 🔥`,`Séance bouclée, ${nm} : ${st}. C'est comme ça qu'on avance. 🏆`]):`Bien joué ${nm} ! Séance terminée : ${st}. Pas tout fait, mais t'es venu et t'as bossé, ça compte. 💪`);
+  const N=nagOf();N.n=0;cdmAdd({c:1,t,ts:Date.now()});try{dmBadge()}catch(e){}
+  let b=$('#cnot');if(!b){b=document.createElement('button');b.id='cnot';document.body.appendChild(b)}
+  b.dataset.a='cnot';b.dataset.k='congr';b.innerHTML=`<div class="coachav">LS</div><div class="grow"><div class="h"><b>Coach Los Santos</b><span>maintenant</span></div><div class="m">${esc(t)}</div></div>`;
+  b.classList.remove('on');void b.offsetWidth;b.classList.add('on');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+  clearTimeout(nagT);nagT=setTimeout(()=>b.classList.remove('on'),9000)}
 function cdmReply(t){const q=t.toLowerCase(),r=a=>a[Math.floor(Math.random()*a.length)];
   const lv=Math.min(nagOf().n|0,4),td=getDay(dk()),done=Object.values(td.lifts||{}).some(l=>l&&l.s&&l.s.length),plan=!!todayS(dk()),tone=done?'fier':lv===0?'calme':'tendu',nm=String(P.name||'').split(/\s+/)[0]||'champion';
   if(/\b(bu|eau|verre|bois|gourde)/.test(q)&&(num(td.water)||0)>0)return`Vu, ${num(td.water)} verre${num(td.water)>1?'s':''} noté${num(td.water)>1?'s':''} aujourd'hui. Continue. 💧`;
@@ -3862,7 +3874,7 @@ const A={
   dmPicked:el=>{const cb=ui.dmPickCb;ui.dmPickCb=null;if(cb)cb(el.dataset.p,el.dataset.u)},
   dmOpen:el=>{if(!dmOn()){toast('Connecte-toi pour envoyer des messages');return}if(!el.dataset.u){toast('Ce joueur doit mettre à jour son appli');return}dmOpen(el.dataset.p,el.dataset.u)},
   dmFun:()=>dmTray(),
-  cnot:el=>{el.classList.remove('on');const k=el.dataset.k;if(k==='sess'){ui.tab='log'}else{ui.tab='food';ui.fseg='meals';ui.fdate=dk()}closeSheet();render();scrollTo(0,0)},
+  cnot:el=>{el.classList.remove('on');const k=el.dataset.k;if(k==='congr'){closeSheet();cdmOpen();return}if(k==='sess'){ui.tab='log'}else{ui.tab='food';ui.fseg='meals';ui.fdate=dk()}closeSheet();render();scrollTo(0,0)},
   nagTog:()=>{const N=nagOf();N.off=!N.off;saveP();render();toast(N.off?'Le coach se tait… pour l\'instant':'Le coach te surveille')},
   nagTest:()=>coachNag(true),
   setMark:el=>{try{localStorage.setItem('sf-mark',el.dataset.m)}catch(e){}logoPaint();markIcon();const y=($('#sheet .panel')||{}).scrollTop||0;modesSheet();const pn=$('#sheet .panel');if(pn)pn.scrollTop=y;toast('Logo « '+MARKS[el.dataset.m].n+' »')},
