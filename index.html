@@ -248,16 +248,42 @@ ol.steps li{margin:5px 0}
 /* rest timer */
 #rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--sb));z-index:21;display:flex;align-items:center;gap:10px;background:#000;border:1px solid rgba(255,255,255,.15);border-radius:30px;padding:6px 6px 6px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #rest .hud{font-size:22px;color:var(--gold)}
-.musg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.musb{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:14px}.musb i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;color:#fff;background:var(--mc)}.musb.on{border-color:var(--mc);box-shadow:0 0 0 3px color-mix(in srgb,var(--mc) 35%,transparent)}
-#rest .mus{width:38px;padding:0;color:#fff;background:var(--mc,var(--card2))}
-.musg.sm{margin-top:6px;gap:8px}.musg.sm .musb{padding:10px 4px;font-size:13px;color:var(--ink,#fff)}.musg.sm .musb i{width:34px;height:34px;font-size:17px}
-.spo{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.12);color:#fff;min-width:0}
-.spo-c{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#1DB954}.spo-e{display:grid;place-items:center;font-size:20px;color:#fff}
-.spo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.spo-t b,.spo-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spo-t b{font-size:14px}.spo-t span{font-size:12.5px;opacity:.72}
-.spo-b{display:flex;align-items:center;gap:2px;flex:none}.spo-b button{width:40px;height:44px;display:grid;place-items:center;border:0;background:none;color:inherit;border-radius:12px;padding:0}.spo-b svg{width:22px;height:22px}
-.spo-b .pp{width:44px;background:#fff;color:#111;border-radius:50%;height:44px}.spo-b button:active{transform:scale(.92)}
-.spo.big{flex-wrap:wrap;justify-content:center;padding:14px;background:var(--card);border-color:var(--line);color:var(--ink,#fff)}.spo.big .spo-c{width:min(220px,60vw);height:min(220px,60vw);border-radius:16px}.spo.big .spo-e{font-size:60px}
-.spo.big .spo-t{flex-basis:100%;text-align:center;margin-top:6px}.spo.big .spo-t b{font-size:17px}.spo.big .spo-b{gap:14px;margin-top:4px}.spo.big .spo-b button{width:52px;height:52px}.spo.big .spo-b .pp{width:60px;height:60px;background:#1DB954;color:#fff}.spo.big svg{width:26px;height:26px}
+#rest .mus{width:38px;padding:0;color:#fff;background:var(--mg,var(--card2));display:grid;place-items:center}#rest .mus svg{width:20px;height:20px}
+.mlogo{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;color:#fff;background:var(--mg,var(--card2));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 16px -6px var(--ma,transparent)}.mlogo svg{width:62%;height:62%}
+.mtiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mtile{position:relative;display:flex;align-items:center;gap:10px;padding:10px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;font-weight:700;font-size:14px;text-align:left;overflow:hidden;min-height:60px;transition:transform .15s}
+.mtile b{line-height:1.15}.mtile:active{transform:scale(.97)}.mtile .mlogo{width:38px;height:38px;border-radius:12px}
+.mtile.on{background:var(--mg);border-color:transparent;color:#fff;box-shadow:0 10px 26px -12px var(--ma),inset 0 1px 0 rgba(255,255,255,.3)}.mtile.on .mlogo{background:rgba(255,255,255,.2);box-shadow:none}
+.mtile.on{padding-right:28px}.mtile.on::after{content:"✓";position:absolute;top:7px;right:9px;font-size:12px;width:18px;height:18px;border-radius:50%;background:#fff;color:#111;display:grid;place-items:center;font-weight:800}
+.mtiles.big .mtile{flex-direction:column;align-items:flex-start;justify-content:space-between;min-height:120px;padding:14px;background:var(--mg);border:0;color:#fff;font-size:16px;box-shadow:inset 0 1px 0 rgba(255,255,255,.3),0 12px 30px -16px var(--ma)}
+.mtiles.big .mtile .mlogo{width:46px;height:46px;background:rgba(255,255,255,.18);box-shadow:none}.mtiles.big .mtile::before{content:"";position:absolute;right:-30px;bottom:-30px;width:110px;height:110px;border-radius:50%;border:16px solid rgba(255,255,255,.1)}
+.mtiles.sm .mtile{min-height:52px;padding:8px;font-size:13px}.mtiles.sm .mtile .mlogo{width:32px;height:32px;border-radius:10px}
+.mhero{position:relative;overflow:hidden;isolation:isolate;margin-top:6px;padding:16px;border-radius:24px;background:var(--mg);color:#fff;box-shadow:0 18px 40px -22px var(--ma),inset 0 1px 0 rgba(255,255,255,.25)}
+.mhero::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(120% 70% at 100% 0,rgba(255,255,255,.22),transparent 55%),repeating-linear-gradient(115deg,rgba(255,255,255,.05) 0 2px,transparent 2px 14px)}
+.mhero::after{content:"";position:absolute;right:-60px;top:-60px;width:200px;height:200px;border-radius:50%;border:26px solid rgba(255,255,255,.08);z-index:-1}
+.mbg{position:absolute;inset:-40px;z-index:-2;background:var(--mg) center/cover;filter:blur(34px) saturate(1.5) brightness(.75)}
+.mh-top{display:flex;align-items:center;gap:12px}.mh-top .mlogo{background:rgba(255,255,255,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.35)}.mh-top b{display:block;font-size:18px;line-height:1.2}.mh-top span:not(.mlogo):not(.eq){font-size:13px;opacity:.85}
+.mh-main{display:flex;align-items:flex-end;gap:12px;margin-top:26px}.mh-main>div{flex:1;min-width:0}.mh-t{font:800 24px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.02em}.mh-s{font-size:14px;opacity:.85;margin-top:4px}
+.mplay{flex:none;width:62px;height:62px;border-radius:50%;border:0;display:grid;place-items:center;background:#fff;color:#111;box-shadow:0 10px 24px -8px rgba(0,0,0,.6);transition:transform .15s}.mplay:active{transform:scale(.92)}.mplay svg{width:28px;height:28px;margin-left:3px}
+.mplay.sm{width:40px;height:40px;background:var(--ma);color:var(--mo)}.mplay.sm svg{width:20px;height:20px;margin-left:2px}
+.mgo{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;margin-top:12px;min-height:48px;border:0;border-radius:16px;background:rgba(255,255,255,.95);color:#111;font:700 15px Inter,system-ui,sans-serif}.mgo svg{width:20px;height:20px}
+.mcard{margin-top:12px;padding:16px;border-radius:20px;background:linear-gradient(160deg,color-mix(in srgb,var(--ma) 16%,var(--card)) 0%,var(--card) 60%);border:1px solid color-mix(in srgb,var(--ma) 28%,transparent)}.mcard>b{font-size:16px}.mcard p{font-size:14px;color:var(--mute);margin:4px 0 12px}.mcard p b{color:var(--ink)}
+.mbtn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px;border:0;border-radius:14px;background:var(--mg);color:#fff;font:700 15px Inter,system-ui,sans-serif;box-shadow:0 10px 22px -12px var(--ma)}.mbtn svg{width:22px;height:22px}.mbtn.sm{width:auto;min-width:64px;padding:0 16px;min-height:44px}
+.mlbl{margin:18px 2px 8px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.mpill{display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:8px;border-radius:18px;border:1px solid rgba(255,255,255,.16);background:linear-gradient(100deg,color-mix(in srgb,var(--ma) 70%,#000) 0%,rgba(0,0,0,.5) 75%);color:#fff;font:inherit;text-align:left;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.mpill .mlogo{width:40px;height:40px;border-radius:12px}.mpill b{display:block;font-size:14px;line-height:1.2}.mpill small{display:block;font-size:12.5px;opacity:.75;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.mpill .grow{min-width:0}
+.mstrip{margin-top:12px}
+.eq{display:inline-flex;align-items:flex-end;gap:2.5px;height:18px;flex:none;margin:0 4px}.eq i{width:3px;height:100%;border-radius:2px;background:currentColor;transform-origin:bottom;animation:eq 1s ease-in-out infinite}
+.eq i:nth-child(2){animation-delay:-.4s;animation-duration:.8s}.eq i:nth-child(3){animation-delay:-.2s;animation-duration:1.15s}.eq i:nth-child(4){animation-delay:-.65s;animation-duration:.9s}.eq.off i{animation:none;transform:scaleY(.3)}
+@keyframes eq{0%,100%{transform:scaleY(.3)}50%{transform:scaleY(1)}}
+.spo{display:flex;align-items:center;gap:10px;padding:8px;border-radius:18px;background:linear-gradient(100deg,color-mix(in srgb,var(--ma,#1ED760) 62%,#000) 0%,rgba(0,0,0,.55) 72%);border:1px solid rgba(255,255,255,.16);color:#fff;min-width:0;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.spo-c{width:44px;height:44px;border-radius:12px;object-fit:cover;flex:none;background:var(--mg,#1DB954);box-shadow:0 6px 14px -6px rgba(0,0,0,.7)}.spo-e{display:grid;place-items:center;color:#fff}.spo-e svg{width:60%;height:60%}
+.spo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.spo-t b,.spo-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spo-t b{font:700 14px/1.25 Inter,system-ui,sans-serif}.spo-t span{font:500 12.5px/1.3 Inter,system-ui,sans-serif;opacity:.75}
+.spo-b{display:flex;align-items:center;gap:0;flex:none}.spo-b button{width:38px;height:44px;display:grid;place-items:center;border:0;background:none;color:inherit;border-radius:12px;padding:0}.spo-b svg{width:22px;height:22px}
+.spo-b .pp{width:44px;background:var(--ma,#fff);color:var(--mo,#111);border-radius:50%;height:44px}.spo-b button:active{transform:scale(.92)}
+.spo.big{flex-wrap:wrap;justify-content:center;padding:18px 4px 4px;background:none;border:0;backdrop-filter:none;-webkit-backdrop-filter:none}.spo.big .spo-c{width:min(230px,62vw);height:min(230px,62vw);border-radius:18px;box-shadow:0 22px 40px -14px rgba(0,0,0,.75)}
+.spo-p{flex-basis:100%;height:4px;border-radius:4px;background:rgba(255,255,255,.25);margin-top:10px;overflow:hidden}.spo-p i{display:block;height:100%;background:#fff;border-radius:4px;transition:width 1s linear}.spo-tm{flex-basis:100%;display:flex;justify-content:space-between;font-size:11.5px;opacity:.75;font-variant-numeric:tabular-nums}
+.spo.big .spo-t{flex-basis:100%;text-align:center;margin-top:12px}.spo.big .spo-t b{font:800 19px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em}.spo.big .spo-t span{font-size:14px}.spo.big .spo-b{gap:18px;margin-top:6px}.spo.big .spo-b button{width:52px;height:52px}.spo.big .spo-b .pp{width:66px;height:66px;background:#fff;color:#111;box-shadow:0 10px 24px -8px rgba(0,0,0,.6)}.spo.big svg{width:28px;height:28px}
 #rest .l{font-size:12px;color:var(--mute);font-weight:700}
 #rest button{white-space:nowrap;height:38px;padding:0 12px;border-radius:19px;background:var(--card2);font-weight:700;font-size:14px}
 
@@ -774,7 +800,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=67; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=68; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -850,9 +876,17 @@ const dayLbl=D=>{const t=dk(),n=Math.round((pd(D)-pd(t))/864e5);return n===0?"Au
 /* ---------- ui primitives ---------- */
 function toastUndo(m){const t=$('#toast');t.innerHTML=esc(m)+' <button data-a="undo" style="color:var(--org);font-weight:700;margin-left:8px;pointer-events:auto">Annuler</button>';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4500)}
 /* ---------- musique : ouvre l'appli de l'utilisateur (Spotify, Deezer, Apple Music) ---------- */
-const MUSIC={spotify:{n:'Spotify',c:'#1DB954',app:'spotify:',web:'https://open.spotify.com/',q:q=>['spotify:search:'+encodeURIComponent(q),'https://open.spotify.com/search/'+encodeURIComponent(q)],ex:'https://open.spotify.com/playlist/…'},
-  deezer:{n:'Deezer',c:'#A238FF',app:'deezer://www.deezer.com/',web:'https://www.deezer.com/',q:q=>['deezer://www.deezer.com/search/'+encodeURIComponent(q),'https://www.deezer.com/search/'+encodeURIComponent(q)],ex:'https://www.deezer.com/playlist/…'},
-  apple:{n:'Apple Music',c:'#FA2D48',app:'music://',web:'https://music.apple.com/',q:q=>['music://music.apple.com/search?term='+encodeURIComponent(q),'https://music.apple.com/search?term='+encodeURIComponent(q)],ex:'https://music.apple.com/fr/playlist/…'}};
+const MUSIC={spotify:{n:'Spotify',c:'#1DB954',a:'#1ED760',o:'#04140a',g:'linear-gradient(155deg,#1ed760 0%,#139a45 30%,#0b3a1c 66%,#050906 100%)',app:'spotify:',web:'https://open.spotify.com/',q:q=>['spotify:search:'+encodeURIComponent(q),'https://open.spotify.com/search/'+encodeURIComponent(q)],ex:'https://open.spotify.com/playlist/…'},
+  deezer:{n:'Deezer',c:'#A238FF',a:'#B45CFF',o:'#fff',g:'linear-gradient(155deg,#ff7a59 0%,#e0389b 30%,#8a2bf0 62%,#160a2e 100%)',app:'deezer://www.deezer.com/',web:'https://www.deezer.com/',q:q=>['deezer://www.deezer.com/search/'+encodeURIComponent(q),'https://www.deezer.com/search/'+encodeURIComponent(q)],ex:'https://www.deezer.com/playlist/…'},
+  apple:{n:'Apple Music',c:'#FA2D48',a:'#FF3B5C',o:'#fff',g:'linear-gradient(155deg,#ffb0bf 0%,#fb5c74 26%,#d8193a 58%,#2a0710 100%)',app:'music://',web:'https://music.apple.com/',q:q=>['music://music.apple.com/search?term='+encodeURIComponent(q),'https://music.apple.com/search?term='+encodeURIComponent(q)],ex:'https://music.apple.com/fr/playlist/…'},
+  ytm:{n:'YouTube Music',c:'#FF0033',a:'#FF2A4D',o:'#fff',g:'linear-gradient(155deg,#ff6a3d 0%,#ff0033 32%,#6d0016 66%,#0c0203 100%)',app:'youtubemusic://',web:'https://music.youtube.com/',q:q=>[null,'https://music.youtube.com/search?q='+encodeURIComponent(q)],ex:'https://music.youtube.com/playlist?list=…'}};
+const GL={spotify:'<path d="M4.8 9.2c4.8-1.7 10.2-1.2 14.6 1.2M6 12.9c3.9-1.3 8.2-.9 11.7 1M7.2 16.4c3-.9 6.3-.6 9.1.8" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"/>',
+  deezer:'<path d="M3 17h3.2M3 13.6h3.2M8.4 17h3.2M8.4 13.6h3.2M8.4 10.2h3.2M13.8 17H17M13.8 13.6H17M13.8 10.2H17M13.8 6.8H17M19.2 17h1.8" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>',
+  apple:'<path d="M9.4 17.6V6.4l9.6-2v11.2" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="7" cy="17.6" r="2.6" fill="currentColor"/><circle cx="16.6" cy="15.6" r="2.6" fill="currentColor"/>',
+  ytm:'<circle cx="12" cy="12" r="8.2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M10 8.6v6.8l5.6-3.4z" fill="currentColor"/>'};
+const mGl=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${GL[k]||'<path d="M9 18V6l10-2v12" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="7" cy="18" r="2.4" fill="currentColor"/><circle cx="17" cy="16" r="2.4" fill="currentColor"/>'}</svg>`;
+const mVars=x=>x?`--mc:${x.c};--ma:${x.a};--mo:${x.o};--mg:${x.g}`:'';
+const eqz=on=>`<span class="eq${on?'':' off'}" aria-hidden="true"><i></i><i></i><i></i><i></i></span>`;
 /* lien de partage -> [lien appli, lien web] ; n'accepte que les adresses de l'appli choisie */
 function musLink(sv,u){u=String(u||'').trim();let m=u.match(/(https:\/\/[^\s"'<>]+|spotify:[a-z]+:[A-Za-z0-9]+)/);if(m)u=m[1];
   if(sv==='spotify'){if(m=u.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|artist|track|show)\/([A-Za-z0-9]+)/))return['spotify:'+m[1]+':'+m[2],'https://open.spotify.com/'+m[1]+'/'+m[2]];
@@ -860,6 +894,9 @@ function musLink(sv,u){u=String(u||'').trim();let m=u.match(/(https:\/\/[^\s"'<>
     if(/^https:\/\/spotify\.link\/[A-Za-z0-9]+$/.test(u))return[null,u]}
   if(sv==='deezer'){if(m=u.match(/^https:\/\/(?:www\.)?deezer\.com\/(?:[a-z]{2}\/)?(playlist|album|artist|track)\/(\d+)/))return['deezer://www.deezer.com/'+m[1]+'/'+m[2],'https://www.deezer.com/'+m[1]+'/'+m[2]];
     if(/^https:\/\/link\.deezer\.com\/s\/[A-Za-z0-9]+$/.test(u))return[null,u]}
+  if(sv==='ytm'){if(m=u.match(/^https:\/\/(?:music\.|www\.|m\.)?youtube\.com\/playlist\?(?:[A-Za-z0-9_=.-]*&)?list=([A-Za-z0-9_-]+)/))return[null,'https://music.youtube.com/playlist?list='+m[1]];
+    if(m=u.match(/^https:\/\/music\.youtube\.com\/browse\/([A-Za-z0-9_-]+)/))return[null,'https://music.youtube.com/browse/'+m[1]];
+    if(m=u.match(/^https:\/\/(?:music\.youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{6,})/))return[null,'https://music.youtube.com/watch?v='+m[1]]}
   if(sv==='apple'&&(m=u.match(/^https:\/\/music\.apple\.com\/([A-Za-z0-9\-._~%\/]+)(?:\?[A-Za-z0-9=&%._-]*)?$/)))return['music://music.apple.com/'+m[1],'https://music.apple.com/'+m[1]];
   return null}
 const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -896,19 +933,24 @@ async function spoApi(path,o={}){let t=spoTok();if(!t)throw{s:401};
   if(!r.ok)throw{s:r.status,r:(j&&j.error&&j.error.reason)||'',m:(j&&j.error&&j.error.message)||''};return j}
 const spoImg=u=>typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.scdn\.co\/[A-Za-z0-9\/_.-]+$/.test(u)?u:'';
 async function spoPoll(){if(!spoOn())return;try{const j=await spoApi('');const it=j&&j.item,im=(it&&(it.album||it.show||{}).images)||[];
-    SPN=j&&it?{play:!!j.is_playing,t:it.name||'',ar:(it.artists||[]).map(a=>a.name).join(', ')||(it.show||{}).name||'',img:spoImg((im[1]||im[0]||{}).url),sm:spoImg((im[im.length-1]||{}).url)}:{idle:1}}
+    SPN=j&&it?{play:!!j.is_playing,t:it.name||'',ar:(it.artists||[]).map(a=>a.name).join(', ')||(it.show||{}).name||'',img:spoImg((im[1]||im[0]||{}).url),sm:spoImg((im[im.length-1]||{}).url),p:+j.progress_ms||0,d:+it.duration_ms||0,at:Date.now()}:{idle:1}}
   catch(e){if(e&&e.s===401)SPN=null;else if(e&&e.s)SPN={idle:1,err:e.s}}
   spoPaint()}
+const mmss=ms=>{ms=Math.max(0,ms/1000|0);return (ms/60|0)+':'+String(ms%60).padStart(2,'0')};
+const spoPos=()=>{const n=SPN||{};return n.d?Math.min(n.d,n.p+(n.play?Date.now()-n.at:0)):0};
 const IC={prev:'<path d="M18 6l-8.5 6L18 18zM6 6h2.2v12H6z"/>',next:'<path d="M6 6l8.5 6L6 18zM15.8 6H18v12h-2.2z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'};
 const ico=k=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC[k]}</svg>`;
-function spoInner(big){const n=SPN||{},img=big?n.img:n.sm;
-  return `${img?`<img class="spo-c" src="${esc(img)}" alt="">`:'<div class="spo-c spo-e">♫</div>'}<div class="spo-t"><b>${esc(n.t||(n.idle?'Rien en lecture':'Spotify'))}</b><span>${esc(n.t?n.ar:'Lance un son ou ta playlist')}</span></div>
+function spoInner(big){const n=SPN||{},img=big?n.img:n.sm,pos=spoPos();
+  return `${img?`<img class="spo-c" src="${esc(img)}" alt="">`:`<div class="spo-c spo-e">${mGl('spotify')}</div>`}<div class="spo-t"><b>${esc(n.t||(n.idle?'Rien en lecture':'Spotify'))}</b><span>${n.t?esc(n.ar):'Lance un son ou ta playlist'}</span></div>
+  ${big&&n.d?`<div class="spo-p"><i style="width:${(pos/n.d*100).toFixed(1)}%"></i></div><div class="spo-tm"><span>${mmss(pos)}</span><span>${mmss(n.d)}</span></div>`:''}
   <div class="spo-b"><button data-a="spo" data-c="prev" aria-label="Morceau précédent">${ico('prev')}</button><button class="pp" data-a="spo" data-c="tog" aria-label="${n.play?'Pause':'Lecture'}">${ico(n.play?'pause':'play')}</button><button data-a="spo" data-c="next" aria-label="Morceau suivant">${ico('next')}</button></div>`}
 const spoBar=big=>`<div class="spo${big?' big':''}" data-spo="${big?1:''}">${spoInner(big)}</div>`;
-function spoPaint(){document.querySelectorAll('.spo').forEach(e=>{e.innerHTML=spoInner(!!e.dataset.spo)})}
+function spoPaint(){document.querySelectorAll('.spo').forEach(e=>{e.innerHTML=spoInner(!!e.dataset.spo)});const n=SPN||{};
+  document.querySelectorAll('.mhero .eq').forEach(e=>e.classList.toggle('off',!n.play));document.querySelectorAll('.mbg').forEach(e=>{e.style.backgroundImage=n.img?`url('${n.img}')`:''})}
+setInterval(()=>{const n=SPN;if(!n||!n.play||!n.d||document.hidden)return;const pos=spoPos();document.querySelectorAll('.spo-p i').forEach(e=>e.style.width=(pos/n.d*100).toFixed(1)+'%');document.querySelectorAll('.spo-tm span:first-child').forEach(e=>e.textContent=mmss(pos))},1000);
 async function spoCmd(c,again){if(!spoOn()){toast('Reconnecte Spotify');return}
   const M=P.music||{},l=M.u&&musLink('spotify',M.u),u=l&&l[0];
-  try{if(c==='tog'){if(SPN&&SPN.play){await spoApi('/pause',{m:'PUT'});SPN.play=false}else{await spoApi('/play',{m:'PUT'});if(SPN)SPN.play=true}}
+  try{if(c==='tog'){if(SPN&&SPN.play){await spoApi('/pause',{m:'PUT'});SPN.p=spoPos();SPN.at=Date.now();SPN.play=false}else{await spoApi('/play',{m:'PUT'});if(SPN){SPN.at=Date.now();SPN.play=true}}}
     else if(c==='next')await spoApi('/next',{m:'POST'});else if(c==='prev')await spoApi('/previous',{m:'POST'});
     else if(c==='go'){if(!u){musGo();return}await spoApi('/play',{m:'PUT',b:/^spotify:track:/.test(u)?{uris:[u]}:{context_uri:u}});toast('C\'est parti 🔊')}
     spoPaint();setTimeout(spoPoll,700)}
@@ -920,15 +962,27 @@ async function spoCmd(c,again){if(!spoOn()){toast('Reconnecte Spotify');return}
 setInterval(()=>{if(!document.hidden&&document.querySelector('.spo'))spoPoll()},5000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.querySelector('.spo'))setTimeout(spoPoll,400)});
 spoBack();
+function musStrip(){const M=P.music||{},x=MUSIC[M.s];if(!x)return'';if(spoUse())return`<div class="mstrip" style="${mVars(x)}">${spoBar()}</div>`;
+  return`<button class="mpill" data-a="music" style="${mVars(x)}"><span class="mlogo">${mGl(M.s)}</span><span class="grow"><b>${M.u?'Lancer ma playlist':'Ouvrir '+esc(x.n)}</b><small>${esc(x.n)}${M.u?' · playlist de séance':''}</small></span><span class="mplay sm">${ico('play')}</span></button>`}
 function musGo(){const M=P.music,sv=M&&MUSIC[M.s];if(!sv)return musicSheet();if(spoUse())return musicSheet();const l=M.u&&musLink(M.s,M.u);if(l)musOpen(l[0],l[1]);else musOpen(sv.app,sv.web)}
+const KIND={playlist:'Playlist',album:'Album',artist:'Artiste',track:'Titre',watch:'Titre',browse:'Album',show:'Podcast'};
+const mTiles=(sel,act,cls)=>`<div class="mtiles${cls?' '+cls:''}" ${act==='nMus'?'id="nMus" role="group" aria-label="Ta musique"':''}>${Object.entries(MUSIC).map(([k,x])=>`<button type="button" class="mtile${sel===k?' on':''}" data-a="${act}" data-s="${k}" aria-pressed="${sel===k}" style="${mVars(x)}"><span class="mlogo">${mGl(k)}</span><b>${esc(x.n)}</b></button>`).join('')}</div>`;
 function musicSheet(first){const M=P.music||{},cur=MUSIC[M.s],sp=M.s==='spotify',con=sp&&spoOn();
   if(con&&!SPN)spoPoll();
-  sheet(head(first?'Ta musique à la salle':'Ma musique',first?"Sur quelle appli tu écoutes ta musique ? Tu pourras la lancer et la piloter depuis ta séance.":"Choisis ton appli : elle s'ouvre direct depuis ta séance")+`<div class="musg">${Object.entries(MUSIC).map(([k,x])=>`<button class="musb ${M.s===k?'on':''}" data-a="musSet" data-s="${k}" aria-pressed="${M.s===k}" style="--mc:${x.c}"><i>♫</i><span>${esc(x.n)}</span></button>`).join('')}</div>`+
-  (con?`<div style="margin-top:14px">${spoBar(1)}</div>`:sp&&spoId()?`<div class="card spoin" style="margin-top:14px"><h2>Piloter Spotify depuis l'appli</h2><p class="mute" style="font-size:14px;margin:4px 0 12px">Connecte ton compte pour mettre pause, passer au morceau suivant et voir le titre en cours pendant ta séance. Il faut Spotify Premium.</p><button class="btn wide" data-a="spoLogin" style="background:#1DB954;border-color:#1DB954;color:#fff">Connecter mon compte Spotify</button></div>`:'')+
-  (cur?`<div class="card" style="margin-top:14px"><h2>Ma playlist de séance</h2><p class="mute" style="font-size:14px;margin:4px 0 10px">Optionnel. Dans ${esc(cur.n)}, ouvre ta playlist, puis <b>Partager</b> › <b>Copier le lien</b> et colle-le ici.</p>
-   <form id="musF" class="qadd" style="padding:0"><input id="musU" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(cur.ex)}" value="${esc(M.u||'')}" aria-label="Lien de ta playlist"><button class="btn sm pri" type="submit">OK</button></form></div>
-   <button class="btn pri wide" data-a="${con&&M.u?'spo" data-c="go':'musGo'}" style="margin-top:4px;background:${cur.c};border-color:${cur.c};color:#fff">▶ ${M.u?'Lancer ma playlist':'Ouvrir '+esc(cur.n)}</button>
-   <div class="grid2" style="margin-top:10px"><button class="btn" data-a="musFind">🔎 Playlists muscu</button><button class="btn" data-a="musOff">Délier</button></div>${con?'<button class="btn wide ghost" data-a="spoOut" style="margin-top:10px">Déconnecter mon compte Spotify</button>':''}`:'<p class="mute" style="font-size:14px;margin-top:14px">Le bouton ♫ apparaît ensuite sur ta séance du jour et pendant le repos.</p>')+(first&&!cur?'<button class="btn wide" data-a="musNone" style="margin-top:12px">Je n\'écoute pas de musique</button>':''))}
+  if(!cur){sheet(head(first?'Ta musique à la salle':'Ma musique',first?"Sur quelle appli tu écoutes ta musique ? Tu la lances direct depuis ta séance.":"Choisis ton appli : tu la lances direct depuis ta séance")+mTiles('','musSet','big')+
+    '<p class="mute" style="font-size:14px;margin:14px 2px 0">Ta playlist s\'ouvre ensuite depuis ta séance du jour et pendant le repos.</p>'+(first?'<button class="btn wide" data-a="musNone" style="margin-top:12px">Je n\'écoute pas de musique</button>':''));return}
+  const l=M.u&&musLink(M.s,M.u),kd=l?((String(l[1]).match(/playlist|album|artist|track|watch|browse|show/)||[])[0]):'',n=SPN||{};
+  const hero=`<div class="mhero" style="${mVars(cur)}">${con?`<div class="mbg"${n.img?` style="background-image:url('${n.img}')"`:''}></div>`:''}
+    <div class="mh-top"><span class="mlogo">${mGl(M.s)}</span><div class="grow"><b>${esc(cur.n)}</b><span>${con?'Compte connecté':l?esc(KIND[kd]||'Lien')+' de séance enregistré'+(KIND[kd]==='Playlist'?'e':''):'Relié à Santos Fit'}</span></div>${eqz(con?n.play:1)}</div>
+    ${con?spoBar(1)+(l?`<button class="mgo" data-a="spo" data-c="go">${ico('play')}<span>Lancer ma ${esc((KIND[kd]||'playlist').toLowerCase())} de séance</span></button>`:''):
+    `<div class="mh-main"><div><div class="mh-t">${l?'Ta '+esc((KIND[kd]||'playlist').toLowerCase())+' de séance':'Prêt pour la séance ?'}</div><div class="mh-s">${l?'Un clic et ça part dans '+esc(cur.n):'Ajoute ta playlist en dessous pour la lancer en un clic'}</div></div>
+      <button class="mplay" data-a="musGo" aria-label="${l?'Lancer ma playlist':'Ouvrir '+esc(cur.n)}">${ico('play')}</button></div>`}</div>`;
+  sheet(head(first?'Ta musique à la salle':'Ma musique','')+hero+
+  (sp&&!con&&spoId()?`<div class="mcard" style="${mVars(cur)}"><b>Piloter Spotify depuis l'appli</b><p>Pause, morceau suivant et titre en cours, sans quitter ta séance. Il faut Spotify Premium.</p><button class="mbtn" data-a="spoLogin">${mGl('spotify')}Connecter mon compte Spotify</button></div>`:'')+
+  `<div class="mcard" style="${mVars(cur)}"><b>Ma playlist de séance</b><p>Dans ${esc(cur.n)}, ouvre ta playlist, puis <b>Partager</b> › <b>Copier le lien</b> et colle-le ici.</p>
+   <form id="musF" class="qadd" style="padding:0"><input id="musU" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(cur.ex)}" value="${esc(M.u||'')}" aria-label="Lien de ta playlist"><button class="mbtn sm" type="submit">OK</button></form></div>
+   <div class="grid2" style="margin-top:10px"><button class="btn" data-a="musFind">🔎 Playlists muscu</button><button class="btn" data-a="musOff">Délier</button></div>
+   <div class="mlbl">Changer d'appli</div>${mTiles(M.s,'musSet','sm')}${con?'<button class="btn wide ghost" data-a="spoOut" style="margin-top:12px">Déconnecter mon compte Spotify</button>':''}`)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 function gta(a,b){const g=$('#gta');$('#gtaA').textContent=a;$('#gtaB').textContent=b||'';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
 function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;drawCharts();mvStart()}
@@ -968,7 +1022,7 @@ const spark=vals=>{if(vals.length<2)return'';const mn=Math.min(...vals),mx=Math.
 
 /* ---------- render: header & tabs ---------- */
 const TITLES={log:'Mes charges',gym:'Ma salle',prog:'Progression',food:'Nutrition',coach:'Coach',social:'Le Crew de Los Santos',me:'Mon profil'};
-function render(){try{const b=$('#restMus');if(b)b.style.setProperty('--mc',(MUSIC[(P&&P.music||{}).s]||{}).c||'var(--card2)')}catch(e){}
+function render(){try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
   if(!P)return;
   $('#htitle').textContent=TITLES[ui.tab];
   $('#hsub').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -993,7 +1047,7 @@ function rLog(){
   const nav=`<div class="dnav"><button data-a="lday" data-d="-1" aria-label="Jour précédent">‹</button><span>${esc(dl)}${D!==today?' · '+esc(dShort(D)):''}</span><button data-a="lday" data-d="1" aria-label="Jour suivant" ${fut?'disabled':''}>›</button></div>`;
   let banner;
   if(ts){const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
-    banner=`<div class="mission" data-swd>${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())} · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length&&!fut?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Tout valider d'un coup</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer de séance</button>${fut?'':`<button class="btn sm" style="margin-top:12px;margin-left:8px;background:${(MUSIC[(P.music||{}).s]||{}).c||'rgba(0,0,0,.35)'};color:#fff;border-color:rgba(255,255,255,.25)" data-a="music">♫ Musique</button>`}${!fut&&spoUse()?`<div style="margin-top:12px;position:relative">${spoBar()}</div>`:''}</div>`;}
+    banner=`<div class="mission" data-swd>${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())} · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length&&!fut?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Tout valider d'un coup</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer de séance</button>${fut||MUSIC[(P.music||{}).s]?'':`<button class="btn sm" style="margin-top:12px;margin-left:8px;background:rgba(0,0,0,.35);color:#fff;border-color:rgba(255,255,255,.25)" data-a="music">♫ Musique</button>`}${fut?'':musStrip()}</div>`;}
   else banner=`<div class="mission" data-swd style="background:linear-gradient(160deg,#0f1a3d,#1e3a5f 55%,#2a6f7a)">${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())}</div><div class="n">${P.sessions.length?'Repos prévu':'Pas encore de programme'}</div><div style="font-size:14px;color:#d6e4f0;position:relative">${P.sessions.length?(D<today?"Tu as fait une séance ce jour-là ? Choisis-la, puis valide ce que tu as fait.":fut?"Rien de prévu. Tu peux quand même choisir une séance.":"Tu vas à la salle quand même ? Choisis ta séance, puis valide ce que tu as fait."):"Crée ta première séance plus bas pour pouvoir la valider ici."}</div>${P.sessions.length?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px;position:relative">${P.sessions.map(x=>`<button class="btn sm" style="background:#fff;color:#111;border-color:#fff" data-a="setToday" data-s="${x.id}">${esc(x.code)} · ${esc(x.name)}</button>`).join('')}</div>`:''}</div>`;
   const s=sessById(ui.sess);
   const all=days(),now=Date.now(),wk=all.filter(d=>now-pd(d.date)<7*864e5);
@@ -2243,7 +2297,7 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   <div class="mehead">${avHtml(P,96)}<div class="grow" style="min-width:0;padding-bottom:4px"><div style="font-weight:800;font-size:22px">${esc(P.name)}</div><div style="color:var(--gold);font-size:14px;font-weight:600">${tierChip(G.L.n)} « ${esc(curTitle(G))} »</div>${P.gym?`<div class="mute" style="font-size:13px">${esc(P.gym)}</div>`:''}</div></div>
   <div class="grid2" style="margin-bottom:14px"><button class="btn" data-a="pickAv">${P.photo?'Changer la photo':'Ajouter une photo'}</button>${ban?'<button class="btn" data-a="rmBan">Retirer la bannière</button>':P.photo?'<button class="btn" data-a="rmAv">Retirer la photo</button>':'<button class="btn" data-a="who">Changer de profil</button>'}</div>
   <button class="card row" data-a="modes" style="width:100%;gap:14px;text-align:left"><i class="mcur thp" style="${thBg(curMode())}">${thIn(curMode())}</i><span class="grow"><b>Apparence</b><br><span class="mute" style="font-size:13px">${esc((TH()[curMode()]||{}).n||'')} · ${Object.keys(TH()).length} styles</span></span><span class="mute" style="font-size:22px">›</span></button>
-  <button class="card row" data-a="musicSheet" style="width:100%;gap:14px;text-align:left"><i class="mcur" style="display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff;background:${(MUSIC[(P.music||{}).s]||{}).c||'var(--card2)'}">♫</i><span class="grow"><b>Ma musique</b><br><span class="mute" style="font-size:13px">${P.music&&MUSIC[P.music.s]?esc(MUSIC[P.music.s].n)+(P.music.u?' · playlist de séance':''):'Relie Spotify, Deezer ou Apple Music'}</span></span><span class="mute" style="font-size:22px">›</span></button>
+  <button class="card row" data-a="musicSheet" style="width:100%;gap:14px;text-align:left"><i class="mcur mlogo" style="${mVars(MUSIC[(P.music||{}).s])}">${MUSIC[(P.music||{}).s]?mGl(P.music.s):mGl('')}</i><span class="grow"><b>Ma musique</b><br><span class="mute" style="font-size:13px">${P.music&&MUSIC[P.music.s]?esc(MUSIC[P.music.s].n)+(P.music.u?' · playlist de séance':''):'Relie Spotify, Deezer, Apple Music ou YouTube Music'}</span></span><span class="mute" style="font-size:22px">›</span></button>
   <div class="card"><h2>Mes infos</h2>
   <div class="grid2"><label class="f">Prénom<input id="pName" value="${esc(P.name)}"></label><label class="f">Âge<input id="pAge" inputmode="numeric" value="${esc(P.age||'')}"></label>
   <label class="f">Taille (cm)<input id="pH" inputmode="numeric" value="${esc(P.height)}"></label><label class="f">Sexe<select id="pSex"><option value="h" ${P.sex!=='f'?'selected':''}>Homme</option><option value="f" ${P.sex==='f'?'selected':''}>Femme</option></select></label></div>
@@ -2568,7 +2622,7 @@ function newProfSheet(t){
   <label class="f">Sexe<select id="nS"><option value="h">Homme</option><option value="f">Femme</option></select></label><label class="f">Objectif<select id="nG"><option value="masse">Prise de masse</option><option value="maintien">Maintien</option><option value="seche">Sèche</option></select></label></div>
   ${j?'':`<label class="f">Programme<select id="nT"><option value="empty">Je crée mes propres séances (le coach m'aide)</option>${TPLS.map(t=>`<option value="${t.id}" ${t.id==='hb4'?'selected':''}>${esc(t.n)} · ${esc(t.lv)}</option>`).join('')}</select></label>`}
   <label class="f">Salle<input id="nY" value="${j?'Fitness Park':''}" placeholder="Nom de la salle"></label>
-  <div class="f" style="margin-top:4px">Ta musique à la salle<div class="musg sm" id="nMus" role="group" aria-label="Ta musique">${Object.entries(MUSIC).map(([k,x])=>`<button type="button" class="musb" data-a="nMus" data-s="${k}" aria-pressed="false" style="--mc:${x.c}"><i>♫</i><span>${esc(x.n)}</span></button>`).join('')}</div></div>
+  <div class="f" style="margin-top:4px">Ta musique à la salle${mTiles('','nMus','sm')}</div>
   <button class="btn pri wide" style="margin-top:14px" data-a="createProf" data-t="${j?'j':'n'}">C'est parti</button>`);
 }
 function createProf(t){
@@ -2774,7 +2828,7 @@ const A={
   spoLogin:()=>spoLogin(),
   spoOut:()=>{spoOff();toast('Compte Spotify déconnecté');musicSheet();render()},
   spo:el=>spoCmd(el.dataset.c),
-  nMus:el=>{const k=el.dataset.s;ui.nMus=ui.nMus===k?'':k;document.querySelectorAll('#nMus .musb').forEach(b=>{const on=b.dataset.s===ui.nMus;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})},
+  nMus:el=>{const k=el.dataset.s;ui.nMus=ui.nMus===k?'':k;document.querySelectorAll('#nMus .mtile').forEach(b=>{const on=b.dataset.s===ui.nMus;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})},
   setFrame:el=>{P.frame=el.dataset.f;saveP();render()},
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
   seeUser:el=>seeUser(el.dataset.u,el.dataset.p),
