@@ -569,9 +569,8 @@ function skyline(y0,w,col,seed){
   return out;
 }
 const LOGO_K='santosfit-logo';
-function logoName(){try{const v=JSON.parse(localStorage.getItem(LOGO_K)||'null');if(v&&v.a)return v}catch(e){}return{a:'SANTOS',b:'FIT'}}
-function logoOf(p){const w=String((p&&p.name)||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return{a:'SANTOS',b:'FIT'};
-  return{a:w[0].slice(0,16).toUpperCase(),b:(w.slice(1).join(' ').slice(0,24)||'Santos Fit').toUpperCase()}}
+function logoName(){try{const v=JSON.parse(localStorage.getItem(LOGO_K)||'null');if(v&&v.a)return{a:String(v.a).slice(0,16),b:'SANTOS FIT'}}catch(e){}return{a:'SANTOS',b:'FIT'}}
+function logoOf(p){const w=String((p&&p.name)||'').trim().split(/\s+/).filter(Boolean);return w.length?{a:w[0].slice(0,16).toUpperCase(),b:'SANTOS FIT'}:{a:'SANTOS',b:'FIT'}}
 function logoPaint(){try{$('#bootLogo')&&($('#bootLogo').innerHTML=logo('bl'));$('#whoLogo').innerHTML=logo('wl');$('#loginLogo').innerHTML=logo('ll')}catch(e){}}
 function logoSync(p){const v=logoOf(p),j=JSON.stringify(v);let o='';try{o=localStorage.getItem(LOGO_K)||''}catch(e){}if(o===j)return;try{localStorage.setItem(LOGO_K,j)}catch(e){}logoPaint()}
 function logo(id){
@@ -838,6 +837,7 @@ async function initFirebase(){
   await connectUser(user);
 }
 async function connectUser(user){
+  try{if(!localStorage.getItem(LOGO_K)&&user.displayName)logoSync({name:user.displayName})}catch(e){}
   S.user=user;S.uid=user.uid;S.db=FB.dbShim;S.col=S.db.collection('users/'+user.uid+'/docs');S.mode='db';S.docs={};
   let snap=null;try{snap=await Promise.race([S.col.get(),tmo(12000)])}catch(e){console.warn(e)}
   if(snap){S.cached=!!snap.metadata.fromCache;for(const d of snap.docs){const v=JSON.parse(JSON.stringify(d.data()));S.docs[v.k||d.id]=v}}
@@ -845,7 +845,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=78; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=79; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -3237,6 +3237,7 @@ if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.p
   const nv=await upP;if(nv){{const cur=(parseFloat($('#lbarI').style.width)||0)/100;if(await bootUpdate(nv,Math.min(cur,.5)))return;requestAnimationFrame(anim)}}
   initSample();
   try{await Promise.all([Promise.race([initStore(),tmo(25000)]),fonts])}catch(e){console.warn(e)}ready=true;
+  try{let l=null;try{l=localStorage.getItem('santosfit-last')}catch(e){}const p=S.docs['p-'+l]||profiles()[0];if(p&&!S.needLogin)logoSync(p)}catch(e){}
   const wait=2000-(performance.now()-t0);if(wait>0)await tmo(wait);
   $('#loadPct').textContent='100%';$('#lbarI').style.width='100%';$('#loadTxt').textContent='CHARGEMENT';await tmo(180);
   clearInterval(tipIv);
