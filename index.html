@@ -1094,7 +1094,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=120; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=121; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1935,9 +1935,39 @@ const MV3={
  'woodchop':m3('Woodchopper',{cam:60,p:['cab1','tower'],cab:[10,178,70],K:[{H:[0,78],p:0,tw:-45,f:[2,4,22],aw:[30,152,54],aw2:[30,150,-50],e:[-.2,-.3,1]},{tw:40,p:22,aw:[42,50,-36],aw2:[42,48,36]}]}),
  'incline-walk':m3('Marche inclinée',{cyc:1,p:['tread'],K:[{H:[0,77],p:8,g:[26,10,2],g2:[-16,36,2],af:[-22,6,30],af2:[24,6,42]},{g:[-16,36,2],g2:[26,10,2],af:[24,6,42],af2:[-22,6,30]}]}),
  'bike':m3('Vélo',{cyc:1,crank:[16,24,15],p:['bike'],K:[{H:[-16,74],p:28,fd:[1,0,0],aw:[44,102,20],e:[-.3,-.6,1]},{}]}),
+ 'decline-press':m3('Développé décliné machine',{p:['seat','back','lever','gripV'],piv:[-26,118,36],K:[M3SEAT({p:-12,aw:[6,90,25],e:[-.6,-.7,1]}),{aw:[40,76,20]}]}),
+ 'incline-machine':m3('Développé incliné machine',{p:['seat','back','lever','gripV'],piv:[-34,150,36],K:[M3SEAT({p:-22,aw:[2,108,26],e:[-.6,-.6,1]}),{aw:[26,146,20]}]}),
+ 'smith-bench':m3('Développé couché Smith',{p:['bench','smith','bar'],bench:[-78,32,44],smx:-27,K:[{H:[20,52],p:-90,f:[58,4,24],aw:[-27,64,30],e:[-.3,-.3,1]},{aw:[-27,103,28]}]}),
+ 'assisted-dips':m3('Dips assistés',{p:['dipbar','assist'],K:[{H:[-6,76],p:20,g:[30,100,3],aw:[4,100,24],e:[-1,-.2,.25]},{H:[-8,101],p:6}]}),
+ 'assisted-pullup':m3('Tractions assistées',{cam:240,p:['pullbar','assist'],K:[{H:[-2,95],p:0,g:[20,100,3],aw:[2,200,30],e:[-.2,-1,.7]},{H:[-5,138],p:-8}]}),
+ 'pulldown-machine':m3('Tirage vertical convergent',{cam:200,p:['seat','thighPad','lever','gripV'],piv:[-36,178,34],K:[M3SEAT({p:-12,f:[40,4,13],aw:[0,150,32],e:[-.5,-1,.6]}),{aw:[4,108,26]}]}),
+ 'high-row':m3('Tirage haut machine',{p:['seat','chestPad','lever','gripV'],piv:[56,196,26],K:[M3SEAT({p:4,aw:[40,146,24],e:[-1,-.6,.4]}),{aw:[2,108,26]}]}),
+ 'low-row':m3('Rowing bas machine',{p:['seat','chestPad','lever','gripV'],piv:[52,22,22],K:[M3SEAT({p:4,aw:[52,80,16],e:[-1,-.2,.3]}),{aw:[8,82,20]}]}),
+ 'pullover-machine':m3('Pull-over machine',{p:['seat','back','elbPad','lever','wbar'],piv:[-6,104,30],wbl:24,K:[M3SEAT({p:-8,af:[168,8,96]}),{af:[24,8,96]}]}),
+ 'lumbar-machine':m3('Machine lombaires',{p:['seat','thighPad','ubPad'],K:[M3SEAT({p:38,af:[40,10,150]}),{p:-14}]}),
+ 'smith-ohp':m3('Développé militaire Smith',{cam:55,p:['seat','back','smith','bar'],smx:2,K:[M3SEAT({p:-8,ah:[6,6,27],e:[0,-.6,1]}),{ah:[5,50,23]}]}),
+ 'lat-raise-machine':m3('Élévations latérales machine',{cam:65,p:['seat','chestPad','armPad','gripV'],K:[M3SEAT({p:4,af:[8,8,90]}),{af:[8,82,90]}]}),
+ 'upright-row':m3('Rowing menton poulie',{cam:30,p:['cab','wbar'],cab:[38,8,0],wbl:26,K:[Object.assign({},M3ST,{aw:[12,74,10],e:[0,-.3,1]}),{aw:[12,134,9],e:[-.3,.9,1]}]}),
+ 'shrug-machine':m3('Shrugs Smith',{cam:60,p:['smith','bar'],smx:4,K:[Object.assign({},M3ST,{a:[6,-86,.97],sy:0}),{sy:7}]}),
+ 'biceps-machine':m3('Curl biceps machine',{p:['seat','preach','elbLever','gripH'],K:[M3SEAT({p:12,af:[57,10,20]}),{af:[57,10,128]}]}),
+ 'high-cable-curl':m3('Curl poulie haute',{cam:90,p:['cab2','gripV'],cab:[-2,138,96],K:[Object.assign({},M3ST,{aw:[0,136,64],e:[0,-.3,1]}),{aw:[-2,146,26],e:[0,-.2,1]}]}),
+ 'tri-ext-machine':m3('Extension triceps machine',{p:['seat','preach','elbLever','gripH'],K:[M3SEAT({p:4,af:[72,10,140]}),{af:[72,10,8]}]}),
+ 'smith-squat':m3('Squat Smith',{rev:1,cam:35,p:['smith','barBack'],smx:-1,K:[{H:[4,79],p:4,f:[14,4,15],kp:[1,0,.35],ah:[-6,2,30],e:[-.6,-1,.4]},{H:[-16,45],p:22}]}),
+ 'pendulum':m3('Pendulum squat',{rev:1,p:['hack'],K:[{H:[-2,80],p:-22,f:[22,6,14],kp:[1,0,.3],ah:[8,2,10],e:[0,-1,.3]},{H:[-38,40],p:-4}]}),
+ 'v-squat':m3('V-squat',{rev:1,p:['hack'],K:[{H:[-2,79],p:-8,f:[16,6,15],kp:[1,0,.3],ah:[8,2,10],e:[0,-1,.3]},{H:[-30,44],p:8}]}),
+ 'belt-squat':m3('Belt squat',{rev:1,cam:35,p:['beltSq'],K:[{H:[0,90],p:3,f:[4,13,21],kp:[1,0,.45],aw:[40,108,22],e:[-.6,-1,.4]},{H:[-18,56],p:16}]}),
+ 'horiz-press':m3('Presse horizontale',{cam:35,p:['seat','back','hplate'],K:[M3SEAT({p:-24,H:[0,52],f:[40,58,13],fd:[0,1,0],kp:[.6,1,.2],af:[-10,18,60]}),{f:[80,56,13]}]}),
+ 'standing-leg-curl':m3('Leg curl debout',{p:['legCurlSt'],K:[{H:[0,79.5],p:12,g:[12,4,3],f2:[4,4,11],aw:[34,112,20],e:[-.4,-.6,.6]},{g:[12,104,3]}]}),
+ 'multi-hip':m3('Multi-hip',{cam:70,p:['hipRoll'],K:[{H:[0,79.5],p:0,g:[0,0,-2],f2:[1,4,10],aw:[30,106,24],aw2:[30,106,24],e:[-.4,-.6,.6]},{g:[0,0,34]}]}),
+ 'glute-machine':m3('Machine fessiers',{p:['kneel'],K:[{H:[0,62],p:80,g:[70,95,3],g2:[82,92,3],af:[90,8,90]},{g:[-12,40,3]}]}),
+ 'donkey-calf':m3('Mollets donkey',{cam:35,p:['step','hipPad'],K:[{H:[-2,86],p:72,f:[2,10,11],ft:-20,aw:[58,104,20],e:[-.4,-.6,.6]},{H:[-2,95],f:[2,19,11],ft:35}]}),
+ 'rotary-torso':m3('Rotary torso',{cam:70,p:['seat','rotPad'],K:[M3SEAT({p:-4,tw:-38,ah:[26,-8,-11],e:[-.4,-.5,1]}),{tw:38}]}),
+ 'ab-coaster':m3('Ab coaster',{p:['coaster'],K:[{H:[-6,60],p:30,g:[22,92,4],aw:[32,122,22],e:[-.6,-.4,.6]},{H:[-14,76],p:20,g:[112,112,4]}]}),
+ 'stairs':m3('Stair climber',{cyc:1,p:['stairs'],K:[{H:[0,98],p:10,g:[58,78,2],g2:[-4,10,2],af:[-24,6,40],af2:[26,6,46]},{H:[4,96],g:[-4,10,2],g2:[58,78,2],af:[26,6,46],af2:[-24,6,40]}]}),
+ 'elliptical':m3('Vélo elliptique',{cyc:1,crank:[4,25,10],p:['ellip'],K:[{H:[-6,106],p:6,fd:[1,0,0],aw:[30,118,24],aw2:[46,118,24],e:[-.6,-.6,.5]},{aw:[46,118,24],aw2:[30,118,24]}]}),
+ 'treadmill-run':m3('Course sur tapis',{cyc:1,p:['tread'],K:[{H:[0,80],p:10,g:[46,40,2],g2:[-26,96,2],af:[-32,6,96],af2:[44,6,96]},{H:[0,77],g:[-26,96,2],g2:[46,40,2],af:[44,6,96],af2:[-32,6,96]}]}),
  'rower':m3('Rameur',{cyc:1,p:['rower'],K:[{H:[6,20],p:32,f:[46,12,10],fd:[.6,.8,0],aw:[72,50,12],e:[-1,-.4,.4]},{H:[-30,20],p:-24,aw:[-36,58,14]}]}),
 };
-Object.entries({'decline-press':'chest-press','incline-machine':'incline-press','smith-bench':'bench','assisted-dips':'dips','assisted-pullup':'pullups','pulldown-machine':'lat-pulldown','high-row':'machine-row','low-row':'seated-row','pullover-machine':'pullover-cable','lumbar-machine':'back-ext','smith-ohp':'shoulder-press','lat-raise-machine':'lat-raise','shrug-machine':'shrugs','biceps-machine':'curl','tri-ext-machine':'tri-machine','smith-squat':'squat','pendulum':'hack-squat','v-squat':'hack-squat','horiz-press':'leg-press','multi-hip':'cable-abduction','glute-machine':'kickback','donkey-calf':'calf-standing','stairs':'incline-walk','elliptical':'bike','treadmill-run':'incline-walk'}).forEach(([a,b])=>{if(MV3[b])MV3[a]=MV3[b]});
 function m3Kf(m,q,ph){const K=m.K,n=K.length;let a,b,t;
   if(n===1){a=b=K[0];t=0}else if(n===2&&!m.cyc){a=K[0];b=K[1];t=q}else if(n===2){a=K[0];b=K[1];t=(1-Math.cos(ph*2*Math.PI))/2}
   else{const x=ph*n,i=Math.floor(x)%n,f=x-Math.floor(x);a=K[i];b=K[(i+1)%n];t=f<.5?2*f*f:1-Math.pow(-2*f+2,2)/2}
@@ -2081,6 +2111,23 @@ function m3Props(S,J,J0,m){const P=new Set(m.p||[]),c=C3,R=J.L[0],Lf=J.L[1],R0=J
     const a=V3.a(J0.S,V3.k(J0.f,-17)),dir=V3.n(V3.s(J0.H,[-28,44,0]));[1,-1].forEach(s=>S.cyl(V3.a(V3.a(a,V3.k(dir,25)),[0,0,s*24]),V3.a(V3.a(a,V3.k(dir,-120)),[0,0,s*24]),2.4,c.steel));
     S.bx([mid(R0.an,L0.an)[0]+4,2,0],18,2,26,c.pad,.5)}
   if(P.has('smith')){[1,-1].forEach(s=>post(m.smx,s*70,0,180));S.bx([m.smx,180,0],2.5,2.5,72,c.steel)}
+  if(P.has('assist')){const k=mid(R.kn,Lf.kn),sh=mid(R.an,Lf.an);const pp=[Math.min(k[0],sh[0])-4,Math.min(k[1],sh[1])-5,0];pad(V3.a(mid(k,sh),[0,-5,0]),9,2.5,15);const pv=[-46,22,0];S.cyl(V3.a(mid(k,sh),[0,-7,-15]),V3.a(pv,[0,0,-15]),1.8,c.steel);S.cyl(V3.a(mid(k,sh),[0,-7,15]),V3.a(pv,[0,0,15]),1.8,c.steel);S.sph(pv,3,c.steel);S.bx([-46,11,0],6,11,18,c.plate,.4)}
+  if(P.has('elbPad'))[R,Lf].forEach(l=>{const ud=V3.n(V3.s(l.el,l.sh));S.cyl(V3.a(l.el,[0,0,-l.sg*4]),V3.a(l.el,[0,0,l.sg*6]),4,c.pad,.5);S.sph(V3.a(l.el,V3.k(ud,3)),.1,c.pad)});
+  if(P.has('armPad'))[R,Lf].forEach(l=>{const p=V3.a(V3.m(l.sh,l.el,.75),[0,0,l.sg*5]);S.cyl(V3.a(p,[-5,0,0]),V3.a(p,[5,0,0]),4.2,c.pad,.5);S.cyl(p,[J0.S[0]+18,J0.S[1],l.sg*8],1.6,c.steel)});
+  if(P.has('elbLever'))[R,Lf].forEach(l=>{const p=V3.a(l.el,[0,0,l.sg*7]),w=V3.a(l.wr,[0,0,l.sg*7]);S.sph(p,3,c.steel);S.cyl(p,w,1.6,c.steel);S.cyl(w,V3.a(l.wr,[0,0,-l.sg*3]),1.4,c.steel)});
+  if(P.has('ubPad')){const p=V3.a(V3.a(J.S,V3.k(J.u,-12)),V3.k(J.f,-9));roll(p,16);const pv=V3.a(J0.H,[-14,2,0]);[1,-1].forEach(s=>S.cyl(V3.a(p,[0,0,s*16]),V3.a(pv,[0,0,s*18]),1.8,c.steel));S.sph(V3.a(pv,[0,0,18]),3,c.steel);S.sph(V3.a(pv,[0,0,-18]),3,c.steel);post(pv[0],18,0,pv[1]);post(pv[0],-18,0,pv[1])}
+  if(P.has('beltSq')){[R0,L0].forEach(l=>S.bx([l.an[0]+3,4.5,l.an[2]],14,4.5,9,c.pad,.5));const h=J.H;S.cyl(V3.a(h,[0,-3,-19]),V3.a(h,[0,-3,19]),2.2,[.2,.2,.24]);const ch=[h[0]+2,9,0];S.cyl(V3.a(h,[2,-4,0]),ch,.9,c.cab);S.bx([ch[0],4,0],5,4,5,c.plate,.4);S.bx([-6,1,0],52,1,30,c.steel,.4);[1,-1].forEach(sg=>{post(40,sg*24,0,108);S.cyl([40,108,sg*24],[40,108,sg*14],1.8,c.steel)})}
+  if(P.has('hplate')){const sole=mid(mid(R.an,R.toe),mid(Lf.an,Lf.toe));const pc=[sole[0]+3,sole[1],0];S.bx(pc,2,22,26,c.pad,.5);[1,-1].forEach(sg=>{S.cyl([pc[0]+3,pc[1]-18,sg*20],[J0.H[0]-24,J0.H[1]-14,sg*20],2.4,c.steel)});S.bx([pc[0]+14,pc[1]-6,0],8,16,10,c.plate,.4);post(pc[0]+16,0,0,pc[1]-20)}
+  if(P.has('legCurlSt')){const k0=R0.kn;pad([k0[0]+9,k0[1]+6,R0.kn[2]],3,9,8);roll(V3.a(V3.a(R.an,V3.k(shinF(R),-6.5)),V3.k(V3.n(V3.s(R.kn,R.an)),4)),7);const pv=V3.a(R0.kn,[0,0,0]);S.cyl(V3.a(V3.a(R.an,V3.k(shinF(R),-6.5)),[0,0,9]),[pv[0],pv[1],pv[2]+9],1.8,c.steel);S.sph([pv[0],pv[1],pv[2]+9],3,c.steel);post(k0[0]+18,0,0,116);S.cyl([k0[0]+18,112,-22],[k0[0]+18,112,22],1.8,c.steel);S.bx([k0[0]+4,3,0],22,3,24,c.pad,.5)}
+  if(P.has('hipRoll')){const p=V3.a(V3.m(R.hp,R.kn,.72),[0,0,6]);S.cyl(V3.a(p,[-6,0,0]),V3.a(p,[6,0,0]),4.4,c.pad,.5);const pv=[R0.hp[0]-6,R0.hp[1],R0.hp[2]+12];S.sph(pv,3.4,c.steel);S.cyl(pv,V3.a(p,[-6,0,0]),1.8,c.steel);post(pv[0]-8,pv[2],0,pv[1]+4,3);S.bx([pv[0]-12,28,pv[2]+6],8,26,8,c.plate,.4);post(34,24,0,106);post(34,-24,0,106);S.cyl([34,106,-24],[34,106,24],1.8,c.steel)}
+  if(P.has('kneel')){const k=L0.kn,a=L0.an;S.slab([k[0]+4,k[1]-5,L0.kn[2]],[a[0]-4,a[1]-5,L0.kn[2]],4,12,Z,c.pad);[R0,L0].forEach(l=>pad(V3.a(mid(l.el,l.wr),[0,-5,0]),13,2.5,5));post(mid(R0.el,R0.wr)[0],0,0,mid(R0.el,R0.wr)[1]-7);post(k[0],L0.kn[2],0,k[1]-7);
+    const sole=mid(R.an,R.toe),pp=V3.a(sole,V3.k(V3.n(V3.s(R.an,R.kn)),3));S.bx(pp,2,7,6,c.pad,.5);const pv=[J0.H[0]-4,J0.H[1]-4,22];S.sph(pv,3,c.steel);S.cyl(pv,[pp[0],pp[1],22],1.8,c.steel);S.cyl([pp[0],pp[1],22],[pp[0],pp[1],pp[2]],1.6,c.steel)}
+  if(P.has('hipPad')){const p=V3.a(V3.a(J.H,V3.k(J.u,10)),V3.k(J.f,-10));pad(p,10,3,15);post(J0.H[0]-20,0,0,p[1]-3)}
+  if(P.has('rotPad')){const p=V3.a(V3.a(J.S,V3.k(J.u,-14)),V3.k(J.f,14));S.box(p,J.f,J.u,V3.x(J.f,J.u),3,10,15,c.pad,.5);[R,Lf].forEach(l=>S.cyl(V3.a(l.wr,[0,-4,0]),V3.a(l.wr,[0,4,0]),2.2,c.pad));S.cyl(V3.a(p,V3.k(J.f,3)),[J0.H[0]+28,J0.S[1]-14,0],1.8,c.steel);post(J0.H[0]+28,0,0,J0.S[1]-14);S.cyl([J0.H[0]+6,J0.H[1]-12,0],[J0.H[0]+6,J0.H[1]-4,0],17,c.steel,.3)}
+  if(P.has('coaster')){const sh=mid(R.an,Lf.an),k=mid(R.kn,Lf.kn);S.slab(V3.a(k,[2,-5,0]),V3.a(sh,[-2,-5,0]),4,24,Z,c.pad);[1,-1].forEach(sg=>{S.cyl([-70,40,sg*14],[-20,24,sg*14],2,c.steel);S.cyl([-20,24,sg*14],[30,40,sg*14],2,c.steel);post(32,sg*24,0,122);S.cyl([32,122,sg*24],[32,122,sg*16],1.8,c.steel)});S.bx([-20,1.5,0],60,1.5,24,c.steel,.4)}
+  if(P.has('stairs')){[R,Lf].forEach(l=>{const t=mid(l.an,l.toe);S.bx([t[0],t[1]-6.5,l.an[2]],11,2,9,c.pad,.5)});S.bx([2,2,0],26,2,28,c.steel,.4)}
+  if(P.has('stairs')){[1,-1].forEach(sg=>{post(44,sg*28,0,120);S.cyl([44,116,sg*28],[14,116,sg*28],1.8,c.steel)});S.bx([48,60,0],3,60,26,c.steel,.3)}
+  if(P.has('ellip')){const [cx,cy]=m.crank;S.cyl([cx-60,cy,-4],[cx-60,cy,4],16,c.pad,.4);[R,Lf].forEach(l=>{S.bx(V3.a(l.an,[4,-5,0]),14,1.2,6,c.pad);S.cyl(V3.a(l.an,[-10,-6,0]),[cx-60,cy,l.sg*8],1.6,c.steel);S.cyl(V3.a(l.an,[10,-6,0]),[40,60,l.sg*20],1.6,c.steel);S.cyl([40,60,l.sg*20],V3.a(l.wr,[0,-4,0]),1.6,c.steel);S.cyl(V3.a(l.wr,[0,-6,0]),V3.a(l.wr,[0,6,0]),2.2,c.pad)});S.bx([-10,1.5,0],70,1.5,20,c.steel,.4);post(50,0,0,128);S.bx([50,130,0],4,6,12,c.pad,.5)}
   if(P.has('pullbar')){const y=hands0[1]+1.5,x=hands0[0];S.cyl([x,y,-62],[x,y,62],1.6,c.steel);[1,-1].forEach(s=>{post(x-34,s*62,0,y+3);S.cyl([x-34,y,s*62],[x,y,s*62],1.8,c.steel)})}
   if(P.has('dipbar')){const y=hands0[1]-2.5;[R0,L0].forEach(l=>{const z=l.wr[2];S.cyl([-30,y,z],[44,y,z],2,c.steel);post(-26,z,0,y);post(40,z,0,y)})}
   if(P.has('lever')){const pv=m.piv;[R,Lf].forEach(l=>{const p=[pv[0],pv[1],pv[2]*l.sg];S.cyl(p,V3.a(l.wr,[0,6,0]),2,c.steel);S.sph(p,3,c.steel)});post(m.piv[0],0,0,m.piv[1])}
