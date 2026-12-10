@@ -248,6 +248,8 @@ ol.steps li{margin:5px 0}
 /* rest timer */
 #rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--sb));z-index:21;display:flex;align-items:center;gap:10px;background:#000;border:1px solid rgba(255,255,255,.15);border-radius:30px;padding:6px 6px 6px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #rest .hud{font-size:22px;color:var(--gold)}
+.musg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.musb{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:14px}.musb i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;color:#fff;background:var(--mc)}.musb.on{border-color:var(--mc);box-shadow:0 0 0 3px color-mix(in srgb,var(--mc) 35%,transparent)}
+#rest .mus{width:38px;padding:0;color:#fff;background:var(--mc,var(--card2))}
 #rest .l{font-size:12px;color:var(--mute);font-weight:700}
 #rest button{white-space:nowrap;height:38px;padding:0 12px;border-radius:19px;background:var(--card2);font-weight:700;font-size:14px}
 
@@ -443,7 +445,7 @@ html,body{overscroll-behavior-y:contain}
     <button class="av" id="hav" data-a="me" aria-label="Mon profil et réglages"></button>
   </header>
   <main id="main"></main>
-  <div id="rest" hidden><div><div class="l">REPOS</div><div class="hud" id="restT">1:30</div></div><button data-a="restAdd">+15 s</button><button data-a="restStop">Passer</button></div>
+  <div id="rest" hidden><div><div class="l">REPOS</div><div class="hud" id="restT">1:30</div></div><button class="mus" data-a="music" id="restMus" aria-label="Ma musique">♫</button><button data-a="restAdd">+15 s</button><button data-a="restStop">Passer</button></div>
   <nav class="tabs" id="tabs" aria-label="Navigation">
     <button data-a="tab" data-t="log"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>Charges</button>
     <button data-a="tab" data-t="gym"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3.5" y="5" width="17" height="15" rx="3"/><path d="M3.5 10h17M8 3v4M16 3v4M8 14h2M14 14h2M8 17h2"/></svg>Salle</button>
@@ -764,7 +766,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=65; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=66; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -839,6 +841,31 @@ const dayLbl=D=>{const t=dk(),n=Math.round((pd(D)-pd(t))/864e5);return n===0?"Au
 
 /* ---------- ui primitives ---------- */
 function toastUndo(m){const t=$('#toast');t.innerHTML=esc(m)+' <button data-a="undo" style="color:var(--org);font-weight:700;margin-left:8px;pointer-events:auto">Annuler</button>';t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),4500)}
+/* ---------- musique : ouvre l'appli de l'utilisateur (Spotify, Deezer, Apple Music) ---------- */
+const MUSIC={spotify:{n:'Spotify',c:'#1DB954',app:'spotify:',web:'https://open.spotify.com/',q:q=>['spotify:search:'+encodeURIComponent(q),'https://open.spotify.com/search/'+encodeURIComponent(q)],ex:'https://open.spotify.com/playlist/…'},
+  deezer:{n:'Deezer',c:'#A238FF',app:'deezer://www.deezer.com/',web:'https://www.deezer.com/',q:q=>['deezer://www.deezer.com/search/'+encodeURIComponent(q),'https://www.deezer.com/search/'+encodeURIComponent(q)],ex:'https://www.deezer.com/playlist/…'},
+  apple:{n:'Apple Music',c:'#FA2D48',app:'music://',web:'https://music.apple.com/',q:q=>['music://music.apple.com/search?term='+encodeURIComponent(q),'https://music.apple.com/search?term='+encodeURIComponent(q)],ex:'https://music.apple.com/fr/playlist/…'}};
+/* lien de partage -> [lien appli, lien web] ; n'accepte que les adresses de l'appli choisie */
+function musLink(sv,u){u=String(u||'').trim();let m=u.match(/(https:\/\/[^\s"'<>]+|spotify:[a-z]+:[A-Za-z0-9]+)/);if(m)u=m[1];
+  if(sv==='spotify'){if(m=u.match(/^https:\/\/open\.spotify\.com\/(?:intl-[a-z-]+\/)?(playlist|album|artist|track|show)\/([A-Za-z0-9]+)/))return['spotify:'+m[1]+':'+m[2],'https://open.spotify.com/'+m[1]+'/'+m[2]];
+    if(m=u.match(/^spotify:(playlist|album|artist|track|show):([A-Za-z0-9]+)$/))return[u,'https://open.spotify.com/'+m[1]+'/'+m[2]];
+    if(/^https:\/\/spotify\.link\/[A-Za-z0-9]+$/.test(u))return[null,u]}
+  if(sv==='deezer'){if(m=u.match(/^https:\/\/(?:www\.)?deezer\.com\/(?:[a-z]{2}\/)?(playlist|album|artist|track)\/(\d+)/))return['deezer://www.deezer.com/'+m[1]+'/'+m[2],'https://www.deezer.com/'+m[1]+'/'+m[2]];
+    if(/^https:\/\/link\.deezer\.com\/s\/[A-Za-z0-9]+$/.test(u))return[null,u]}
+  if(sv==='apple'&&(m=u.match(/^https:\/\/music\.apple\.com\/([A-Za-z0-9\-._~%\/]+)(?:\?[A-Za-z0-9=&%._-]*)?$/)))return['music://music.apple.com/'+m[1],'https://music.apple.com/'+m[1]];
+  return null}
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function musOpen(app,web){
+  if(app&&isIOS()){let gone=false;const h=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',h);location.href=app;
+    setTimeout(()=>{document.removeEventListener('visibilitychange',h);if(!gone&&!document.hidden){toast("Appli introuvable, j'ouvre le site");window.open(web,'_blank','noopener')}},1800);return}
+  window.open(web,'_blank','noopener')}
+function musGo(){const M=P.music,sv=M&&MUSIC[M.s];if(!sv)return musicSheet();const l=M.u&&musLink(M.s,M.u);if(l)musOpen(l[0],l[1]);else musOpen(sv.app,sv.web)}
+function musicSheet(){const M=P.music||{},cur=MUSIC[M.s];
+  sheet(head('Ma musique',"Choisis ton appli : elle s'ouvre direct depuis ta séance")+`<div class="musg">${Object.entries(MUSIC).map(([k,x])=>`<button class="musb ${M.s===k?'on':''}" data-a="musSet" data-s="${k}" aria-pressed="${M.s===k}" style="--mc:${x.c}"><i>♫</i><span>${esc(x.n)}</span></button>`).join('')}</div>`+
+  (cur?`<div class="card" style="margin-top:14px"><h2>Ma playlist de séance</h2><p class="mute" style="font-size:14px;margin:4px 0 10px">Optionnel. Dans ${esc(cur.n)}, ouvre ta playlist, puis <b>Partager</b> › <b>Copier le lien</b> et colle-le ici.</p>
+   <form id="musF" class="qadd" style="padding:0"><input id="musU" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(cur.ex)}" value="${esc(M.u||'')}" aria-label="Lien de ta playlist"><button class="btn sm pri" type="submit">OK</button></form></div>
+   <button class="btn pri wide" data-a="musGo" style="margin-top:4px;background:${cur.c};border-color:${cur.c};color:#fff">▶ ${M.u?'Lancer ma playlist':'Ouvrir '+esc(cur.n)}</button>
+   <div class="grid2" style="margin-top:10px"><button class="btn" data-a="musFind">🔎 Playlists muscu</button><button class="btn" data-a="musOff">Délier</button></div>`:'<p class="mute" style="font-size:14px;margin-top:14px">Le bouton ♫ apparaît ensuite sur ta séance du jour et pendant le repos.</p>'))}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 function gta(a,b){const g=$('#gta');$('#gtaA').textContent=a;$('#gtaB').textContent=b||'';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
 function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;drawCharts();mvStart()}
@@ -878,7 +905,7 @@ const spark=vals=>{if(vals.length<2)return'';const mn=Math.min(...vals),mx=Math.
 
 /* ---------- render: header & tabs ---------- */
 const TITLES={log:'Mes charges',gym:'Ma salle',prog:'Progression',food:'Nutrition',coach:'Coach',social:'Le Crew de Los Santos',me:'Mon profil'};
-function render(){
+function render(){try{const b=$('#restMus');if(b)b.style.setProperty('--mc',(MUSIC[(P&&P.music||{}).s]||{}).c||'var(--card2)')}catch(e){}
   if(!P)return;
   $('#htitle').textContent=TITLES[ui.tab];
   $('#hsub').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -903,7 +930,7 @@ function rLog(){
   const nav=`<div class="dnav"><button data-a="lday" data-d="-1" aria-label="Jour précédent">‹</button><span>${esc(dl)}${D!==today?' · '+esc(dShort(D)):''}</span><button data-a="lday" data-d="1" aria-label="Jour suivant" ${fut?'disabled':''}>›</button></div>`;
   let banner;
   if(ts){const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
-    banner=`<div class="mission" data-swd>${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())} · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length&&!fut?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Tout valider d'un coup</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer de séance</button></div>`;}
+    banner=`<div class="mission" data-swd>${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())} · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length&&!fut?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Tout valider d'un coup</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer de séance</button>${fut?'':`<button class="btn sm" style="margin-top:12px;margin-left:8px;background:${(MUSIC[(P.music||{}).s]||{}).c||'rgba(0,0,0,.35)'};color:#fff;border-color:rgba(255,255,255,.25)" data-a="music">♫ Musique</button>`}</div>`;}
   else banner=`<div class="mission" data-swd style="background:linear-gradient(160deg,#0f1a3d,#1e3a5f 55%,#2a6f7a)">${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())}</div><div class="n">${P.sessions.length?'Repos prévu':'Pas encore de programme'}</div><div style="font-size:14px;color:#d6e4f0;position:relative">${P.sessions.length?(D<today?"Tu as fait une séance ce jour-là ? Choisis-la, puis valide ce que tu as fait.":fut?"Rien de prévu. Tu peux quand même choisir une séance.":"Tu vas à la salle quand même ? Choisis ta séance, puis valide ce que tu as fait."):"Crée ta première séance plus bas pour pouvoir la valider ici."}</div>${P.sessions.length?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px;position:relative">${P.sessions.map(x=>`<button class="btn sm" style="background:#fff;color:#111;border-color:#fff" data-a="setToday" data-s="${x.id}">${esc(x.code)} · ${esc(x.name)}</button>`).join('')}</div>`:''}</div>`;
   const s=sessById(ui.sess);
   const all=days(),now=Date.now(),wk=all.filter(d=>now-pd(d.date)<7*864e5);
@@ -2153,6 +2180,7 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   <div class="mehead">${avHtml(P,96)}<div class="grow" style="min-width:0;padding-bottom:4px"><div style="font-weight:800;font-size:22px">${esc(P.name)}</div><div style="color:var(--gold);font-size:14px;font-weight:600">${tierChip(G.L.n)} « ${esc(curTitle(G))} »</div>${P.gym?`<div class="mute" style="font-size:13px">${esc(P.gym)}</div>`:''}</div></div>
   <div class="grid2" style="margin-bottom:14px"><button class="btn" data-a="pickAv">${P.photo?'Changer la photo':'Ajouter une photo'}</button>${ban?'<button class="btn" data-a="rmBan">Retirer la bannière</button>':P.photo?'<button class="btn" data-a="rmAv">Retirer la photo</button>':'<button class="btn" data-a="who">Changer de profil</button>'}</div>
   <button class="card row" data-a="modes" style="width:100%;gap:14px;text-align:left"><i class="mcur thp" style="${thBg(curMode())}">${thIn(curMode())}</i><span class="grow"><b>Apparence</b><br><span class="mute" style="font-size:13px">${esc((TH()[curMode()]||{}).n||'')} · ${Object.keys(TH()).length} styles</span></span><span class="mute" style="font-size:22px">›</span></button>
+  <button class="card row" data-a="musicSheet" style="width:100%;gap:14px;text-align:left"><i class="mcur" style="display:grid;place-items:center;font-style:normal;font-size:20px;color:#fff;background:${(MUSIC[(P.music||{}).s]||{}).c||'var(--card2)'}">♫</i><span class="grow"><b>Ma musique</b><br><span class="mute" style="font-size:13px">${P.music&&MUSIC[P.music.s]?esc(MUSIC[P.music.s].n)+(P.music.u?' · playlist de séance':''):'Relie Spotify, Deezer ou Apple Music'}</span></span><span class="mute" style="font-size:22px">›</span></button>
   <div class="card"><h2>Mes infos</h2>
   <div class="grid2"><label class="f">Prénom<input id="pName" value="${esc(P.name)}"></label><label class="f">Âge<input id="pAge" inputmode="numeric" value="${esc(P.age||'')}"></label>
   <label class="f">Taille (cm)<input id="pH" inputmode="numeric" value="${esc(P.height)}"></label><label class="f">Sexe<select id="pSex"><option value="h" ${P.sex!=='f'?'selected':''}>Homme</option><option value="f" ${P.sex==='f'?'selected':''}>Femme</option></select></label></div>
@@ -2671,6 +2699,12 @@ const A={
     saveDay(d);closeSheet();const y=scrollY;render();scrollTo(0,y);gta('Bonus validé',reps?reps+' reps en plus · +'+Math.floor(reps/10)+' pts bonus':'Gainage noté · respect +')},
   bonusX:el=>{const c=sheetCtx;if(!c)return;c.bonus.forEach((b,i)=>{const a=$('#bn'+i),r=$('#br'+i);if(a)b.ns=parseInt(a.value)||b.ns;if(r)b.r=parseInt(r.value)||0});c.bonus.splice(+el.dataset.i,1);bonusDraw()},
   bonusRm:el=>{const D=LD(),d=getDay(D),k=el.dataset.k;if(!d.lifts[k])return;const old=d.lifts[k];delete d.lifts[k];saveDay(d);const y=scrollY;render();scrollTo(0,y);toast((old.n||'Bonus')+' retiré')},
+  music:()=>musGo(),
+  musicSheet:()=>musicSheet(),
+  musGo:()=>musGo(),
+  musSet:el=>{const k=el.dataset.s;if(!MUSIC[k])return;const o=P.music||{};P.music={s:k};if(o.s===k&&o.u)P.music.u=o.u;saveP();musicSheet();render()},
+  musFind:()=>{const sv=MUSIC[(P.music||{}).s];if(!sv)return;const [a,w]=sv.q('muscu');musOpen(a,w)},
+  musOff:()=>{delete P.music;saveP();musicSheet();render()},
   setFrame:el=>{P.frame=el.dataset.f;saveP();render()},
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
   seeUser:el=>seeUser(el.dataset.u,el.dataset.p),
@@ -2734,6 +2768,8 @@ document.addEventListener('change',e=>{const t=e.target;
 document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   if(f.id==='chalF'){const v=f.q.value.trim();if(v)bonusSheet(v)}
   else if(f.id==='bonusF'){const v=$('#bonusIn').value.trim();if(v)bonusSheet(v)}
+  else if(f.id==='musF'){const M=P.music;if(!M||!MUSIC[M.s])return;const v=$('#musU').value.trim();if(!v){delete M.u;saveP();toast('Playlist retirée');musicSheet();render();return}
+    const l=musLink(M.s,v);if(!l){toast('Lien non reconnu : copie le lien de partage depuis '+MUSIC[M.s].n);return}M.u=l[1].slice(0,300);saveP();toast('Playlist enregistrée');musicSheet();render()}
   else if(f.classList.contains('qadd')){const v=f.q.value.trim();if(v)textMeal(f.dataset.slot,v)}
   else if(f.classList.contains('cmf')){const v=f.t.value.trim().slice(0,500),id=f.dataset.id;if(!v)return;const c=meCard();f.t.value='';
     FB.social.comment(id,{pid:c.pid,lvl:c.lvl,name:c.name,color:c.color,thumb:c.thumb,frame:c.frame,text:v}).then(()=>{const p=ui.feed.find(x=>x.id===id);if(p)p.nc=num(p.nc)+1;loadCm(id)}).catch(()=>toast('Commentaire impossible'))}
