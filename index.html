@@ -851,7 +851,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=83; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=84; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1238,14 +1238,14 @@ async function pushOn(){if(!S.user||!FB||!FB.push){toast('Connecte-toi à ton co
   let perm=Notification.permission;try{if(perm!=='granted')perm=await Notification.requestPermission()}catch(e){}
   if(perm!=='granted'){toast('Notifs refusées : autorise-les dans Réglages › Notifications › Santos Fit');return}
   try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(PUSHK)});
-    P.push={on:1};saveP();await pushSync(true,sub);render();toast('Le coach peut maintenant te harceler 📲')}catch(e){console.warn(e);toast('Activation impossible, réessaie')}}
+    P.push={on:1,k:PUSHK.slice(0,12)};saveP();await pushSync(true,sub);render();toast('Le coach peut maintenant te harceler 📲')}catch(e){console.warn(e);toast('Activation impossible, réessaie')}}
 async function pushOff(){P.push={on:0};saveP();render();try{await FB.push.save(P.id,{on:false})}catch(e){}toast('Notifs du coach coupées')}
 function pushData(){const st=nagState(),next={};for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dk(d);next[k]=todayS(k)?1:0}
   let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
   return{on:true,tz,name:String(P.name||'').trim().split(/\s+/)[0].slice(0,20),d:st.d,water:st.water,meals:st.meals,done:st.done,next}}
 async function pushSync(force,sub){if(!P||!P.push||!P.push.on||!S.user||!FB||!FB.push||!pushOk())return;
-  try{if(!sub){const reg=await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription();if(!sub&&Notification.permission==='granted')sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(PUSHK)})}}catch(e){}
-  if(!sub)return;const v=pushData();v.sub=JSON.parse(JSON.stringify(sub));v.dead=false;if(ui.pushReset){v.n=0;ui.pushReset=0}
+  try{if(!sub){const reg=await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription();if(sub&&P.push.k!==PUSHK.slice(0,12)){try{await sub.unsubscribe()}catch(e){}sub=null}if(!sub&&Notification.permission==='granted')sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(PUSHK)})}}catch(e){}
+  if(!sub)return;if(P.push.k!==PUSHK.slice(0,12)){P.push.k=PUSHK.slice(0,12);saveP()}const v=pushData();v.sub=JSON.parse(JSON.stringify(sub));v.dead=false;if(ui.pushReset){v.n=0;ui.pushReset=0}
   const j=JSON.stringify(v);if(!force&&j===pushJ)return;pushJ=j;v.upd=Date.now();try{await FB.push.save(P.id,v)}catch(e){console.warn(e);pushJ=''}}
 async function pushImport(){if(!P||!P.push||!P.push.on||!S.user||!FB||!FB.push)return;try{const d=await FB.push.get(P.id);if(!d)return;const C=cdmOf(),N=nagOf();let ch=0;
   for(const x of Array.isArray(d.log)?d.log:[])if(num(x.ts)>num(C.imp)){C.m.push({c:1,t:String(x.b||'').slice(0,300),ts:num(x.ts)});C.imp=num(x.ts);ch=1}
