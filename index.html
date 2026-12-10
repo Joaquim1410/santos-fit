@@ -808,7 +808,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=71; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=72; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -849,7 +849,7 @@ function del(k){delete S.docs[k];if(S.mode==='db'){clearTimeout(tmr[k]);flush(k)
 
 /* ---------- model helpers ---------- */
 let P=null;
-const ui={tab:'log',sess:null,grp:'pecs',fdate:dk(),metric:'best',bodyM:'w'};
+const ui={tab:'log',sess:null,grp:'pecs',fdate:dk(),today:dk(),metric:'best',bodyM:'w'};
 const profiles=()=>Object.values(S.docs).filter(d=>d.type==='profile').sort((a,b)=>(a.created||0)-(b.created||0));
 const saveP=()=>put('p-'+P.id,P);
 const days=()=>Object.values(S.docs).filter(d=>d.type==='day'&&d.pid===P.id).sort((a,b)=>a.date<b.date?-1:1);
@@ -915,14 +915,15 @@ function parseSteps(t){t=String(t||'');const NB='((?:\\d{1,3}(?:[\\u00a0\\u202f 
   if(n==null)return null;n=Math.round(n);if(!(n>=0&&n<=150000))return null;
   let date=null,q;if(q=t.match(/(\d{4})-(\d{2})-(\d{2})/))date=q[0];else if(q=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))date=q[3]+'-'+q[2].padStart(2,'0')+'-'+q[1].padStart(2,'0');
   if(date&&(date>dk()||isNaN(pd(date).getTime())))date=null;return{n,date}}
-function applySteps(r,src){const D=r.date||(ui.tab==='food'?ui.fdate:dk()),d=getDay(D);d.steps=r.n;d.stepSrc=src||'sante';saveDay(d);
+function applySteps(r,src){const D=r.date||dk(),d=getDay(D);if(ui.tab==='food')ui.fdate=D;d.steps=r.n;d.stepSrc=src||'sante';saveDay(d);
   toast(f0(r.n)+' pas '+(src==='main'?'enregistrés':'importés')+(D===dk()?'':' pour le '+pd(D).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})));render()}
 async function stepsImport(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}const r=parseSteps(t);
-  if(r){applySteps(r,'sante');return}toast(t?'Rien de Santé dans le presse-papiers':'Lance d\'abord ton raccourci Santé');stepsSheet()}
+  if(r){ui.clip=null;applySteps(r,'sante');return}ui.clip=t?String(t).slice(0,160):null;toast(t?'Pas de nombre de pas dans le presse-papiers':'Presse-papiers vide : lance d\'abord ton raccourci');stepsSheet()}
 let SANTE_IN=(()=>{try{const q=new URLSearchParams(location.search);if(!q.has('pas'))return null;const r=parseSteps('pas='+q.get('pas')+' '+(q.get('date')||''));q.delete('pas');q.delete('date');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);return r}catch(e){return null}})();
 const SDESC="Trouve dans l'app Santé tous les échantillons de type Nombre de pas d'aujourd'hui, calcule leur somme, puis copie dans le presse-papiers le texte santosfit pas= suivi de cette somme.";
 function stepsSheet(){const D=ui.tab==='food'?ui.fdate:dk(),d=getDay(D),u=location.origin+location.pathname.replace(/index\.html$/,'');
   sheet(head('Mes pas',D===dk()?"Aujourd'hui":pd(D).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+`<form id="stepsF" class="row" style="gap:8px"><input id="stepsN" inputmode="numeric" autocomplete="off" placeholder="ex. 8 500" value="${d.steps!=null?esc(String(d.steps)):''}" aria-label="Nombre de pas" style="flex:1"><button class="btn pri" type="submit">OK</button></form>
+  ${ui.clip?`<div class="hdesc" style="margin-top:10px;border:1px solid rgba(255,181,71,.4)"><b style="color:#ffb547">Le presse-papiers contient :</b><p style="font-style:normal;white-space:pre-wrap;word-break:break-word">${esc(ui.clip)}</p>Ce n'est pas un nombre de pas : relance ton raccourci juste avant de toucher Santé.</div>`:''}
   <button class="btn wide" data-a="stepsImp" style="margin-top:10px">${STEPI.replace('<svg','<svg width="20" height="20"')} Coller depuis Santé</button>
   <div class="card" style="margin-top:14px"><h2>Relier l'app Santé (une fois)</h2><p class="mute" style="font-size:14px;margin:4px 0 8px">Une appli web ne peut pas lire Santé toute seule : un raccourci iPhone le fait pour toi en 1 clic.</p>
   <div class="hdesc"><b>Raccourcis te demande « Décrivez ce que vous souhaitez » ?</b> Copie ce texte, colle-le dans la case et valide :<p id="sDesc">${esc(SDESC)}</p><button class="btn sm wide" data-a="copyDesc">Copier le texte</button></div>
@@ -1028,7 +1029,7 @@ async function spoCmd(c,again){if(!spoOn()){toast('Reconnecte Spotify');return}
     if(s===403)toast(/PREMIUM/.test(e.r)?'Spotify Premium est nécessaire pour piloter la musique':/user|regist/i.test(e.m)?'Ton compte Spotify doit être autorisé dans l\'appli (voir l\'admin)':'Spotify refuse cette commande');
     else if(s===401){toast('Reconnecte Spotify');render()}else if(s===429)toast('Doucement : réessaie dans quelques secondes');else toast('Spotify ne répond pas')}}
 setInterval(()=>{if(!document.hidden&&document.querySelector('.spo'))spoPoll()},5000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.querySelector('.spo'))setTimeout(spoPoll,400)});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)return;if(document.querySelector('.spo'))setTimeout(spoPoll,400);if(P&&ui.today!==dk()&&$('#sheet').hidden)render()});
 spoBack();
 function musStrip(){const M=P.music||{},x=MUSIC[M.s];if(!x)return'';if(spoUse())return`<div class="mstrip" style="${mVars(x)}">${spoBar()}</div>`;
   return`<button class="mpill" data-a="music" style="${mVars(x)}"><span class="mlogo">${mGl(M.s)}</span><span class="grow"><b>${M.u?'Lancer ma playlist':'Ouvrir '+esc(x.n)}</b><small>${esc(x.n)}${M.u?' · playlist de séance':''}</small></span><span class="mplay sm">${ico('play')}</span></button>`}
@@ -1090,7 +1091,7 @@ const spark=vals=>{if(vals.length<2)return'';const mn=Math.min(...vals),mx=Math.
 
 /* ---------- render: header & tabs ---------- */
 const TITLES={log:'Mes charges',gym:'Ma salle',prog:'Progression',food:'Nutrition',coach:'Coach',social:'Le Crew de Los Santos',me:'Mon profil'};
-function render(){try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
+function render(){try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
   if(!P)return;
   $('#htitle').textContent=TITLES[ui.tab];
   $('#hsub').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
