@@ -130,10 +130,11 @@ button:focus-visible,[data-a]:focus-visible{outline:2px solid var(--gold);outlin
 .spin{width:26px;height:26px;border-radius:50%;border:4px solid rgba(255,255,255,.25);border-top-color:#fff;animation:sp 0.9s linear infinite}
 @keyframes sp{to{transform:rotate(360deg)}}
 @keyframes rise{from{opacity:0;transform:translate(-50%,-42%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
-#boot .logo{animation:rise 1s cubic-bezier(.2,.8,.2,1) both}
+#boot .logo{opacity:0;transition:opacity .5s ease}#boot .logo.on{opacity:1}
 
 /* chargement épuré */
-#boot{background:radial-gradient(70% 45% at 50% 42%,rgba(255,106,43,.16),transparent 70%),#0b0b10}
+#boot{background:radial-gradient(90% 38% at 50% 108%,rgba(255,138,61,.55),rgba(255,45,120,.22) 45%,transparent 75%),radial-gradient(60% 34% at 50% 43%,rgba(255,106,43,.2),transparent 70%),linear-gradient(180deg,#0d0718 0%,#170a29 40%,#2a0d33 72%,#3d1127 100%)}
+#boot::after{content:'';position:absolute;inset:0;pointer-events:none;background:repeating-linear-gradient(0deg,rgba(255,255,255,.025) 0 1px,transparent 1px 3px);mix-blend-mode:overlay}
 #boot .scene,#boot .tip,#boot .bootfun,#boot .load .spin,#boot #loadPct{display:none!important}
 #boot .logo{top:43%;width:auto;filter:none}
 #boot .load{left:0;right:0;bottom:calc(46px + var(--sb));justify-content:center;font:600 11px Inter,sans-serif;letter-spacing:.22em;color:rgba(255,255,255,.45);text-shadow:none}
@@ -839,6 +840,8 @@ $('#bootScene').innerHTML=bootScene();
 $('#bootLogo').innerHTML=logo('bl');markIcon();
 $('#whoLogo').innerHTML=logo('wl');$('#loginLogo').innerHTML=logo('ll');
 try{document.fonts&&document.fonts.load('400 64px Anton').then(()=>{logoPaint()}).catch(()=>{})}catch(e){}
+/* logo de chargement : affiché seulement quand la police est prête, pour qu'il ne bouge pas */
+(()=>{const on=()=>{const l=$('#bootLogo');if(l)l.classList.add('on')};try{Promise.race([document.fonts?document.fonts.load('800 28px Inter'):Promise.resolve(),new Promise(r=>setTimeout(r,700))]).then(on,on)}catch(e){on()}})();
 const TIPS=["Note chaque série : l'appli calcule ta progression et tes records.","Prise de masse propre : +300 kcal par jour suffisent pour garder les abdos.","Vise 2 g de protéines par kilo de poids de corps.","Ajoute 2,5 kg dès que tu fais le haut de la fourchette de reps sur toutes les séries.","Le sommeil, c'est là que le muscle se construit : 7 à 9 h.","Machine prise ? Onglet Salle, « Remplacer » : tu as un remplaçant en 2 secondes.","Raconte ta séance au Coach : il note tes charges tout seul.","Chaque séance, record et pesée te rapporte du respect."];
 {const F=[['🏋️','Le coach soulève toute l\'appli…'],['🍗','Recharge en protéines…'],['💪','Gonflage des biceps en cours…'],['🌴','Retour à Los Santos…'],['🚓','Les flics de Los Santos vérifient tes perfs…'],['🥚','Cuisson de 6 œufs durs…'],['🦍','Un gorille a pris la presse, on attend…'],['🥤','Shake de whey dans le mixeur…'],['🦵','On ne saute pas le leg day…'],['🛌','Réveil après 8 h de sommeil…']],f=F[Math.floor(Math.random()*F.length)];document.getElementById('bootFun').innerHTML='<span class="w"><span class="em">'+f[0]+'</span>'+f[1]+'</span>'}
 let tipI=0;const tipIv=setInterval(()=>{tipI=(tipI+1)%TIPS.length;$('#tipTxt').textContent=TIPS[tipI]},1800);
@@ -1170,7 +1173,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=135; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=136; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
