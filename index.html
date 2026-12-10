@@ -162,6 +162,10 @@ button:focus-visible,[data-a]:focus-visible{outline:2px solid var(--gold);outlin
 .tabs button svg{width:24px;height:24px}
 .tabs button.on{color:#fff;background:rgba(255,255,255,.09)}
 .tabs button.on svg{color:var(--org)}
+.vvb .tabs{top:var(--vvb);bottom:auto;transform:translate(-50%,calc(-100% - 10px - var(--sb)))}
+.vvb #rest{top:var(--vvb);bottom:auto;transform:translate(-50%,calc(-100% - 88px - var(--sb)))}
+.kb .tabs,.kb #rest{opacity:0;pointer-events:none}
+.tabs,#rest{transition:opacity .2s}
 .tabs.six{grid-template-columns:repeat(6,minmax(0,1fr))}.tabs.six button{font-size:10px}
 .post{padding:14px 14px 10px}.post .ph{display:block;width:calc(100% + 28px);margin:10px -14px 4px;max-height:560px;object-fit:cover;background:#000}
 .post .txt{white-space:pre-wrap;word-wrap:break-word;margin-top:10px;font-size:15px}
@@ -914,7 +918,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=88; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=89; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2815,6 +2819,12 @@ function convClose(fromPop){const c=$('#conv');if(!c||!c.classList.contains('on'
   document.documentElement.classList.remove('cvopen');ui.dmCur=null;ui.cvK=null;if(dmUnsub2){try{dmUnsub2()}catch(e){}dmUnsub2=null}const a=document.activeElement;if(a&&a.blur)a.blur();
   setTimeout(()=>{if(!c.classList.contains('on')){c.hidden=true;c.innerHTML=''}},420);if(!fromPop&&history.state&&history.state.cv)history.back();if(ui.tab==='social')render()}
 addEventListener('popstate',()=>{const c=$('#conv');if(c&&c.classList.contains('on'))convClose(true)});
+function vvBar(){const vv=window.visualViewport;if(!vv)return;const r=document.documentElement;r.classList.add('vvb');r.style.setProperty('--vvb',Math.round(vv.offsetTop+vv.height)+'px')}
+if(window.visualViewport){vvBar();visualViewport.addEventListener('resize',vvBar);visualViewport.addEventListener('scroll',vvBar);addEventListener('resize',vvBar);addEventListener('orientationchange',()=>setTimeout(vvBar,300))}
+const isField=t=>t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select');
+addEventListener('focusin',e=>{if(isField(e.target))document.documentElement.classList.add('kb')});
+addEventListener('focusout',()=>setTimeout(()=>{if(isField(document.activeElement))return;document.documentElement.classList.remove('kb');vvBar();
+  setTimeout(()=>{const y=scrollY;scrollTo(scrollX,y+1);scrollTo(scrollX,y);vvBar()},250)},60));
 function cvVV(){const vv=window.visualViewport,c=$('#conv');if(!vv||!c||c.hidden)return;c.style.height=vv.height+'px';c.style.top=vv.offsetTop+'px'}
 if(window.visualViewport){visualViewport.addEventListener('resize',()=>{cvVV();cvScroll()});visualViewport.addEventListener('scroll',cvVV)}
 function convGest(c){let x0=0,y0=0,t0=0,dx=0,mode=null;const W=()=>c.offsetWidth||innerWidth,dim=()=>$('#convDim');
