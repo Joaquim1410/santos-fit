@@ -27,6 +27,23 @@ Hébergement : GitHub Pages, branche `main`. Un push sur `main` est en ligne en 
 7. **Mobile d'abord (iPhone)** : zones sûres de l'encoche, champs en 16 px, cibles tactiles d'au moins 44 px, fenêtres qui glissent du bas.
 8. **Livrer par petites étapes** : une fonctionnalité par commit, avec un message en français.
 
+## Travailler à plusieurs
+
+Le projet appartient à Joaquim (Joaquim1410). D'autres personnes peuvent y contribuer avec leur propre assistant.
+
+1. **Jamais de push direct sur `main`** pour un contributeur : créer une branche (`prenom/sujet`, par exemple `romain/minuteur-repos`), y pousser, puis ouvrir une **pull request** vers `main`. Joaquim relit et fusionne : c'est la fusion qui met en ligne.
+2. **Partir du `main` à jour** : `git pull origin main` avant de commencer, et de nouveau avant d'ouvrir la pull request.
+3. **Numéro de version** : il est incrémenté dans la pull request. En cas de conflit sur `APPV` / `sw.js`, prendre le numéro le plus haut présent sur `main`, plus 1, dans les deux fichiers.
+4. **Ne pas toucher** à `.github/workflows/`, aux secrets, à `config.js` ni aux règles Firestore sans l'accord de Joaquim, et le dire clairement dans la pull request si c'est nécessaire.
+5. Une pull request = une amélioration, décrite en français (quoi, pourquoi, comment tester sur iPhone).
+
+## Style et identité du site
+
+- Le site ne doit **pas avoir l'air fait par une IA** : textes naturels, ton de pote, pas de formules toutes faites.
+- **Aucune signature d'outil d'IA** nulle part : ni nom d'assistant ou de modèle dans le site, ni lignes `Co-Authored-By`, ni liens de session dans les commits ou les pull requests.
+- Visuels, logos et polices **originaux ou libres de droits** : on peut s'inspirer d'une ambiance (GTA, jeux mobiles), jamais reprendre un nom, un logo, une image ou une police d'un vrai jeu.
+- Pas de nouvelle dépendance ni d'étape de build : tout reste en HTML/CSS/JS simple.
+
 ## Modèle mental du code
 
 - `S.docs` : tous les documents du compte (`p-{id}` profils, `d-{pid}-{date}` journées, chat…). `put(k, v)` sauvegarde, `del(k)` supprime.
