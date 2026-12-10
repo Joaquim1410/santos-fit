@@ -107,3 +107,19 @@ export const social = {
   comment: async (id, v) => { await F.addDoc(F.collection(db, 'posts', id, 'c'), Object.assign({}, v, { uid: me(), ts: Date.now() })); await F.updateDoc(P_(id), { nc: F.increment(1) }); },
   delComment: async (id, cid) => { await F.deleteDoc(F.doc(db, 'posts', id, 'c', cid)); await F.updateDoc(P_(id), { nc: F.increment(-1) }); }
 };
+
+// Messages privés : dms/{pidA_pidB} (u = comptes des deux joueurs, p = leurs profils), messages dans dms/{id}/m
+const DM_ = id => F.doc(db, 'dms', id);
+export const dm = {
+  watchList: cb => F.onSnapshot(F.query(F.collection(db, 'dms'), F.where('u', 'array-contains', me())),
+    s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data()))), e => cb(null, e)),
+  watch: (id, cb) => F.onSnapshot(F.query(F.collection(db, 'dms', id, 'm'), F.orderBy('ts', 'desc'), F.limit(60)),
+    s => cb(s.docs.map(d => Object.assign({ id: d.id }, d.data())).reverse()), e => cb(null, e)),
+  send: async (id, head, msg) => {
+    const ts = Date.now();
+    await F.setDoc(DM_(id), Object.assign({}, head, { ts, last: { t: String(msg.t || '').slice(0, 80), k: msg.k || '', from: msg.from, ts } }), { merge: true });
+    await F.addDoc(F.collection(db, 'dms', id, 'm'), Object.assign({}, msg, { fu: me(), ts }));
+  },
+  read: (id, pid) => F.setDoc(DM_(id), { r: { [pid]: Date.now() } }, { merge: true }),
+  del: (id, mid) => F.deleteDoc(F.doc(db, 'dms', id, 'm', mid))
+};
