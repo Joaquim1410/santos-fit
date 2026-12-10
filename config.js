@@ -13,5 +13,8 @@ window.SPOTIFY_CLIENT_ID = "";
 // Lien iCloud du raccourci « Pas Santos Fit » (Raccourcis > Partager > Copier le lien iCloud).
 window.SANTE_SHORTCUT = "";
 
-// Clé publique des notifications du coach, donnée par tools/cle-coach.html (la clé privée va dans le secret GitHub COACH_KEY).
+// Adresse du serveur des notifications (Cloudflare Worker, voir tools/notifs.html). Vide = pas de notifs instantanées.
+window.NOTIF_URL = "";
+
+// Clé publique des notifications, donnée par tools/notifs.html (la clé privée est le secret VAPID du serveur).
 window.COACH_PUSH_KEY = "BMTU6Eojy-zLO8tyH0N_4LKQMfO3vHbZpm0EfVvgpPF3UPPXM89POEvcaxKwxNUGbGBFp1W7Smb-TGeEZdNsjdo";

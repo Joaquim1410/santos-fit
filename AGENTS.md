@@ -12,6 +12,9 @@ Appli web mobile (PWA) de musculation, nutrition, progression par niveaux, arèn
 | `sw.js` | Service worker « réseau d'abord », cache `santosfit-vXX` |
 | `manifest.json`, icônes | Installation sur l'écran d'accueil |
 | `docs/ARCHITECTURE.md` | Modèle de données actuel et cible |
+| `coach.js` | Messages de rappel du coach (utilisés par le serveur des notifs) |
+| `tools/notifs-src.js` | Serveur des notifs (Cloudflare Worker) : messages, likes, commentaires, stories, rappels du coach. Après une modification de ce fichier ou de `coach.js`, lancer `node tools/make-notifs-worker.js` et recoller `tools/notifs-worker.js` dans Cloudflare |
+| `tools/notifs.html` | Guide d'installation des notifs (clé, Cloudflare, Firebase) |
 | `.claude/skills/` | Compétences pour les agents (voir plus bas) |
 
 Hébergement : GitHub Pages, branche `main`. Un push sur `main` est en ligne en 1 à 2 minutes.
