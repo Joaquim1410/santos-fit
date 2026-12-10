@@ -11,8 +11,8 @@
 <meta property="og:url" content="https://joaquim1410.github.io/santos-fit/">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.json">
-<link rel="apple-touch-icon" href="apple-touch-icon.png?v=97">
-<link rel="icon" href="icon-192.png?v=97">
+<link rel="apple-touch-icon" href="apple-touch-icon.png?v=98">
+<link rel="icon" href="icon-192.png?v=98">
 <meta name="theme-color" content="#07070b">
 <script>(function(){
 var D={hl:'rgba(255,255,255,.04)',bg:'#07070b',card:'#14141b',card2:'#1d1d27',line:'rgba(255,255,255,.08)',ink:'#f5f5f7',mute:'#9b9bab',gold:'#ffd23f',org:'#ff6a2b',pink:'#ff2d78',sun:'linear-gradient(135deg,#ffd23f 0%,#ff6a2b 45%,#ff2d78 100%)'};
@@ -707,7 +707,7 @@ function homeIcon(){const k=markId(),ios=isIOS(),inst=standalone();
 function markPng(k,sz){return new Promise((res,rej)=>{const im=new Image(),c=document.createElement('canvas');c.width=c.height=sz;im.onload=()=>{try{c.getContext('2d').drawImage(im,0,0,sz,sz);c.toBlob(b=>b?res({b,u:c.toDataURL('image/png')}):rej(0),'image/png')}catch(e){rej(e)}};im.onerror=rej;
   im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" viewBox="0 0 100 100" width="${sz}" height="${sz}">${MARKS[k].f('i',true)}</svg>`)})}
 async function markIcon(){try{const k=markId(),l=document.querySelector('link[rel=apple-touch-icon]'),f=document.querySelector('link[rel=icon]');
-  if(k==='ls'){if(l)l.href='apple-touch-icon.png?v=97';if(f)f.href='icon-192.png?v=97';try{await caches.delete('sf-icon')}catch(e){}return}
+  if(k==='ls'){if(l)l.href='apple-touch-icon.png?v=98';if(f)f.href='icon-192.png?v=98';try{await caches.delete('sf-icon')}catch(e){}return}
   const a=await markPng(k,180);if(l)l.href=a.u;if(f)f.href=a.u;
   try{const c=await caches.open('sf-icon'),H={headers:{'Content-Type':'image/png'}};const[x,y]=await Promise.all([markPng(k,192),markPng(k,512)]);
     await Promise.all([c.put('apple-touch-icon.png',new Response(a.b,H)),c.put('icon-192.png',new Response(x.b,H)),c.put('icon-512.png',new Response(y.b,H))])}catch(e){}}catch(e){}}
@@ -965,13 +965,13 @@ async function initFirebase(){
 async function connectUser(user){
   try{if(!localStorage.getItem(LOGO_K)&&user.displayName)logoSync({name:user.displayName})}catch(e){}
   S.user=user;S.uid=user.uid;S.db=FB.dbShim;S.col=S.db.collection('users/'+user.uid+'/docs');S.mode='db';S.docs={};
-  let snap=null;for(let i=0;i<3&&!snap;i++){try{snap=await Promise.race([S.col.get(),tmo(12000+i*6000)])}catch(e){console.warn(e);await tmo(1500)}}S.loadFail=!snap;
+  let snap=null;for(let i=0;i<3&&!snap;i++){try{snap=await Promise.race([S.col.get(),tmo(12000+i*6000)])}catch(e){console.warn(e);S.loadErr=(e&&(e.code||e.message))||'erreur';await tmo(1500)}}S.loadFail=!snap;if(snap)S.loadErr='';else if(!S.loadErr)S.loadErr='délai dépassé';
   if(snap){S.cached=!!snap.metadata.fromCache;for(const d of snap.docs){const v=JSON.parse(JSON.stringify(d.data()));S.docs[v.k||d.id]=v}}
   if(snap&&!snap.docs.length&&!S.cached){try{const raw=localStorage.getItem('santosfit');if(raw){const o=JSON.parse(raw);for(const k in o)if(o[k]&&typeof o[k]==='object')put(k,o[k])}}catch(e){}}
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=97; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=98; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -3278,7 +3278,7 @@ function showWho(){
   $('#plist').innerHTML=ps.map(p=>`<button class="pcard" data-a="pick" data-id="${p.id}">${avHtml(p,52)}<div class="grow"><div class="t">${esc(p.name)}</div><div class="s">${esc({masse:'Prise de masse',seche:'Sèche',maintien:'Maintien'}[p.goal]||'')} · ${p.sessions.length} séances</div></div><span class="mute">›</span></button>`).join('')+
   (hasJ||S.user?'':`<button class="pcard" data-a="newProf" data-t="j" style="background:linear-gradient(135deg,#2a0f3d,#5b1550 60%,#c2332f)"><div class="pav" style="background:var(--sun)">J</div><div class="grow"><div class="t">Joaquim Santos-Brousset</div><div class="s" style="color:#f0d9e6">Programme prêt : Pecs & Bras, Jambes, Dos & Épaules, Abdos</div></div><span>›</span></button>`)+
   `<button class="pcard" data-a="newProf" data-t="n"><div class="pav" style="background:#2a2a36;color:#fff">+</div><div class="grow"><div class="t">Nouveau profil</div><div class="s">Pour un pote, ta copine, ton frère…</div></div></button>`;
-  if(S.user&&!ps.length)$('#plist').insertAdjacentHTML('afterbegin',S.loadFail?`<div class="card" style="border-color:var(--gold)"><b>Ton compte n'a pas fini de charger</b><div class="mute" style="font-size:14px;margin:6px 0 10px">Tes profils sont bien gardés dans ton compte, la connexion a juste été trop lente. Ne recrée pas de profil : réessaie.</div><button class="btn pri wide" data-a="reload">Réessayer</button></div>`:`<div class="card" style="border-color:var(--gold)"><b>Aucun profil sur ce compte</b><div class="mute" style="font-size:14px;margin:6px 0 10px">Connecté avec <b>${esc(S.user.email||'ce compte')}</b>. Si tu avais déjà des données, tu t'es sûrement connecté avec un autre compte qu'avant (Google au lieu de l'e-mail, ou une autre adresse). Rien n'est perdu : reconnecte-toi avec le même qu'avant.</div><button class="btn pri wide" data-a="logout">Changer de compte</button></div>`);
+  if(S.user&&!ps.length)$('#plist').insertAdjacentHTML('afterbegin',S.loadFail?`<div class="card" style="border-color:var(--gold)"><b>Ton compte n'a pas fini de charger</b><div class="mute" style="font-size:14px;margin:6px 0 10px">Tes profils sont bien gardés dans ton compte, la connexion a juste été trop lente. Ne recrée pas de profil : réessaie.<br><span style="font-size:12px">Détail : ${esc(S.loadErr||'')}</span></div><button class="btn pri wide" data-a="reload">Réessayer</button></div>`:`<div class="card" style="border-color:var(--gold)"><b>Aucun profil sur ce compte</b><div class="mute" style="font-size:14px;margin:6px 0 10px">Connecté avec <b>${esc(S.user.email||'ce compte')}</b>. Si tu avais déjà des données, tu t'es sûrement connecté avec un autre compte qu'avant (Google au lieu de l'e-mail, ou une autre adresse). Rien n'est perdu : reconnecte-toi avec le même qu'avant.</div><button class="btn pri wide" data-a="logout">Changer de compte</button></div>`);
   $('#bk').hidden=S.mode==='db';
   const lo=$('#logout');if(lo){lo.hidden=!S.user;if(S.user)$('#loEmail').textContent=S.user.email||'ton compte'}
   $('#storeNote').textContent=S.mode==='db'?(S.cached?'Connexion instable : les dernières données arrivent dès que possible.':'Tes données sont sauvegardées dans ton compte : chaque personne qui ouvre l\'appli a son propre espace.'):'Données gardées sur cet appareil uniquement.';
