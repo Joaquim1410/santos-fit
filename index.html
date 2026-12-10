@@ -225,7 +225,7 @@ label.f>input,label.f>select,label.f>textarea{margin-top:5px}
 .water button.on{background:linear-gradient(180deg,#60a5fa,#2563eb);opacity:1}
 
 /* sheet */
-#sheet{position:fixed;inset:0;z-index:40}
+#sheet{position:fixed;inset:0;z-index:44}
 #sheet .scrim{position:absolute;inset:0;background:rgba(0,0,0,.55)}
 #sheet .panel{position:absolute;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,600px);max-height:92%;overflow:auto;background:var(--panel,#101016);border:1px solid var(--line);border-bottom:0;border-radius:26px 26px 0 0;padding:8px 18px calc(24px + var(--sb));animation:up .28s cubic-bezier(.2,.8,.2,1)}
 @keyframes up{from{transform:translate(-50%,40px);opacity:.4}}
@@ -258,6 +258,46 @@ ol.steps li{margin:5px 0}
 .gav{border-radius:50%;display:grid;place-items:center;flex:none;background:linear-gradient(135deg,#7b2ff7,#ff2d78);color:#fff;box-shadow:inset 0 0 0 2px rgba(255,255,255,.18)}
 .bub .bn{display:block;font-size:12px;font-weight:700;margin-bottom:2px}.dsys{align-self:center;font-size:12px;color:var(--mute);background:var(--card2);padding:4px 10px;border-radius:10px;margin:4px 0}
 .gpick{width:100%;text-align:left;gap:12px}.gck{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);flex:none;display:grid;place-items:center;font-style:normal;font-size:14px;font-weight:800}.gpick.on .gck{background:linear-gradient(135deg,#ff6a2b,#ff2d78);border-color:transparent;color:#fff}.gpick.on .gck::after{content:'✓'}
+.cvopen,.cvopen body{overflow:hidden}
+#convDim{position:fixed;inset:0;z-index:41;background:#000;opacity:0;pointer-events:none;transition:opacity .36s}#convDim.on{opacity:.5}
+#conv{position:fixed;left:0;right:0;top:0;height:100%;z-index:42;display:flex;flex-direction:column;background:var(--bg);transform:translateX(100%);transition:transform .36s cubic-bezier(.22,.9,.3,1);box-shadow:-16px 0 40px rgba(0,0,0,.4);will-change:transform;touch-action:pan-y}
+#conv.on{transform:none}#conv.drag{transition:none}
+.cvh{flex:none;display:grid;grid-template-columns:64px 1fr 64px;align-items:center;padding:calc(4px + var(--st)) 6px 6px;background:var(--bg);background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px) saturate(1.6);backdrop-filter:blur(20px) saturate(1.6);border-bottom:.5px solid var(--line);z-index:2}
+.cvb{justify-self:start;display:grid;place-items:center;width:44px;height:44px;border:0;background:none;color:var(--org);border-radius:50%}.cvb svg{width:14px;height:24px}
+.cvp{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;border:0;background:none;color:var(--ink);padding:2px 0}.cvp b{font-size:12.5px;font-weight:600;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvp small{font-size:11px;color:var(--mute);margin-top:-2px;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cvp .coachav,.cvp .gav{width:38px!important;height:38px!important;font-size:15px}
+.cvl{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding:6px 12px 10px;display:flex;flex-direction:column}
+.cvl .ts{align-self:center;font-size:11.5px;color:var(--mute);margin:16px 0 6px}.cvl .ts b{font-weight:600}
+.mrow{display:flex;align-items:flex-end;gap:7px;margin-top:2px}.mrow.gs{margin-top:9px}.mrow.me{justify-content:flex-end}.mrow .av{width:28px;flex:none}
+.mb{position:relative;max-width:min(76%,430px);padding:8px 13px;border-radius:19px;font-size:16px;line-height:1.32;white-space:pre-wrap;overflow-wrap:anywhere;background:var(--card2);color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.mrow.me .mb{background:linear-gradient(135deg,#ff7a2f,#ff2d78);color:#fff}.mrow.tl .mb{border-bottom-left-radius:5px}.mrow.tl.me .mb{border-bottom-left-radius:19px;border-bottom-right-radius:5px}
+.mb.fun{padding:0;background:none!important}.mb.fun .fcard{width:210px}.mb.new{animation:mbIn .32s cubic-bezier(.2,.9,.3,1.25) both}.mrow.me .mb.new{transform-origin:100% 100%}.mrow:not(.me) .mb.new{transform-origin:0 100%}
+.mb.lp{transform:scale(.96);filter:brightness(.8);transition:.15s}
+@keyframes mbIn{from{transform:scale(.6);opacity:0}}
+.mnm{font-size:11.5px;color:var(--mute);margin:10px 0 1px 47px}.mst{align-self:flex-end;font-size:11.5px;color:var(--mute);margin:3px 4px 0;font-weight:500}.sysm{align-self:center;text-align:center;font-size:12px;color:var(--mute);margin:12px 20px 4px}
+.cvf{flex:none;display:flex;align-items:flex-end;gap:8px;padding:8px 10px calc(8px + var(--sb));background:var(--bg);background:color-mix(in srgb,var(--bg) 80%,transparent);-webkit-backdrop-filter:blur(20px);backdrop-filter:blur(20px);border-top:.5px solid var(--line)}
+.cvf textarea{flex:1;min-width:0;height:38px;max-height:132px;resize:none;border-radius:20px;padding:8px 14px;font-size:16px;line-height:1.3;background:transparent;border:1px solid var(--line);color:var(--ink)}
+.cvf .dmk{width:38px;height:38px;font-size:20px}.cvf .dms{width:38px;height:38px;transition:opacity .2s,transform .2s}.cvf .dms:disabled{opacity:.3;transform:scale(.9)}.cvf .dms svg{width:20px;height:20px}
+#conv .dmtray{flex:none;padding:8px 10px;margin:0;border-top:.5px solid var(--line)}
+.mlh{display:flex;gap:10px;align-items:center;margin:2px 0 12px}.msearch{flex:1;display:flex;align-items:center;gap:8px;background:var(--card2);border-radius:12px;padding:0 12px;height:40px;color:var(--mute)}.msearch svg{width:18px;height:18px;flex:none}.msearch input{flex:1;min-width:0;border:0;background:none;padding:0;height:40px;font-size:16px;color:var(--ink)}
+.mcomp{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--card2);color:var(--org);border:0;flex:none}.mcomp svg{width:22px;height:22px}
+.mstory{display:flex;gap:14px;overflow-x:auto;padding:2px 2px 12px;margin:0 -2px 4px;scrollbar-width:none}.mstory::-webkit-scrollbar{display:none}
+.mstory>button{flex:none;width:66px;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:none;color:var(--ink);font-size:12px;font-weight:600;padding:0}.mstory small{max-width:66px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px}
+.mstory .ring{display:grid;place-items:center;width:66px;height:66px;border-radius:50%;padding:3px;background:conic-gradient(from 210deg,#ffd23f,#ff6a2b,#ff2d78,#8b5cf6,#ffd23f)}.mstory .ring>*{box-shadow:0 0 0 3px var(--bg);border-radius:50%}
+.mstory .ring.add{background:var(--card2);color:var(--org);font-size:30px;font-weight:300}.mstory .ring.add>span{box-shadow:none}
+.cvlist{display:flex;flex-direction:column}
+.cvr{position:relative;display:flex;align-items:center;gap:12px;width:100%;text-align:left;border:0;background:none;color:var(--ink);padding:9px 4px 9px 14px;border-radius:14px}.cvr:active{background:var(--card2)}
+.cvr .grow{min-width:0;align-self:stretch;display:flex;flex-direction:column;justify-content:center;border-bottom:.5px solid var(--line);padding-bottom:9px;margin-bottom:-9px}.cvr:last-child .grow{border-bottom:0}
+.cvr .nm{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.cvr .nm b{font-size:16px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.cvr .nm span{font-size:13px;color:var(--mute);flex:none}
+.cvr .pv{font-size:14.5px;color:var(--mute);line-height:1.3;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:1px}
+.cvr.un .pv{color:var(--ink)}.cvr.un .nm b{font-weight:700}.cvr .ud{position:absolute;left:2px;top:50%;width:9px;height:9px;margin-top:-5px;border-radius:50%;background:#0a84ff}
+.cvr .coachav{width:54px;height:54px;flex:none}
+.compm{display:flex;align-items:center;gap:10px;padding:10px 12px}.compm .pill{flex:1;min-width:0;text-align:left;border:1px solid var(--line);border-radius:22px;padding:10px 14px;color:var(--mute);background:none;font-size:15px}.compm .ic{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:var(--card2);color:var(--org);border:0;flex:none}.compm .ic svg{width:22px;height:22px}
+.post .phw{position:relative;margin:10px -14px 2px}.post .phw .ph{width:100%;margin:0}
+.hb{position:absolute;left:50%;top:50%;width:104px;height:104px;margin:-52px 0 0 -52px;color:#fff;filter:drop-shadow(0 6px 20px rgba(0,0,0,.45));animation:hb .95s ease forwards;pointer-events:none}
+@keyframes hb{0%{transform:scale(0);opacity:0}15%{transform:scale(1.25);opacity:1}30%{transform:scale(.92)}45%,75%{transform:scale(1);opacity:1}100%{transform:scale(1.05) translateY(-40px);opacity:0}}
+.pact button.pop svg{animation:lkpop .4s cubic-bezier(.2,.9,.3,1.4)}@keyframes lkpop{0%{transform:scale(.6)}50%{transform:scale(1.35)}100%{transform:none}}
+.pact .sp{flex:1}.plk{font-weight:700;font-size:14.5px;margin:2px 10px 0}.post .cap{white-space:pre-wrap;word-wrap:break-word;font-size:15px;margin:4px 10px 0}.post .cap b{margin-right:6px}.pcm{display:block;margin:4px 10px 2px;font-size:14px;color:var(--mute);background:none;border:0;padding:0}
 .dmf{position:sticky;bottom:calc(-24px - var(--sb));display:flex;gap:8px;align-items:center;margin:0 -18px;padding:10px 18px calc(10px + var(--sb));background:var(--panel,#101016);border-top:1px solid var(--line)}.dmf input{flex:1;min-width:0;border-radius:22px}
 .dmk,.dms{flex:none;width:44px;height:44px;border-radius:50%;border:0;display:grid;place-items:center;font-size:22px;background:var(--card2);color:var(--ink)}.dms{background:var(--sun);color:#111}.dms svg{width:22px;height:22px}
 .dmtray{display:flex;gap:8px;overflow-x:auto;padding:8px 0;margin:0 -2px;scroll-snap-type:x mandatory}.dmtray button{flex:none;border:0;background:none;padding:0;scroll-snap-align:start}.dmtray .fcard{width:150px;min-height:150px}
@@ -851,7 +891,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=84; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=85; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1210,14 +1250,13 @@ const cdmOf=()=>(P.cdm=P.cdm&&Array.isArray(P.cdm.m)?P.cdm:{m:[],r:0});
 function cdmAdd(o){const C=cdmOf();C.m.push(o);C.m=C.m.slice(-80);saveP()}
 const cdmUnread=()=>{if(!P)return false;const C=cdmOf(),l=C.m[C.m.length-1];return!!(l&&l.c&&num(l.ts)>num(C.r))};
 const MOODS=['Calme','Agacé','Énervé','Furieux','Hors de lui'];
-function cdmRow(){const C=cdmOf(),l=C.m[C.m.length-1],un=cdmUnread();return`<div class="card list dmlist" style="padding:2px 6px;margin-bottom:10px"><button class="item dmrow${un?' un':''}" data-a="cdmOpen"><div class="coachav" style="width:46px;height:46px;flex:none">LS</div><div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>Coach Los Santos</b><span class="mute" style="font-size:12px;flex:none">${l?esc(ago(num(l.ts))):''}</span></div><div class="s">${l?(l.c?'':'Toi : ')+esc(String(l.t||'').slice(0,70)):'Ton coach perso. Il te surveille.'}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button></div>`}
-function cdmOpen(){const C=cdmOf();C.r=Date.now();saveP();try{dmBadge()}catch(e){}ui.dmCur=null;
-  sheet(`<div class="dmh"><div class="coachav" style="width:40px;height:40px;flex:none">LS</div><div class="grow"><b>Coach Los Santos</b><span>Humeur : ${esc(MOODS[Math.min(nagOf().n|0,4)])}</span></div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>
-  <div id="cdmList" class="dml"></div><form id="cdmF" class="dmf"><input id="cdmIn" maxlength="300" placeholder="Réponds au coach…" autocomplete="off" aria-label="Message au coach"><button class="dms" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4L3.4 3.6l.1 6.5 12.5 1.9-12.5 1.9z"/></svg></button></form>`);cdmPaint()}
-function cdmPaint(){const box=$('#cdmList');if(!box)return;const C=cdmOf();let lastD='';
-  box.innerHTML=C.m.length?C.m.map(m=>{const d=new Date(num(m.ts)),dl=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),sep=dl!==lastD?`<div class="dmd">${esc(dl)}</div>`:'';lastD=dl;
-    return sep+`<div class="bub${m.c?'':' me'}">${esc(String(m.t||'').slice(0,300))}<time>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<div class="empty">Le coach n\'a encore rien à te reprocher. Profite, ça va pas durer.</div>';
-  const pn=$('#sheet .panel');if(pn)pn.scrollTop=pn.scrollHeight}
+const cvTime=ts=>{if(!ts)return'';const d=new Date(ts),dd=Math.round((new Date(dk()).getTime()-new Date(dk(d)).getTime())/864e5);return dd===0?d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):dd===1?'Hier':dd<7?d.toLocaleDateString('fr-FR',{weekday:'long'}):d.toLocaleDateString('fr-FR',{day:'2-digit',month:'2-digit',year:'2-digit'})};
+const cvRow=(a,av,name,ts,pv,un,n)=>`<button class="cvr${un?' un':''}" ${a} data-n="${esc(String(n||name).toLowerCase())}">${un?'<i class="ud" aria-label="Non lu"></i>':''}${av}<div class="grow"><div class="nm"><b>${esc(name)}</b><span>${esc(cvTime(ts))} ›</span></div><div class="pv">${pv}</div></div></button>`;
+function cdmRow(){const C=cdmOf(),l=C.m[C.m.length-1];return cvRow('data-a="cdmOpen"','<div class="coachav">LS</div>','Coach Los Santos',l&&num(l.ts),l?(l.c?'':'Toi : ')+esc(String(l.t||'').slice(0,90)):'Ton coach perso. Il te surveille.',cdmUnread(),'coach los santos')}
+function cdmOpen(){const C=cdmOf();C.r=Date.now();saveP();try{dmBadge()}catch(e){}ui.dmCur=null;ui.cvK='coach';
+  convOpen({av:'<div class="coachav">LS</div>',name:'Coach Los Santos',sub:'Humeur : '+MOODS[Math.min(nagOf().n|0,4)],list:'cdmList',form:'cdmF',input:'cdmIn',ph:'Réponds au coach'});ui.cvPainted=0;cdmPaint()}
+function cdmPaint(){const box=$('#cdmList');if(!box)return;const C=cdmOf(),M=C.m.map((m,i)=>({id:String(num(m.ts))+i,from:m.c?'coach':'me',t:m.t,ts:m.ts}));
+  box.innerHTML=M.length?bubbles(M,{k:'coach',me:'me',painted:ui.cvPainted}):'<div class="sysm" style="margin-top:40px">Le coach n\'a encore rien à te reprocher. Profite, ça va pas durer.</div>';ui.cvPainted=1;cvScroll()}
 function cdmReply(t){const q=t.toLowerCase(),r=a=>a[Math.floor(Math.random()*a.length)];
   if(/\b(bu|eau|verre|bois|gourde)/.test(q))return"Je te crois quand je le vois : coche tes verres dans Nutrition. 💧";
   if(/mang|repas|bouff|faim/.test(q))return"Note ton repas dans Nutrition. Sinon, pour moi, t'as rien mangé. 🍗";
@@ -1250,7 +1289,7 @@ async function pushSync(force,sub){if(!P||!P.push||!P.push.on||!S.user||!FB||!FB
 async function pushImport(){if(!P||!P.push||!P.push.on||!S.user||!FB||!FB.push)return;try{const d=await FB.push.get(P.id);if(!d)return;const C=cdmOf(),N=nagOf();let ch=0;
   for(const x of Array.isArray(d.log)?d.log:[])if(num(x.ts)>num(C.imp)){C.m.push({c:1,t:String(x.b||'').slice(0,300),ts:num(x.ts)});C.imp=num(x.ts);ch=1}
   if(num(d.n)>(N.n|0)){N.n=Math.min(num(d.n),9);ch=1}if(num(d.last)>num(N.t)){N.t=num(d.last);ch=1}
-  if(ch){C.m.sort((a,b)=>num(a.ts)-num(b.ts));C.m=C.m.slice(-80);saveP();try{dmBadge()}catch(e){}if(ui.tab==='social'&&$('#sheet').hidden)render();cdmPaint()}
+  if(ch){C.m.sort((a,b)=>num(a.ts)-num(b.ts));C.m=C.m.slice(-80);saveP();try{dmBadge()}catch(e){}if(ui.tab==='social'&&$('#sheet').hidden)render();if($('#cdmList')){C.r=Date.now();saveP();cdmPaint()}}
   if(d.dead)pushSync(true)}catch(e){console.warn(e)}}
 const COACH_IN=(()=>{try{const u=new URL(location.href);if(!u.searchParams.has('coach'))return 0;u.searchParams.delete('coach');history.replaceState(null,'',u.pathname+u.search+u.hash);return 1}catch(e){return 0}})();
 function coachInbox(){if(!P)return;pushImport().finally(()=>{ui.tab='social';ui.sseg='dm';closeSheet();render();cdmOpen()})}
@@ -2679,19 +2718,63 @@ const myConvs=()=>(ui.convs||[]).filter(c=>Array.isArray(c.p)&&c.p.includes(P.id
 const dmOther=c=>{const o=(c.p||[]).find(x=>x!==P.id)||P.id,i=(c.p||[]).indexOf(o),pp=ui.people?Object.values(ui.people).flat():[],e=pp.find(x=>x.pid===o)||{};const n=(c.n&&c.n[o])||{};return Object.assign({pid:o,uid:(c.u||[])[i],name:n.name||'Joueur',color:okCol(n.color)},e)};
 const dmUnread=c=>!!(c.last&&c.last.from!==P.id&&num(c.last.ts)>num(c.r&&c.r[P.id]));
 function dmBadge(){const n=P?myConvs().filter(dmUnread).length+(cdmUnread()?1:0):0,t=$('#tabSocial');if(t){let b=t.querySelector('.tbadge');if(n){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n>9?'9+':n}else if(b)b.remove()}return n}
-function dmStart(){if(ui.dmUnsub||!dmOn())return;try{ui.dmUnsub=FB.dm.watchList((L,err)=>{if(!L){ui.dmErr=(err&&err.code)||'erreur';ui.convs=ui.convs||[];if(ui.tab==='social'&&ui.sseg==='dm')render();return}ui.dmErr=null;ui.convs=L;dmBadge();
+function dmStart(){if(ui.dmUnsub||!dmOn())return;try{ui.dmUnsub=FB.dm.watchList((L,err)=>{if(!L){ui.dmErr=(err&&err.code)||'erreur';ui.convs=ui.convs||[];if(ui.tab==='social'&&ui.sseg==='dm')render();return}ui.dmErr=null;ui.convs=L;dmBadge();if($('#dmList')&&ui.dmMsgs)dmPaint();
   if(ui.tab==='social'&&ui.sseg==='dm'&&$('#sheet').hidden)render()})}catch(e){console.warn(e)}}
 const msgPrev=m=>m.k&&funOf(m.k)>=0?'😂 '+FUNC[funOf(m.k)][1]:String(m.t||'');
-function rDM(){if(!dmOn())return cdmRow()+`<div class="card empty">Connecte-toi avec ton compte pour discuter en privé avec les autres joueurs.</div>`;
+const SRCH='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>',PEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></svg>';
+function rDM(){const top=on=>`<div class="mlh"><label class="msearch">${SRCH}<input id="dmS" type="search" placeholder="Rechercher" value="${esc(ui.dmS||'')}" autocomplete="off" aria-label="Rechercher une conversation"></label>${on?`<button class="mcomp" data-a="dmNew" aria-label="Nouveau message">${PEN}</button>`:''}</div>`;
+  if(!dmOn())return top(0)+`<div class="cvlist" id="cvlist">${cdmRow()}</div><div class="card empty" style="margin-top:14px">Connecte-toi avec ton compte pour discuter en privé avec les autres joueurs.</div>`;
   dmStart();if(ui.people===undefined&&!ui.boardLoading){ui.people=null;loadBoard()}
-  if(ui.dmErr==='permission-denied')return cdmRow()+`<div class="card"><b>Messagerie pas encore activée</b><p class="mute" style="font-size:14px;margin:6px 0 0">Les règles de sécurité Firebase doivent autoriser les messages privés (collection dms). Demande à l'admin de l'appli.</p></div>`;
-  const L=myConvs();
-  return`<div class="grid2" style="margin-bottom:12px"><button class="btn pri" data-a="dmNew">✏️ Message</button><button class="btn" data-a="grpNew">👥 Groupe</button></div>${cdmRow()}
-  ${ui.convs===undefined?'<div class="card row" style="justify-content:center;padding:24px"><div class="spin"></div></div>':!L.length?'<div class="card empty">Aucune conversation. Écris à un joueur du Crew : touche « Nouveau message » ou ouvre son profil.</div>':
-  `<div class="card list dmlist" style="padding:2px 6px">${L.map(c=>{const un=dmUnread(c),mine=c.last.from===P.id;if(c.g){const who=mine?'Toi : ':esc(String(((c.n||{})[c.last.from]||{}).name||'').split(/\s+/)[0])+(c.last.from?' : ':'');return`<button class="item dmrow${un?' un':''}" data-a="dmOpenG" data-id="${esc(c.id)}">${gAv(46)}<div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(String(c.g.name||'Groupe').slice(0,30))}</b><span class="mute" style="font-size:12px;flex:none">${esc(ago(num(c.ts)))}</span></div><div class="s">${who}${esc(msgPrev(c.last).slice(0,70))}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button>`}const o=dmOther(c);return`<button class="item dmrow${un?' un':''}" data-a="dmOpen" data-p="${esc(o.pid)}" data-u="${esc(o.uid||'')}">${avHtml(o,46)}<div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(String(o.name).slice(0,24))}</b><span class="mute" style="font-size:12px;flex:none">${esc(ago(num(c.ts)))}</span></div><div class="s">${mine?'Toi : ':''}${esc(msgPrev(c.last).slice(0,70))}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button>`}).join('')}</div>`}`}
+  if(ui.dmErr==='permission-denied')return top(0)+`<div class="cvlist" id="cvlist">${cdmRow()}</div><div class="card" style="margin-top:14px"><b>Messagerie pas encore activée</b><p class="mute" style="font-size:14px;margin:6px 0 0">Les règles de sécurité Firebase doivent autoriser les messages privés (collection dms). Demande à l'admin de l'appli.</p></div>`;
+  const L=myConvs(),pp=crew();
+  const stories=`<div class="mstory"><button data-a="grpNew"><span class="ring add"><span>+</span></span><small>Groupe</small></button>${pp.map(e=>`<button data-a="dmOpen" data-p="${esc(e.pid)}" data-u="${esc(e.uid)}"><span class="ring">${avHtml(e,60)}</span><small>${esc(String(e.name||'?').split(/\s+/)[0])}</small></button>`).join('')}</div>`;
+  const rows=L.map(c=>{const un=dmUnread(c),mine=c.last.from===P.id,pv=esc(msgPrev(c.last).slice(0,90));
+    if(c.g){const who=mine?'Toi : ':c.last.from?esc(String(((c.n||{})[c.last.from]||{}).name||'').split(/\s+/)[0])+' : ':'';return cvRow(`data-a="dmOpenG" data-id="${esc(c.id)}"`,gAv(54),String(c.g.name||'Groupe').slice(0,30),num(c.ts),who+pv,un)}
+    const o=dmOther(c);return cvRow(`data-a="dmOpen" data-p="${esc(o.pid)}" data-u="${esc(o.uid||'')}"`,avHtml(o,54),String(o.name).slice(0,24),num(c.ts),(mine?'Toi : ':'')+pv,un)}).join('');
+  return top(1)+stories+`<div class="cvlist" id="cvlist">${cdmRow()}${ui.convs===undefined?'<div class="row" style="justify-content:center;padding:24px"><div class="spin"></div></div>':rows}</div>${ui.convs!==undefined&&!L.length?'<div class="mute" style="text-align:center;font-size:14px;padding:18px 10px">Aucune conversation pour l\'instant. Touche un joueur au-dessus pour lui écrire.</div>':''}`}
 function dmPick(cb,title){const pp=ui.people?Object.values(ui.people).flat().filter(e=>e.pid!==P.id&&e.uid):[];ui.dmPickCb=cb;
   sheet(head(title||'Nouveau message','Choisis un joueur du Crew')+(pp.length?`<input id="dmQ" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off" style="margin-bottom:10px"><div class="list" id="dmPL">${pp.map(e=>`<button class="item" data-a="dmPicked" data-p="${esc(e.pid)}" data-u="${esc(e.uid)}" data-n="${esc(String(e.name||'').toLowerCase())}" style="width:100%;text-align:left;gap:12px">${avHtml(e,40)}<div class="grow"><div class="t">${esc(String(e.name||'?').slice(0,24))}</div><div class="s">${esc(e.title||'')}</div></div></button>`).join('')}</div>`:'<div class="empty">Aucun autre joueur pour le moment.</div>'))}
 let dmUnsub2=null;
+const CHEV='<svg viewBox="0 0 14 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2L2 12l10 10"/></svg>';
+function tsLabel(ts){const d=new Date(ts),t=d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}),dd=Math.round((new Date(dk()).getTime()-new Date(dk(d)).getTime())/864e5);
+  const day=dd===0?"Aujourd'hui":dd===1?'Hier':dd<7?d.toLocaleDateString('fr-FR',{weekday:'long'}).replace(/^./,c=>c.toUpperCase()):d.toLocaleDateString('fr-FR',{day:'numeric',month:'short'});return`<b>${esc(day)}</b> ${t}`}
+const cvSeen=new Set();
+function bubbles(M,o){let h='',pT=0,pF=null;const first=!o.painted;
+  M.forEach((m,i)=>{const ts=num(m.ts),nx=M[i+1],key=o.k+':'+(m.id||ts);const isNew=!first&&!cvSeen.has(key);cvSeen.add(key);
+    if(!pT||ts-pT>15*60e3){h+=`<div class="ts">${tsLabel(ts)}</div>`;pF=null}pT=ts;
+    if(m.sys){h+=`<div class="sysm">${esc(String(m.t||'').slice(0,140))}</div>`;pF=null;return}
+    const me=m.from===o.me,gs=m.from!==pF,tl=!nx||nx.sys||nx.from!==m.from||num(nx.ts)-ts>15*60e3,who=(o.who&&o.who(m.from))||{name:'Joueur'};pF=m.from;
+    if(o.group&&!me&&gs)h+=`<div class="mnm">${esc(String(who.name||'Joueur').split(/\s+/)[0])}</div>`;
+    const fi=m.k?funOf(m.k):-1;
+    h+=`<div class="mrow${me?' me':''}${gs?' gs':''}${tl?' tl':''}">${o.group&&!me?`<div class="av">${tl?avHtml(who,28):''}</div>`:''}<div class="mb${fi>=0?' fun':''}${isNew?' new':''}"${me&&o.del&&m.id?` data-lp="${esc(m.id)}"`:''}>${fi>=0?funCard(fi,'mini'):esc(String(m.t||'').slice(0,1000))}</div></div>`});
+  if(o.status)h+=`<div class="mst">${esc(o.status)}</div>`;return h}
+function cvScroll(){const l=$('#conv .cvl');if(l)l.scrollTop=l.scrollHeight}
+function convOpen(o){closeSheet();let c=$('#conv'),dim=$('#convDim');
+  if(!c){dim=document.createElement('div');dim.id='convDim';c=document.createElement('section');c.id='conv';c.hidden=true;c.setAttribute('role','dialog');c.setAttribute('aria-modal','true');document.body.append(dim,c);convGest(c)}
+  c.innerHTML=`<header class="cvh"><button class="cvb" data-a="convBack" aria-label="Retour aux messages">${CHEV}</button><button class="cvp"${o.tap||''}>${o.av}<b>${esc(o.name)}</b>${o.sub?`<small>${esc(o.sub)}</small>`:''}</button><span></span></header>
+  <div class="cvl" id="${o.list}"${o.id?` data-id="${esc(o.id)}"`:''}><div class="row" style="justify-content:center;padding:30px"><div class="spin"></div></div></div>
+  <form class="cvf" id="${o.form}">${o.fun?'<button type="button" class="dmk" data-a="dmFun" aria-label="Envoyer une carte drôle">😂</button>':''}<textarea id="${o.input}" rows="1" maxlength="1000" placeholder="${esc(o.ph)}" aria-label="Message" enterkeyhint="send"></textarea><button class="dms" type="submit" aria-label="Envoyer" disabled><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 4l-7 7 1.4 1.4L11 7.8V20h2V7.8l4.6 4.6L19 11z"/></svg></button></form>`;
+  c.style.transform='';c.classList.remove('drag');const was=c.classList.contains('on');c.hidden=false;void c.offsetWidth;c.classList.add('on');dim.classList.add('on');document.documentElement.classList.add('cvopen');cvVV();if(!was)history.pushState({cv:1},'')}
+function convClose(fromPop){const c=$('#conv');if(!c||!c.classList.contains('on'))return;c.classList.remove('on','drag');c.style.transform='';const d=$('#convDim');if(d){d.classList.remove('on');d.style.opacity=''}
+  document.documentElement.classList.remove('cvopen');ui.dmCur=null;ui.cvK=null;if(dmUnsub2){try{dmUnsub2()}catch(e){}dmUnsub2=null}const a=document.activeElement;if(a&&a.blur)a.blur();
+  setTimeout(()=>{if(!c.classList.contains('on')){c.hidden=true;c.innerHTML=''}},420);if(!fromPop&&history.state&&history.state.cv)history.back();if(ui.tab==='social')render()}
+addEventListener('popstate',()=>{const c=$('#conv');if(c&&c.classList.contains('on'))convClose(true)});
+function cvVV(){const vv=window.visualViewport,c=$('#conv');if(!vv||!c||c.hidden)return;c.style.height=vv.height+'px';c.style.top=vv.offsetTop+'px'}
+if(window.visualViewport){visualViewport.addEventListener('resize',()=>{cvVV();cvScroll()});visualViewport.addEventListener('scroll',cvVV)}
+function convGest(c){let x0=0,y0=0,t0=0,dx=0,mode=null;const W=()=>c.offsetWidth||innerWidth,dim=()=>$('#convDim');
+  c.addEventListener('touchstart',e=>{mode=e.touches.length>1||e.target.closest('.dmtray,textarea')?'no':null;x0=e.touches[0].clientX;y0=e.touches[0].clientY;t0=Date.now();dx=0},{passive:true});
+  c.addEventListener('touchmove',e=>{if(mode==='no'||mode==='v')return;const x=e.touches[0].clientX-x0,y=e.touches[0].clientY-y0;
+    if(!mode){if(Math.abs(x)<8&&Math.abs(y)<8)return;if(x>0&&Math.abs(x)>Math.abs(y)*1.2){mode='h';c.classList.add('drag');const d=dim();if(d)d.style.transition='none'}else{mode='v';return}}
+    e.preventDefault();dx=Math.max(0,x);c.style.transform=`translateX(${dx}px)`;const d=dim();if(d)d.style.opacity=String(.5*(1-dx/W()))},{passive:false});
+  const end=()=>{if(mode!=='h'){mode=null;return}mode=null;const v=dx/Math.max(1,Date.now()-t0),d=dim();c.classList.remove('drag');if(d){d.style.transition='';d.style.opacity=''}
+    if(dx>W()*.33||v>.45){convClose()}else{c.style.transform=''}};
+  c.addEventListener('touchend',end);c.addEventListener('touchcancel',end)}
+/* appui long sur un de ses messages : supprimer */
+(function(){let t=null,el=null;const stop=()=>{clearTimeout(t);t=null;if(el)el.classList.remove('lp');el=null};
+  document.addEventListener('touchstart',e=>{const b=e.target.closest&&e.target.closest('#conv [data-lp]');if(!b)return;el=b;t=setTimeout(()=>{const id=b.dataset.lp;b.classList.add('lp');try{navigator.vibrate&&navigator.vibrate(15)}catch(x){}
+    setTimeout(()=>{if(confirm('Supprimer ce message ?')&&ui.dmCur)FB.dm.del(ui.dmCur.id,id).catch(()=>toast('Suppression impossible'));stop()},120)},480)},{passive:true});
+  ['touchend','touchmove','touchcancel'].forEach(ev=>document.addEventListener(ev,()=>{if(t)stop()},{passive:true}));
+  document.addEventListener('contextmenu',e=>{const b=e.target.closest&&e.target.closest('#conv [data-lp]');if(!b)return;e.preventDefault();if(confirm('Supprimer ce message ?')&&ui.dmCur)FB.dm.del(ui.dmCur.id,b.dataset.lp).catch(()=>toast('Suppression impossible'))})})();
 function grpNew(){const pp=crew();ui.grpSel={};
   sheet(head('Nouveau groupe','Choisis au moins 2 joueurs du Crew')+(pp.length<2?'<div class="empty">Il faut au moins 2 autres joueurs dans le Crew pour créer un groupe.</div>':`<label class="f">Nom du groupe<input id="gN" maxlength="30" placeholder="ex. Team Pecs du lundi" autocomplete="off"></label>
   <input id="dmQ" placeholder="Rechercher un joueur" aria-label="Rechercher un joueur" autocomplete="off" style="margin:4px 0 10px"><div class="list" id="dmPL">${pp.map(e=>`<button class="item gpick" data-a="grpTog" data-p="${esc(e.pid)}" data-n="${esc(String(e.name||'').toLowerCase())}" aria-pressed="false">${avHtml(e,40)}<div class="grow"><div class="t">${esc(String(e.name||'?').slice(0,24))}</div><div class="s">${esc(e.title||'')}</div></div><i class="gck"></i></button>`).join('')}</div>
@@ -2703,26 +2786,21 @@ async function grpGo(){const sel=Object.keys(ui.grpSel||{}),pp=crew().filter(e=>
   pp.forEach(e=>c.n[e.pid]={name:String(e.name||'Joueur').slice(0,24),color:okCol(e.color)});
   const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
   dmOpenG(id,c);await dmSend({t:String(me.name).split(/\s+/)[0]+' a créé le groupe « '+name+' »',sys:1})}
-function dmOpenG(id,c0){const c=(ui.convs||[]).find(x=>x.id===id)||c0;if(!c)return;ui.dmCur={id,g:1,c};const nm=gNames(c);
-  sheet(`<div class="dmh">${gAv(40)}<div class="grow" style="min-width:0"><b>${esc(String(c.g.name||'Groupe').slice(0,30))}</b><span style="white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc('Toi, '+nm.join(', '))}</span></div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>
-  <div id="dmList" class="dml" data-id="${esc(id)}"><div class="row" style="justify-content:center;padding:24px"><div class="spin"></div></div></div>
-  <form id="dmF" class="dmf"><button type="button" class="dmk" data-a="dmFun" aria-label="Envoyer une carte drôle">😂</button><input id="dmIn" maxlength="1000" placeholder="Message au groupe…" autocomplete="off" aria-label="Message"><button class="dms" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4L3.4 3.6l.1 6.5 12.5 1.9-12.5 1.9z"/></svg></button></form>`);
-  ui.dmMsgs=null;dmWatch(id)}
-function dmOpen(pid,uid,pre){const o=dmOther({p:[P.id,pid],u:[S.uid,uid],n:{}});const id=dmId(P.id,pid);ui.dmCur={id,pid,uid,o};
-  sheet(`<div class="dmh">${avHtml(o,40)}<div class="grow"><b>${esc(String(o.name).slice(0,24))}</b><span>${esc(o.title||'Joueur du Crew')}</span></div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>
-  <div id="dmList" class="dml" data-id="${esc(id)}"><div class="row" style="justify-content:center;padding:24px"><div class="spin"></div></div></div>
-  <form id="dmF" class="dmf"><button type="button" class="dmk" data-a="dmFun" aria-label="Envoyer une carte drôle">😂</button><input id="dmIn" maxlength="1000" placeholder="Message…" autocomplete="off" aria-label="Message"><button class="dms" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4L3.4 3.6l.1 6.5 12.5 1.9-12.5 1.9z"/></svg></button></form>`);
-  ui.dmMsgs=null;dmWatch(id);if(pre)dmSend({k:pre})}
+function dmOpenG(id,c0){const c=(ui.convs||[]).find(x=>x.id===id)||c0;if(!c)return;ui.dmCur={id,g:1,c};ui.cvK=id;const nm=gNames(c);
+  convOpen({av:gAv(38),name:String(c.g.name||'Groupe').slice(0,30),sub:(nm.length+1)+' membres · Toi, '+nm.join(', '),list:'dmList',form:'dmF',input:'dmIn',id,ph:'Message au groupe',fun:1});
+  ui.dmMsgs=null;ui.cvPainted=0;dmWatch(id)}
+function dmOpen(pid,uid,pre){const o=dmOther({p:[P.id,pid],u:[S.uid,uid],n:{}});const id=dmId(P.id,pid);ui.dmCur={id,pid,uid,o};ui.cvK=id;
+  convOpen({av:avHtml(o,38),name:String(o.name).slice(0,24),sub:o.title||'Joueur du Crew',tap:` data-a="seeUser" data-u="${esc(uid)}" data-p="${esc(pid)}"`,list:'dmList',form:'dmF',input:'dmIn',id,ph:'Message',fun:1});
+  ui.dmMsgs=null;ui.cvPainted=0;dmWatch(id);if(pre)dmSend({k:pre})}
 function dmWatch(id){if(dmUnsub2)try{dmUnsub2()}catch(e){}dmUnsub2=null;
   const un=FB.dm.watch(id,(M,err)=>{const box=$('#dmList');if(!box||box.dataset.id!==id){try{un()}catch(e){}if(dmUnsub2===un)dmUnsub2=null;return}
-    if(!M){ui.dmMsgs=null;box.innerHTML=`<div class="empty">${err&&err.code==='permission-denied'?'Écris le premier message pour démarrer la conversation.':'Impossible de charger les messages.'}</div>`;return}
+    if(!M){ui.dmMsgs=null;box.innerHTML=`<div class="sysm" style="margin-top:40px">${err&&err.code==='permission-denied'?'Écris le premier message pour démarrer la conversation 👋':'Impossible de charger les messages.'}</div>`;return}
     ui.dmMsgs=M;dmPaint();const c=(ui.convs||[]).find(x=>x.id===id);if(c&&dmUnread(c))FB.dm.read(id,P.id).catch(()=>{})});dmUnsub2=un}
-function dmPaint(){const box=$('#dmList');if(!box)return;const M=ui.dmMsgs||[];let lastD='',lastF='';const cur=ui.dmCur||{},gc=cur.g?((ui.convs||[]).find(x=>x.id===cur.id)||cur.c||{}):null;
-  box.innerHTML=M.length?M.map(m=>{const me=m.from===P.id,d=new Date(num(m.ts)),dl=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),i=funOf(m.k);const sep=dl!==lastD?`<div class="dmd">${esc(dl)}</div>`:'';if(sep)lastF='';lastD=dl;
-    if(m.sys){lastF='';return sep+`<div class="dsys">${esc(String(m.t||'').slice(0,120))}</div>`}
-    const who=gc&&!me&&m.from!==lastF?(gc.n||{})[m.from]||{}:null;lastF=m.from;
-    return sep+`<div class="bub${me?' me':''}${i>=0?' fun':''}"${me?` data-a="dmDel" data-id="${esc(m.id)}"`:''}>${who?`<b class="bn" style="color:${okCol(who.color)||'#ff9a3d'}">${esc(String(who.name||'Joueur').slice(0,24))}</b>`:''}${i>=0?funCard(i,'mini'):esc(String(m.t||'').slice(0,1000))}<time>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<div class="empty">Dis bonjour 👋</div>';
-  const pn=$('#sheet .panel');if(pn)pn.scrollTop=pn.scrollHeight}
+function dmPaint(){const box=$('#dmList');if(!box)return;const M=ui.dmMsgs||[],cur=ui.dmCur||{},cv=(ui.convs||[]).find(x=>x.id===cur.id)||cur.c||{};
+  const pp=crew(),who=f=>{const e=pp.find(x=>x.pid===f)||{},n=(cv.n||{})[f]||{};return Object.assign({pid:f,name:n.name||'Joueur',color:okCol(n.color)},e)};
+  let st='';const lastMe=[...M].reverse().find(m=>!m.sys&&m.from===P.id);
+  if(lastMe&&M[M.length-1]===lastMe){const r=cv.r||{},seen=(cv.p||[]).filter(x=>x!==P.id&&num(r[x])>=num(lastMe.ts)).length;st=cur.g?(seen?'Vu par '+seen:'Distribué'):(seen?'Vu':'Distribué')}
+  box.innerHTML=M.length?bubbles(M,{k:cur.id,me:P.id,group:!!cur.g,del:1,who,status:st,painted:ui.cvPainted}):'<div class="sysm" style="margin-top:40px">Dis bonjour 👋</div>';ui.cvPainted=1;cvScroll()}
 async function dmSend(m){const c=ui.dmCur;if(!c||!dmOn())return;const me=meCard(),o=c.o;
   if(c.g){const gc=(ui.convs||[]).find(x=>x.id===c.id)||c.c;const hd={g:gc.g,u:gc.u,p:gc.p,n:Object.assign({},gc.n,{[P.id]:{name:me.name,color:me.color}}),r:{[P.id]:Date.now()}};
     try{await FB.dm.send(c.id,hd,Object.assign({from:P.id},m));if(ui.dmMsgs==null&&$('#dmList'))dmWatch(c.id)}catch(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Groupes pas encore activés par l\'admin':'Message non envoyé, réessaie')}return}
@@ -2738,7 +2816,9 @@ function rSocial(){ui.sseg=ui.sseg||'feed';if(ui.sseg==='dm')return sSeg()+rDM()
   if(ui.people===undefined&&!ui.boardLoading){ui.people=null;loadBoard()}
   liveMemo=null;
   const uid=S.uid,share=todayShare();
-  const comp=`<div class="card comp"><div class="row" style="align-items:flex-start;gap:12px">${avHtml(P,44)}<div class="grow"><textarea id="postTx" maxlength="1000" placeholder="Ta séance, ta perf, un message pour les autres…" aria-label="Texte de la publication">${esc(ui.postTx||'')}</textarea>
+  const camI='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
+  const compact=!(ui.compOpen||ui.postTx||ui.postImg||ui.postSh||ui.posting);
+  const comp=compact?`<div class="card compm">${avHtml(P,40)}<button class="pill" data-a="compOpen">Quoi de neuf, ${esc(String(P.name||'').split(/\s+/)[0]||'champion')} ?</button><button class="ic" data-a="postPic" aria-label="Publier une photo">${camI}</button>${share?`<button class="ic" data-a="postShare" aria-label="Partager ma séance du jour">🏋️</button>`:''}</div>`:`<div class="card comp"><div class="row" style="align-items:flex-start;gap:12px">${avHtml(P,44)}<div class="grow"><textarea id="postTx" maxlength="1000" placeholder="Ta séance, ta perf, un message pour les autres…" aria-label="Texte de la publication">${esc(ui.postTx||'')}</textarea>
     ${ui.postSh?`<div style="position:relative">${shareCard(ui.postSh)}<button class="x" data-a="postNoSh" aria-label="Retirer la séance" style="position:absolute;top:6px;right:6px;background:rgba(0,0,0,.6)">✕</button></div>`:''}
     ${ui.postImg?`<div style="position:relative"><img src="${ui.postImg}" alt="Photo à publier"><button class="x" data-a="postNoImg" aria-label="Retirer la photo" style="position:absolute;top:18px;right:8px;background:rgba(0,0,0,.6)">✕</button></div>`:''}
     <div class="row" style="margin-top:10px;gap:8px;flex-wrap:wrap"><button class="btn sm" data-a="postPic">${ui.postImg?'Changer la photo':'Ajouter une photo'}</button>${share&&!ui.postSh?'<button class="btn sm" data-a="postShare">Partager ma séance du jour</button>':''}<span class="grow"></span><button class="btn sm pri" data-a="postGo" ${ui.posting?'disabled':''}>${ui.posting?'Publication…':'Publier'}</button></div></div></div></div>`;
@@ -2746,13 +2826,15 @@ function rSocial(){ui.sseg=ui.sseg||'feed';if(ui.sseg==='dm')return sSeg()+rDM()
     :!ui.feed.length?`<div class="card"><div class="empty" style="padding:6px 0">${ui.feedErr?"Impossible de charger le fil. Vérifie ta connexion.":"Aucune publication pour l'instant. Poste la première : une photo de ta séance, un record, un message."}</div></div>`
     :ui.feed.map(p0=>{const p=live(p0),likes=Array.isArray(p.likes)?p.likes:[],liked=likes.includes(uid),mine=p.uid===uid,img=okPost(p.img),open=ui.open[p.id],cms=ui.cm[p.id];
       return`<article class="card post ${p.auto?'auto':''}"><div class="row" style="gap:12px"><div class="row grow" data-a="seeUser" data-u="${esc(p.uid||'')}" data-p="${esc(p.pid||'')}" role="button" style="gap:12px;cursor:pointer;min-width:0">${avHtml(p,42)}<div class="grow" style="min-width:0"><div style="font-weight:700">${esc(String(p.name||'?').slice(0,24))}</div><div class="mute" style="font-size:12.5px">${tierChip(Math.max(1,Math.round(num(p.lvl))))} ${esc(fixT(p.title,p.lvl))} · ${esc(ago(num(p.ts)))}</div></div></div>${mine?`<button class="x" data-a="postDel" data-id="${esc(p.id)}" aria-label="Supprimer la publication">✕</button>`:''}</div>
-      ${p.text?`<div class="txt">${esc(String(p.text).slice(0,1000))}</div>`:''}${shareCard(cleanShare(p.share))}${img?`<img class="ph" src="${img}" alt="Photo de ${esc(String(p.name||''))}" loading="lazy">`:''}
-      <div class="pact"><button class="${liked?'lk':''}" data-a="postLike" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="J'aime"><svg viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 15 12 20.5 12 20.5z"/></svg>${likes.length||''}</button>
-      <button data-a="postCm" data-id="${esc(p.id)}" aria-expanded="${!!open}" aria-label="Commentaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/></svg>${num(p.nc)>0?num(p.nc):''}</button></div>
+      ${img?`<div class="phw"><img class="ph" data-dbl="${esc(p.id)}" src="${img}" alt="Photo de ${esc(String(p.name||''))}" loading="lazy"></div>`:p.text?`<div class="txt">${esc(String(p.text).slice(0,1000))}</div>`:''}${shareCard(cleanShare(p.share))}
+      <div class="pact"><button class="${liked?'lk':''}${ui.pop===p.id?' pop':''}" data-a="postLike" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="J'aime"><svg viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 15 12 20.5 12 20.5z"/></svg></button>
+      <button data-a="postCm" data-id="${esc(p.id)}" aria-expanded="${!!open}" aria-label="Commentaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></button>
+      <button data-a="postSend" data-id="${esc(p.id)}" aria-label="Partager"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M22 3L9.5 14.5M22 3l-7 19-5.5-7.5L2 9z"/></svg></button><span class="sp"></span></div>
+      ${likes.length?`<div class="plk">${likes.length} j'aime</div>`:''}${img&&p.text?`<div class="cap"><b>${esc(String(p.name||'?').split(/\s+/)[0])}</b>${esc(String(p.text).slice(0,1000))}</div>`:''}${num(p.nc)>0&&!open?`<button class="pcm" data-a="postCm" data-id="${esc(p.id)}">${num(p.nc)>1?'Voir les '+num(p.nc)+' commentaires':'Voir le commentaire'}</button>`:''}
       ${open?`<div>${cms===undefined?'<div class="mute" style="font-size:13px;padding:6px 0">Chargement…</div>':cms.map(c0=>{const c=live(c0);return`<div class="cm"><div data-a="seeUser" data-u="${esc(c.uid||'')}" data-p="${esc(c.pid||'')}" role="button" style="cursor:pointer">${avHtml(c,30)}</div><div class="grow" style="min-width:0"><b>${esc(String(c.name||'?').slice(0,24))}</b> <span class="mute" style="font-size:12px">${esc(ago(num(c.ts)))}</span><div style="white-space:pre-wrap;word-wrap:break-word">${esc(String(c.text||'').slice(0,500))}</div></div>${c.uid===uid||mine?`<button class="x" data-a="cmDel" data-id="${esc(p.id)}" data-c="${esc(c.id)}" aria-label="Supprimer le commentaire">✕</button>`:''}</div>`}).join('')}
         <form class="cmf" data-id="${esc(p.id)}"><input name="t" maxlength="500" placeholder="Écrire un commentaire…" aria-label="Commentaire" autocomplete="off"><button class="btn sm pri" type="submit">Envoyer</button></form></div>`:''}</article>`}).join('');
   const ppl=ui.people?Object.values(ui.people).flat().filter(e=>e.uid!==uid):[];
-  const strip=ppl.length?`<div class="sec">Les joueurs</div><div class="chips" style="gap:14px;margin-bottom:6px">${ppl.map(e=>`<button data-a="seeUser" data-u="${esc(e.uid)}" data-p="${esc(e.pid)}" style="display:flex;flex-direction:column;align-items:center;gap:5px;width:64px;flex:none;color:var(--ink);font-size:12.5px;font-weight:600">${avHtml(e,54)}<span style="max-width:64px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(e.name)}</span></button>`).join('')}</div>`:'';
+  const strip=`<div class="mstory"><button data-a="postPic"><span class="ring add" style="position:relative">${avHtml(P,60)}<i style="position:absolute;right:0;bottom:0;width:22px;height:22px;border-radius:50%;background:var(--org);color:#fff;font:700 17px/20px sans-serif;font-style:normal;border:2px solid var(--bg)">+</i></span><small>Publier</small></button>${ppl.map(e=>`<button data-a="seeUser" data-u="${esc(e.uid)}" data-p="${esc(e.pid)}"><span class="ring">${avHtml(e,60)}</span><small>${esc(String(e.name||'?').split(/\s+/)[0])}</small></button>`).join('')}</div>`;
   const more=ui.feed&&ui.feed.length?`<div id="feedMore" class="row" style="justify-content:center;padding:18px 0 6px;gap:10px">${ui.feedEnd?'<span class="mute" style="font-size:13px">Tu as tout vu. Tire l\'écran vers le bas pour actualiser.</span>':`${ui.moreLoading?'<div class="spin"></div>':''}<button class="btn sm" data-a="feedMore">${ui.moreLoading?'Chargement…':'Voir plus'}</button>`}</div>`:'';
   return sSeg()+strip+comp+feed+more;
 }
@@ -3013,7 +3095,7 @@ async function refreshAll(){
 }
 (function(){let y0=null,dy=0,busy=false,pick=null;const el=$('#ptr'),E=$('#ptrE'),T=$('#ptrT');
   const set=h=>{el.style.height=h+'px'};
-  addEventListener('touchstart',e=>{if(busy||window.scrollY>0||$('#app').hidden||!$('#sheet').hidden||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;dy=0;pick=null},{passive:true});
+  addEventListener('touchstart',e=>{if(busy||window.scrollY>0||$('#app').hidden||!$('#sheet').hidden||document.documentElement.classList.contains('cvopen')||e.touches.length>1){y0=null;return}y0=e.touches[0].clientY;dy=0;pick=null},{passive:true});
   addEventListener('touchmove',e=>{if(y0===null)return;dy=e.touches[0].clientY-y0;if(dy<=0||window.scrollY>0){set(0);return}
     if(!pick){pick=fun();E.textContent=pick[0];$('#toast').classList.remove('on')}const h=Math.min(dy*.55,130);set(h);T.textContent=h>=80?'Lâche pour actualiser':'Tire pour actualiser'},{passive:true});
   addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(dy*.55<80){set(0);return}
@@ -3141,6 +3223,10 @@ const A={
   postPic:()=>{ui.postTx=($('#postTx')||{}).value||ui.postTx;const i=$('#postIn');i.value='';i.click()},
   postNoImg:()=>{ui.postTx=$('#postTx').value;ui.postImg=null;render()},
   feedMore:()=>loadMore(),
+  compOpen:()=>{ui.compOpen=1;render();const t=$('#postTx');if(t)t.focus()},
+  postSend:async el=>{const p=(ui.feed||[]).find(x=>x.id===el.dataset.id),url=location.origin+location.pathname,t=p?String(p.name||'').split(/\s+/)[0]+' sur Santos Fit'+(p.text?' : '+String(p.text).slice(0,120):''):'Santos Fit';
+    try{if(navigator.share){await navigator.share({title:'Santos Fit',text:t,url});return}}catch(e){if(e&&e.name==='AbortError')return}
+    try{await navigator.clipboard.writeText(t+'\n'+url);toast('Lien copié')}catch(e){toast('Partage impossible')}},
   postShare:()=>{const sh=shareData();if(!sh){toast('Note d\'abord une série aujourd\'hui');return}ui.postTx=($('#postTx')||{}).value||'';ui.postSh=sh;render();const t=$('#postTx');if(t)t.focus()},
   postNoSh:()=>{ui.postTx=($('#postTx')||{}).value||'';ui.postSh=null;render()},
   postGo:async()=>{const text=$('#postTx').value.trim().slice(0,1000),img=ui.postImg||'',sh=ui.postSh||null;if(!text&&!img&&!sh){toast('Écris un message ou ajoute une photo');return}
@@ -3149,7 +3235,7 @@ const A={
     ui.posting=false;render()},
   postDel:async el=>{if(!confirm('Supprimer cette publication ?'))return;const id=el.dataset.id;try{await FB.social.del(id);ui.feed=ui.feed.filter(p=>p.id!==id);render()}catch(e){toast('Suppression impossible')}},
   postLike:async el=>{const p=(ui.feed||[]).find(x=>x.id===el.dataset.id);if(!p)return;const L=Array.isArray(p.likes)?p.likes:[],on=!L.includes(S.uid);
-    p.likes=on?L.concat(S.uid):L.filter(u=>u!==S.uid);render();try{await FB.social.like(p.id,on)}catch(e){p.likes=L;render();toast('Action impossible')}},
+    p.likes=on?L.concat(S.uid):L.filter(u=>u!==S.uid);ui.pop=on?p.id:null;render();ui.pop=null;if(on)try{navigator.vibrate&&navigator.vibrate(10)}catch(e){}try{await FB.social.like(p.id,on)}catch(e){p.likes=L;render();toast('Action impossible')}},
   postCm:el=>{const id=el.dataset.id;ui.open[id]=!ui.open[id];if(ui.open[id]&&ui.cm[id]===undefined)loadCm(id);render();if(ui.open[id]){const f=document.querySelector(`.cmf[data-id="${CSS.escape(id)}"] input`);if(f)f.focus()}},
   cmDel:async el=>{const id=el.dataset.id,c=el.dataset.c;try{await FB.social.delComment(id,c);ui.cm[id]=(ui.cm[id]||[]).filter(x=>x.id!==c);const p=ui.feed.find(x=>x.id===id);if(p)p.nc=Math.max(0,num(p.nc)-1);render()}catch(e){toast('Suppression impossible')}},
   feedRefresh:()=>{ui.cm={};loadFeed()},
@@ -3208,7 +3294,7 @@ const A={
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
   seeUser:el=>seeUser(el.dataset.u,el.dataset.p),
   sseg:el=>{ui.sseg=el.dataset.k;ui.funFav=false;render();scrollTo(0,0)},
-  dmNew:()=>dmPick((pid,uid)=>dmOpen(pid,uid)),
+  dmNew:()=>dmPick((pid,uid)=>dmOpen(pid,uid),'Nouveau message'),
   dmPicked:el=>{const cb=ui.dmPickCb;ui.dmPickCb=null;if(cb)cb(el.dataset.p,el.dataset.u)},
   dmOpen:el=>{if(!dmOn()){toast('Connecte-toi pour envoyer des messages');return}if(!el.dataset.u){toast('Ce joueur doit mettre à jour son appli');return}dmOpen(el.dataset.p,el.dataset.u)},
   dmFun:()=>dmTray(),
@@ -3216,6 +3302,7 @@ const A={
   nagTog:()=>{const N=nagOf();N.off=!N.off;saveP();render();toast(N.off?'Le coach se tait… pour l\'instant':'Le coach te surveille')},
   nagTest:()=>coachNag(true),
   cdmOpen:()=>cdmOpen(),
+  convBack:()=>convClose(),
   pushOn:()=>pushOn(),
   pushOff:()=>pushOff(),
   grpNew:()=>{if(!dmOn()){toast('Connecte-toi pour créer un groupe');return}grpNew()},
@@ -3269,6 +3356,9 @@ Donne d'abord un avis en 2 phrases, puis les changements concrets (exos à ajout
   clearChat:()=>{put(chatKey(),{type:'chat',pid:P.id,msgs:[]});render()},
   addIdea:el=>{const x=ui.ideas&&ui.ideas[+el.dataset.i];if(!x)return;addMeal({slot:defSlot(),name:x.n,g:0,kcal:x.kcal,p:x.p,c:x.c,f:x.f});render();toast('Ajouté au journal')}
 };
+{let lt={id:null,t:0};document.addEventListener('click',e=>{const im=e.target.closest&&e.target.closest('img.ph[data-dbl]');if(!im)return;const id=im.dataset.dbl,now=Date.now();
+  if(lt.id===id&&now-lt.t<350){lt={id:null,t:0};const w=im.parentNode,h=document.createElement('div');h.className='hb';h.innerHTML='<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 15 12 20.5 12 20.5z"/></svg>';w.appendChild(h);
+    const p=(ui.feed||[]).find(x=>x.id===id);if(p&&!(p.likes||[]).includes(S.uid))setTimeout(()=>A.postLike({dataset:{id}}),650);setTimeout(()=>h.remove(),1000)}else lt={id,t:now}})}
 document.addEventListener('click',e=>{if(window.swSup&&Date.now()-window.swSup<400&&e.target.closest('.sw>.item')){e.preventDefault();return}
   {const ow=e.target.closest('.sw.open>.item');if(ow){ow.parentNode.classList.remove('open');ow.style.transform='';e.preventDefault();return}}
   const el=e.target.closest('[data-a]');if(!el||el.tagName==='INPUT')return;const f=A[el.dataset.a];if(f){e.preventDefault();f(el,e)}});
@@ -3285,12 +3375,15 @@ document.addEventListener('change',e=>{const t=e.target;
   if((t.id==='photoIn'||t.id==='camIn')&&t.files&&t.files[0])gotPic(t.files[0]);
   if(t.id==='postIn'&&t.files&&t.files[0]){toast('Préparation de la photo…');postImg(t.files[0]).then(u=>{ui.postImg=u;render()}).catch(()=>toast('Image illisible'))}
 });
+document.addEventListener('input',e=>{const t=e.target;if(t.id==='dmS'){ui.dmS=t.value;const q=t.value.trim().toLowerCase();document.querySelectorAll('#cvlist [data-n]').forEach(b=>b.hidden=!!q&&!b.dataset.n.includes(q));return}
+  if(t.matches&&t.matches('.cvf textarea')){t.style.height='auto';t.style.height=Math.min(t.scrollHeight+2,132)+'px';const b=t.form&&t.form.querySelector('.dms');if(b)b.disabled=!t.value.trim();if(t.scrollHeight>40)cvScroll()}});
+document.addEventListener('keydown',e=>{const t=e.target;if(e.key==='Enter'&&!e.shiftKey&&t.matches&&t.matches('.cvf textarea')&&!matchMedia('(pointer:coarse)').matches){e.preventDefault();t.form.requestSubmit()}});
 document.addEventListener('input',e=>{if(e.target.id==='dmQ'){const q=e.target.value.trim().toLowerCase();document.querySelectorAll('#dmPL [data-n]').forEach(b=>b.hidden=!!q&&!b.dataset.n.includes(q))}});
 document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   if(f.id==='chalF'){const v=f.q.value.trim();if(v)bonusSheet(v)}
   else if(f.id==='bonusF'){const v=$('#bonusIn').value.trim();if(v)bonusSheet(v)}
-  else if(f.id==='cdmF'){const i=$('#cdmIn'),v=i.value.trim();if(!v)return;i.value='';cdmAdd({c:0,t:v.slice(0,300),ts:Date.now()});cdmPaint();setTimeout(()=>{if(!P)return;const C=cdmOf();cdmAdd({c:1,t:cdmReply(v),ts:Date.now()});if($('#cdmList')){C.r=Date.now();saveP();cdmPaint()}try{dmBadge()}catch(e){}},1100)}
-  else if(f.id==='dmF'){const i=$('#dmIn'),v=i.value.trim();if(!v)return;i.value='';dmSend({t:v.slice(0,1000)})}
+  else if(f.id==='cdmF'){const i=$('#cdmIn'),v=i.value.trim();if(!v)return;i.value='';i.style.height='';f.querySelector('.dms').disabled=true;cdmAdd({c:0,t:v.slice(0,300),ts:Date.now()});cdmPaint();setTimeout(()=>{if(!P)return;const C=cdmOf();cdmAdd({c:1,t:cdmReply(v),ts:Date.now()});if($('#cdmList')){C.r=Date.now();saveP();cdmPaint()}try{dmBadge()}catch(e){}},1100)}
+  else if(f.id==='dmF'){const i=$('#dmIn'),v=i.value.trim();if(!v)return;i.value='';i.style.height='';f.querySelector('.dms').disabled=true;dmSend({t:v.slice(0,1000)})}
   else if(f.id==='stepsF'){const v=$('#stepsN').value.trim(),D=ui.tab==='food'?ui.fdate:dk();if(!v){const d=getDay(D);delete d.steps;delete d.stepSrc;saveDay(d);closeSheet();toast('Pas retirés');render();return}
     const bare=/^[\d\s\u00a0\u202f.,]+$/.test(v),ML=bare?[]:parseMulti(v);if(ML.length){closeSheet();applyMany(ML);return}const r=parseSteps(bare?'pas='+v:v);if(!r){toast('Entre un nombre de pas');return}closeSheet();applySteps(bare?{n:r.n,date:D}:r,bare?'main':'sante')}
   else if(f.id==='musF'){const M=P.music;if(!M||!MUSIC[M.s])return;const v=$('#musU').value.trim();if(!v){delete M.u;saveP();toast('Playlist retirée');musicSheet();render();return}
