@@ -838,7 +838,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=75; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=76; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -980,26 +980,39 @@ function parseSteps(t){t=String(t||'');const NB='((?:\\d{1,3}(?:[\\u00a0\\u202f 
   if(n==null)return null;n=Math.round(n);if(!(n>=0&&n<=150000))return null;
   let date=null,q;if(q=t.match(/(\d{4})-(\d{2})-(\d{2})/))date=q[0];else if(q=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))date=q[3]+'-'+q[2].padStart(2,'0')+'-'+q[1].padStart(2,'0');
   if(date&&(date>dk()||isNaN(pd(date).getTime())))date=null;return{n,date}}
+/* plusieurs jours d'un coup : une ligne par jour « 2026-12-09 8532 », « 9 déc. 2026 à 00:00 8 532 count »… (les échantillons d'un même jour s'additionnent) */
+const MOIS={janv:1,fevr:2,mars:3,avr:4,mai:5,juin:6,juil:7,aout:8,sept:9,oct:10,nov:11,dec:12};
+function parseMulti(t){const NB='((?:\\d{1,3}(?:[\\u00a0\\u202f ]\\d{3}(?!\\d))+|\\d+)(?:[.,]\\d+)?)',out={},T=dk();let n=0;
+  for(let L of String(t||'').split(/\n|;|\|/)){let date=null,q;
+    if(q=L.match(/(\d{4})-(\d{2})-(\d{2})/))date=q[0];
+    else if(q=L.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))date=q[3]+'-'+q[2].padStart(2,'0')+'-'+q[1].padStart(2,'0');
+    else if(q=L.match(/(\d{1,2})\s+([a-zéû]+)\.?\s+(\d{4})/i)){const m=MOIS[q[2].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').slice(0,4).replace(/\.$/,'')]||MOIS[q[2].toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').slice(0,3)];if(m)date=q[3]+'-'+String(m).padStart(2,'0')+'-'+q[1].padStart(2,'0')}
+    if(!date||date>T||isNaN(pd(date).getTime()))continue;
+    const rest=L.replace(q[0],' ').replace(/T?\d{1,2}\s*:\s*\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:?\d{2})?/g,' ').replace(/\b\d{1,2}h\d{2}\b/g,' ');
+    const m=rest.match(new RegExp('pas\\s*[=:]\\s*'+NB,'i'))||rest.match(new RegExp(NB+'\\s*(?:count|pas|steps?)\\b','i'))||rest.match(new RegExp('(?:^|[^\\d])'+NB+'(?!\\d)'));
+    if(!m)continue;const v=parseFloat(m[1].replace(/[\s  ]/g,'').replace(',','.'));if(!(v>=0&&v<=150000))continue;out[date]=(out[date]||0)+v;n++}
+  return Object.entries(out).filter(([,v])=>v<=150000).map(([date,v])=>({date,n:Math.round(v)})).sort((a,b)=>a.date<b.date?-1:1).slice(-90)}
+function applyMany(L){L.forEach(r=>{const d=getDay(r.date);d.steps=r.n;d.stepSrc='sante';saveDay(d)});if(!P.santeOk){P.santeOk=1;saveP()}
+  if(ui.tab==='food'&&!L.some(r=>r.date===ui.fdate)&&L.length)ui.fdate=L[L.length-1].date;
+  toast(L.length===1?f0(L[0].n)+' pas importés'+(L[0].date===dk()?'':' pour le '+pd(L[0].date).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})):'Pas importés pour '+L.length+' jours');render()}
 function applySteps(r,src){const D=r.date||dk(),d=getDay(D);if(src!=='main'&&!P.santeOk){P.santeOk=1;saveP()}if(ui.tab==='food')ui.fdate=D;d.steps=r.n;d.stepSrc=src||'sante';saveDay(d);
   toast(f0(r.n)+' pas '+(src==='main'?'enregistrés':'importés')+(D===dk()?'':' pour le '+pd(D).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})));render()}
-async function stepsImport(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}const r=parseSteps(t);
+async function stepsImport(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}const ML=parseMulti(t);if(ML.length){ui.clip=null;closeSheet();applyMany(ML);return}const r=parseSteps(t);
   if(r){ui.clip=null;applySteps(r,'sante');return}ui.clip=t?String(t).slice(0,160):null;toast(t?'Pas de nombre de pas dans le presse-papiers':'Presse-papiers vide : lance d\'abord ton raccourci');stepsSheet()}
 let SANTE_IN=(()=>{try{const q=new URLSearchParams(location.search);if(!q.has('pas'))return null;const r=parseSteps('pas='+q.get('pas')+' '+(q.get('date')||''));q.delete('pas');q.delete('date');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);return r}catch(e){return null}})();
-const SDESC="Trouve dans l'app Santé tous les échantillons de type Nombre de pas d'aujourd'hui, calcule leur somme, puis copie dans le presse-papiers le texte santosfit pas= suivi de cette somme.";
+const SDESC="Trouve dans l'app Santé les échantillons de type Nombre de pas des 30 derniers jours, regroupés par jour. Pour chaque échantillon, ajoute une ligne avec sa date de début au format aaaa-MM-jj, un espace, puis sa valeur. Copie toutes les lignes dans le presse-papiers.";
 const SC_LINK=()=>{const L=String(window.SANTE_SHORTCUT||'').trim();return /^https:\/\/www\.icloud\.com\/shortcuts\/[A-Za-z0-9]+\/?$/.test(L)?L:''};
 const santeOk=()=>!!(P&&(P.santeOk||days().some(d=>d.stepSrc==='sante')));
 function stepsSheet(ask){const D=ui.tab==='food'?ui.fdate:dk(),d=getDay(D),u=location.origin+location.pathname.replace(/index\.html$/,''),L=SC_LINK(),ok=santeOk();
   const manual=`<div class="hdesc"><b>Raccourcis te demande « Décrivez ce que vous souhaitez » ?</b> Copie ce texte, colle-le dans la case et valide :<p id="sDesc">${esc(SDESC)}</p><button class="btn sm wide" data-a="copyDesc">Copier le texte</button></div>
   <p class="mute" style="font-size:13px;margin:10px 0 4px">Sinon, touche <b>✕</b> puis <b>Modifier</b>, et fais-le à la main :</p>
   <ol class="hsteps"><li>Dans <b>Raccourcis</b>, touche <b>+</b> et nomme-le <b>Pas Santos Fit</b>.</li>
-  <li>Ajoute <b>Rechercher des échantillons de santé</b> : Type <b>Nombre de pas</b>, Date de début <b>Aujourd'hui</b>.</li>
-  <li>Ajoute <b>Calculer des statistiques</b> : <b>Somme</b> des Échantillons de santé.</li>
-  <li>Ajoute <b>Texte</b> et écris <code>santosfit pas=</code> puis touche la variable <b>Statistiques</b>.</li>
-  <li>Ajoute <b>Copier dans le presse-papiers</b>.</li></ol>
-  <p class="mute" style="font-size:13px;margin:8px 0 0">Dans Safari, remplace les étapes 4 et 5 par <b>Ouvrir les URL</b> avec <code>${esc(u)}?pas=</code> suivi de Statistiques.</p>`;
+  <li>Ajoute <b>Rechercher des échantillons de santé</b> : Type <b>Nombre de pas</b>, Date de début <b>dans les 30 derniers jours</b>, Grouper par <b>Jour</b>.</li>
+  <li>Ajoute <b>Répéter avec chaque élément</b>. Dedans, ajoute <b>Texte</b> : la <b>Date de début</b> de l'Élément de répétition (format personnalisé <code>yyyy-MM-dd</code>), un espace, puis sa <b>Valeur</b>.</li>
+  <li>Après la répétition, ajoute <b>Combiner le texte</b> (avec des Retours à la ligne), puis <b>Copier dans le presse-papiers</b>.</li></ol>`;
   const steps=L?`<ol class="sstep"><li><b>Installe le raccourci</b><span>Touche le bouton, puis « Ajouter le raccourci ».</span><a class="btn pri wide" href="${esc(L)}" target="_blank" rel="noopener">Installer le raccourci Santé</a></li>
     <li><b>Lance-le une fois</b><span>L'iPhone demande l'accès à Santé : touche « Autoriser », puis « Toujours autoriser ».</span></li>
-    <li><b>Reviens ici et touche « Coller depuis Santé »</b><span>Ensuite, chaque soir : le raccourci, puis ce bouton.</span></li></ol>
+    <li><b>Reviens ici et touche « Coller depuis Santé »</b><span>Tes pas des 30 derniers jours arrivent d'un coup, jour par jour. Ensuite, de temps en temps : le raccourci, puis ce bouton.</span></li></ol>
     <details class="hhelp"><summary>Le faire sans le lien</summary>${manual}</details>`:manual;
   const imp=`<button class="btn wide" data-a="stepsImp" style="margin-top:10px">${STEPI.replace('<svg','<svg width="20" height="20"')} Coller depuis Santé</button>`;
   sheet(head(ask?'Relie l\'app Santé':'Mes pas',ask?'Pour compter tes vrais pas et ta vraie dépense, sans rien taper.':D===dk()?"Aujourd'hui":pd(D).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+
@@ -3153,7 +3166,7 @@ document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   else if(f.id==='bonusF'){const v=$('#bonusIn').value.trim();if(v)bonusSheet(v)}
   else if(f.id==='dmF'){const i=$('#dmIn'),v=i.value.trim();if(!v)return;i.value='';dmSend({t:v.slice(0,1000)})}
   else if(f.id==='stepsF'){const v=$('#stepsN').value.trim(),D=ui.tab==='food'?ui.fdate:dk();if(!v){const d=getDay(D);delete d.steps;delete d.stepSrc;saveDay(d);closeSheet();toast('Pas retirés');render();return}
-    const bare=/^[\d\s\u00a0\u202f.,]+$/.test(v),r=parseSteps(bare?'pas='+v:v);if(!r){toast('Entre un nombre de pas');return}closeSheet();applySteps(bare?{n:r.n,date:D}:r,bare?'main':'sante')}
+    const bare=/^[\d\s\u00a0\u202f.,]+$/.test(v),ML=bare?[]:parseMulti(v);if(ML.length){closeSheet();applyMany(ML);return}const r=parseSteps(bare?'pas='+v:v);if(!r){toast('Entre un nombre de pas');return}closeSheet();applySteps(bare?{n:r.n,date:D}:r,bare?'main':'sante')}
   else if(f.id==='musF'){const M=P.music;if(!M||!MUSIC[M.s])return;const v=$('#musU').value.trim();if(!v){delete M.u;saveP();toast('Playlist retirée');musicSheet();render();return}
     const l=musLink(M.s,v);if(!l){toast('Lien non reconnu : copie le lien de partage depuis '+MUSIC[M.s].n);return}M.u=l[1].slice(0,300);saveP();toast('Playlist enregistrée');musicSheet();render()}
   else if(f.classList.contains('qadd')){const v=f.q.value.trim();if(v)textMeal(f.dataset.slot,v)}
