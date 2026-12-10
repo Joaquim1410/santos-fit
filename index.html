@@ -248,7 +248,17 @@ ol.steps li{margin:5px 0}
 /* rest timer */
 #rest{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(88px + var(--sb));z-index:21;display:flex;align-items:center;gap:10px;background:#000;border:1px solid rgba(255,255,255,.15);border-radius:30px;padding:6px 6px 6px 16px;box-shadow:0 10px 30px rgba(0,0,0,.5)}
 #rest .hud{font-size:22px;color:var(--gold)}
-.burn{margin-top:14px}.b3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.b3>div{background:var(--card2);border-radius:14px;padding:10px 12px}.b3 span{display:block;font-size:12px;color:var(--mute);font-weight:600}.b3 b{font:800 22px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
+.burn{margin-top:14px}.dnav{justify-content:space-between;margin-bottom:10px}.dnav b{text-align:center;flex:1}.dnav b::first-letter{text-transform:uppercase}.dnav .x:disabled{opacity:.3}
+.seg.bv{margin:-4px 0 12px}.seg.bv button{min-height:34px;font-size:13px}
+.btile{display:flex;align-items:center;gap:6px;width:100%;margin-top:12px;padding:10px 12px;border-radius:18px;border:1px solid rgba(56,189,248,.25);background:linear-gradient(100deg,rgba(56,189,248,.14),var(--card) 70%);color:var(--ink);font:inherit;text-align:left}
+.btile>div{flex:1;min-width:0}.btile span{display:block;font-size:12px;color:var(--mute);font-weight:600}.btile b{font:800 19px/1.2 Inter,system-ui,sans-serif;letter-spacing:-.02em}.btile i{font-style:normal;font-size:22px;color:var(--mute)}
+.scta{display:flex;align-items:center;gap:10px;margin-bottom:12px;padding:12px;border-radius:18px;background:linear-gradient(110deg,rgba(255,45,120,.2),rgba(56,189,248,.14));border:1px solid rgba(255,255,255,.1)}.scta .bico{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:#fff;color:#ff2d55}.scta .bico svg{width:24px;height:24px}.scta b{display:block}.scta small{display:block;font-size:12.5px;color:var(--mute)}
+.b3s{margin-top:-4px}.b3s b{font-size:17px}
+.bdet summary{list-style:none;display:flex;align-items:center;gap:10px;cursor:pointer}.bdet summary::-webkit-details-marker{display:none}.bdet summary .bst{flex:1}.bdl{font-size:12.5px;color:var(--mute);font-weight:600;white-space:nowrap}.bdl::after{content:" ›";display:inline-block;transition:transform .2s}.bdet[open] .bdl::after{transform:rotate(90deg)}
+.frow{display:flex;align-items:center;gap:10px;width:100%;margin-top:14px;padding:14px 16px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit;text-align:left}.frow b{display:block}.frow small{display:block;font-size:12.5px;color:var(--mute)}.chev{font-size:22px;color:var(--mute);transition:transform .2s}.chev.on{transform:rotate(90deg)}
+.sstep{list-style:none;margin:0;padding:0;counter-reset:st}.sstep li{position:relative;padding:0 0 16px 40px;counter-increment:st}.sstep li::before{content:counter(st);position:absolute;left:0;top:0;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--sun);color:#111;font-weight:800;font-size:14px}
+.sstep li:not(:last-child)::after{content:"";position:absolute;left:13.5px;top:32px;bottom:4px;width:1px;background:var(--line)}.sstep b{display:block;font-size:15px}.sstep span{display:block;font-size:13.5px;color:var(--mute);margin:2px 0 8px}.sstep a.btn{text-decoration:none;display:flex;justify-content:center}
+.hhelp{margin-top:6px}.hhelp summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--mute);padding:8px 0}.b3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0}.b3>div{background:var(--card2);border-radius:14px;padding:10px 12px}.b3 span{display:block;font-size:12px;color:var(--mute);font-weight:600}.b3 b{font:800 22px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}
 .bst{display:flex;height:12px;border-radius:8px;overflow:hidden;gap:2px}.bst i{display:block;min-width:3px}.bleg{margin-top:10px}.bleg small{color:var(--mute);font-size:12px}
 .bmsg{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14px;font-weight:600;color:var(--bc);background:color-mix(in srgb,var(--bc) 12%,transparent)}
 .bsteps{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;border-radius:16px;background:linear-gradient(100deg,rgba(56,189,248,.16),transparent 70%);border:1px solid rgba(56,189,248,.25)}.bsteps .bico{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:#38bdf8;color:#04141c}.bsteps .bico svg{width:24px;height:24px}
@@ -808,7 +818,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=73; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=74; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -890,22 +900,57 @@ function dayBurn(d){const w=curW(),bmr=10*w+6.25*(P.height||170)-5*(P.age||25)+(
   return{parts,tot:parts.reduce((a,x)=>a+x[1],0),eat,steps,est,sets,cmin}}
 function burnMsg(b){if(!b.eat)return['Note tes repas pour voir ton bilan du jour.','var(--mute)'];const dl=b.eat-b.tot,g=P.goal||'maintien';
   if(g==='masse')return dl<100?['Pas assez mangé pour prendre du muscle : vise environ +300 kcal.','#ffb547']:dl>650?['Gros surplus : tu risques de stocker du gras.','#ffb547']:['Surplus parfait pour la prise de masse.','#3ddc84'];
-  if(g==='seche')return dl>-150?['Pas de déficit : ça ne sèche pas aujourd\'hui.','#ffb547']:dl<-800?['Déficit trop fort : tu risques de perdre du muscle.','#ffb547']:['Bon déficit pour sécher en gardant le muscle.','#3ddc84'];
+  if(g==='seche')return dl>-150?['Pas de déficit : ça ne sèche pas.','#ffb547']:dl<-800?['Déficit trop fort : tu risques de perdre du muscle.','#ffb547']:['Bon déficit pour sécher en gardant le muscle.','#3ddc84'];
   return Math.abs(dl)<=250?['Tu es à l\'équilibre.','#3ddc84']:[dl>0?'Tu as mangé plus que tu as dépensé.':'Tu as dépensé plus que tu as mangé.','#ffb547']}
 const sgn=n=>(n>0?'+':n<0?'−':'')+f0(Math.abs(n));
-function burnCard(D){const d=getDay(D),b=dayBurn(d),[msg,mc]=burnMsg(b),dl=b.eat-b.tot,isT=D===dk();
-  const L=[];for(let i=6;i>=0;i--){const x=new Date(pd(D));x.setDate(x.getDate()-i);const k=dk(x),dd=getDay(k),bb=dayBurn(dd);L.push({k,t:bb.tot,e:bb.eat,s:dd.steps,any:bb.eat||bb.sets||bb.cmin||dd.steps!=null})}
-  const mx=Math.max(...L.map(x=>Math.max(x.t,x.e)),1);
-  const bars=L.map((x,i)=>{const X=i*46+6,h1=x.t/mx*86,h2=x.e/mx*86,on=x.k===D;return`<g${on?'':' opacity=".6"'}><rect x="${X}" y="${96-h1}" width="16" height="${h1}" rx="4" fill="#38bdf8"${x.any||on?'':' fill-opacity=".25"'}/><rect x="${X+18}" y="${96-h2}" width="16" height="${Math.max(h2,x.e?2:0)}" rx="4" fill="#ff6a2b"/>
-    <text x="${X+17}" y="112" text-anchor="middle" font-size="11" fill="currentColor" font-weight="${on?800:500}">${'DLMMJVS'[pd(x.k).getDay()]}</text><text x="${X+17}" y="126" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".7">${x.s!=null?(x.s>=1000?f1(x.s/1000)+'k':f0(x.s)):'–'}</text></g>`}).join('');
+function burnCard(D){const d=getDay(D),b=dayBurn(d),[msg,mc]=burnMsg(b),dl=b.eat-b.tot,isT=D===dk(),dd=getDay(D);
+  const L=[];for(let i=6;i>=0;i--){const x=new Date(pd(D));x.setDate(x.getDate()-i);L.push(dk(x))}
   return`<div class="card burn"><div class="row" style="justify-content:space-between;align-items:baseline"><h2 style="margin:0">Dépense ${isT?'du jour':'de la journée'}</h2><span class="mute" style="font-size:12px">estimation</span></div>
   <div class="b3"><div><span>Mangé</span><b class="num">${f0(b.eat)}</b></div><div><span>Dépensé</span><b class="num" style="color:#38bdf8">${f0(b.tot)}</b></div><div><span>Bilan</span><b class="num" style="color:${b.eat?mc:'var(--mute)'}">${b.eat?sgn(dl):'–'}</b></div></div>
-  <div class="bst" role="img" aria-label="Répartition de la dépense">${b.parts.filter(x=>x[1]>0).map(x=>`<i style="flex:${x[1].toFixed(0)};background:${x[2]}"></i>`).join('')}</div>
-  <div class="leg bleg">${b.parts.map(([n,v,c])=>`<div><span><span class="dot" style="background:${c}"></span>${n}${n==='Pas'?` <small>(${f0(b.steps)}${b.est?' estimés':''})</small>`:n==='Muscu'&&b.sets?` <small>(${b.sets} séries)</small>`:n==='Cardio'&&b.cmin?` <small>(${f0(b.cmin)} min)</small>`:''}</span><span class="num">${f0(v)} kcal</span></div>`).join('')}</div>
+  <details class="bdet"><summary><span class="bst" role="img" aria-label="Répartition de la dépense">${b.parts.filter(x=>x[1]>0).map(x=>`<i style="flex:${x[1].toFixed(0)};background:${x[2]}"></i>`).join('')}</span><span class="bdl">Détail</span></summary>
+  <div class="leg bleg">${b.parts.map(([n,v,c])=>`<div><span><span class="dot" style="background:${c}"></span>${n}${n==='Pas'?` <small>(${f0(b.steps)}${b.est?' estimés':''})</small>`:n==='Muscu'&&b.sets?` <small>(${b.sets} séries)</small>`:n==='Cardio'&&b.cmin?` <small>(${f0(b.cmin)} min)</small>`:''}</span><span class="num">${f0(v)} kcal</span></div>`).join('')}</div></details>
   <div class="bmsg" style="--bc:${mc}">${esc(msg)}</div>
   <div class="bsteps"><span class="bico">${STEPI}</span><div class="grow"><b class="num">${b.est?'Pas inconnus':f0(b.steps)+' pas'}</b><small>${b.est?'Je compte '+f0(STEP_DEF)+' pas d\'ici là':d.stepSrc==='sante'?'Importés depuis Santé':'Notés à la main'}</small></div><button class="btn sm" data-a="stepsImp">Santé</button><button class="btn sm" data-a="stepsSheet" aria-label="Modifier les pas">✎</button></div>
   <div class="b7"><div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:4px"><b>7 derniers jours</b><span class="mute"><span class="dot" style="background:#38bdf8"></span>dépensé <span class="dot" style="background:#ff6a2b;margin-left:6px"></span>mangé</span></div>
-  <svg viewBox="0 0 322 130" role="img" aria-label="Dépense et apports des 7 derniers jours, et nombre de pas">${bars}</svg></div></div>`}
+  ${perChart(L,D)}</div></div>`}
+const dayNav=()=>{const isT=ui.fdate===dk();return`<div class="row dnav"><button class="x" data-a="fday" data-v="-1" aria-label="Jour précédent">‹</button><b>${isT?"Aujourd'hui":esc(pd(ui.fdate).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</b><button class="x" data-a="fday" data-v="1" ${isT?'disabled':''} aria-label="Jour suivant">›</button></div>`};
+const fSeg=()=>`<div class="seg top">${[['meals','Repas'],['bilan','Dépense & pas']].map(([k,l])=>`<button class="${ui.fseg===k?'on':''}" data-a="fseg" data-k="${k}">${l}</button>`).join('')}</div>`;
+function burnTile(D){const b=dayBurn(getDay(D)),dl=b.eat-b.tot,mc=burnMsg(b)[1];
+  return`<button class="btile" data-a="fseg" data-k="bilan" aria-label="Voir ma dépense et mes pas"><div><span>Dépensé</span><b class="num" style="color:#38bdf8">${f0(b.tot)}</b></div><div><span>Bilan</span><b class="num" style="color:${b.eat?mc:'var(--mute)'}">${b.eat?sgn(dl):'–'}</b></div><div><span>Pas</span><b class="num">${b.est?'–':f0(b.steps)}</b></div><i aria-hidden="true">›</i></button>`}
+const santeCta=()=>!isIOS()||santeOk()?'':`<div class="scta"><span class="bico">${STEPI}</span><div class="grow"><b>Relie l'app Santé</b><small>Pour compter tes vrais pas chaque jour</small></div><button class="btn sm pri" data-a="santeLink">Relier</button></div>`;
+/* semaine (lundi -> dimanche) ou mois ; a = une date dans la période */
+function perRange(kind,a){const x=pd(a);let s,e;if(kind==='week'){s=new Date(x);s.setDate(x.getDate()-((x.getDay()+6)%7));e=new Date(s);e.setDate(s.getDate()+6)}else{s=new Date(x.getFullYear(),x.getMonth(),1);e=new Date(x.getFullYear(),x.getMonth()+1,0)}
+  const L=[];for(const d=new Date(s);d<=e;d.setDate(d.getDate()+1))L.push(dk(d));return L}
+function perStats(L){const T=dk(),R=L.filter(k=>k<=T).map(k=>{const dd=getDay(k),b=dayBurn(dd);return{k,b,any:!!(b.eat||b.sets||b.cmin||dd.steps!=null),st:dd.steps}});
+  const A=R.filter(x=>x.any),M=R.filter(x=>x.b.eat),S=R.filter(x=>x.st!=null),avg=(a,f)=>a.length?a.reduce((s,x)=>s+f(x),0)/a.length:0;
+  return{R,n:A.length,tot:avg(A,x=>x.b.tot),eat:avg(M,x=>x.b.eat),dl:avg(M,x=>x.b.eat-x.b.tot),dlSum:M.reduce((s,x)=>s+x.b.eat-x.b.tot,0),nm:M.length,steps:avg(S,x=>x.st),stepsSum:S.reduce((s,x)=>s+x.st,0),ns:S.length,sess:R.filter(x=>x.b.sets||x.b.cmin).length}}
+function perTitle(kind,L){const s=pd(L[0]),e=pd(L[L.length-1]);if(kind==='month')return s.toLocaleDateString('fr-FR',{month:'long',year:'numeric'});
+  const cur=L.includes(dk());return cur?'Cette semaine':'Du '+s.toLocaleDateString('fr-FR',{day:'numeric',month:s.getMonth()===e.getMonth()?undefined:'short'})+' au '+e.toLocaleDateString('fr-FR',{day:'numeric',month:'short'})}
+function perChart(L,sel){const T=dk(),n=L.length,W=322,cw=W/n,bw=Math.max(3,Math.min(16,cw*.36)),D=L.map(k=>{if(k>T)return{k,fut:1};const dd=getDay(k),b=dayBurn(dd);return{k,t:b.tot,e:b.eat,s:dd.steps,any:b.eat||b.sets||b.cmin||dd.steps!=null}});
+  const mx=Math.max(...D.map(x=>Math.max(x.t||0,x.e||0)),1);
+  return`<svg viewBox="0 0 ${W} 130" role="img" aria-label="Dépense et apports par jour">${D.map((x,i)=>{const X=i*cw+cw/2,on=x.k===sel,lab=n<=7?'DLMMJVS'[pd(x.k).getDay()]:(i===0||(i+1)%5===0?String(pd(x.k).getDate()):'');
+    if(x.fut)return`<text x="${X}" y="112" text-anchor="middle" font-size="11" fill="currentColor" opacity=".35">${lab}</text>`;
+    const h1=x.t/mx*86,h2=x.e/mx*86;return`<g${on?'':' opacity=".7"'}><rect x="${X-bw-1}" y="${96-h1}" width="${bw}" height="${h1}" rx="${Math.min(4,bw/2)}" fill="#38bdf8"${x.any||on?'':' fill-opacity=".25"'}/><rect x="${X+1}" y="${96-h2}" width="${bw}" height="${Math.max(h2,x.e?2:0)}" rx="${Math.min(4,bw/2)}" fill="#ff6a2b"/>
+    <text x="${X}" y="112" text-anchor="middle" font-size="11" fill="currentColor" font-weight="${on?800:500}">${lab}</text>${n<=7?`<text x="${X}" y="126" text-anchor="middle" font-size="9.5" fill="currentColor" opacity=".7">${x.s!=null?(x.s>=1000?f1(x.s/1000)+'k':f0(x.s)):'–'}</text>`:''}
+    <rect x="${X-cw/2}" y="0" width="${cw}" height="130" fill="transparent" data-a="fgo" data-d="${x.k}"><title>${esc(pd(x.k).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</title></rect></g>`}).join('')}</svg>`}
+const GOALDL={masse:300,seche:-400,maintien:0};
+function perView(kind){const a=ui.banch||dk(),L=perRange(kind,a),S=perStats(L),T=dk(),last=L[L.length-1]>=T,g=P.goal||'maintien';
+  const msg=S.nm?burnMsg({eat:S.eat,tot:S.eat-S.dl})[0]:'Note tes repas pour voir ton bilan.',mc=S.nm?burnMsg({eat:S.eat,tot:S.eat-S.dl})[1]:'var(--mute)';
+  const hist=[];for(let i=(kind==='week'?7:5);i>=0;i--){const x=pd(L[0]);if(kind==='week')x.setDate(x.getDate()-7*i);else x.setMonth(x.getMonth()-i);const LL=perRange(kind,dk(x)),SS=perStats(LL);hist.push({k:LL[0],dl:SS.dl,nm:SS.nm,st:SS.steps,ns:SS.ns,on:LL[0]===L[0]})}
+  const hm=Math.max(450,...hist.map(h=>Math.abs(h.dl))),gy=60-GOALDL[g]/hm*46;
+  const tr=`<svg viewBox="0 0 322 132" role="img" aria-label="Bilan moyen par ${kind==='week'?'semaine':'mois'}"><line x1="0" x2="322" y1="60" y2="60" stroke="currentColor" stroke-opacity=".2"/>${GOALDL[g]?`<line x1="0" x2="322" y1="${gy}" y2="${gy}" stroke="#3ddc84" stroke-dasharray="4 4" stroke-opacity=".7"/>`:''}
+    ${hist.map((h,i)=>{const cw=322/hist.length,X=i*cw+cw/2,hh=h.nm?Math.abs(h.dl)/hm*46:0,y=h.dl>=0?60-hh:60,c=h.nm?burnMsg({eat:1,tot:1-h.dl})[1]:'#555',d=pd(h.k);
+      return`<g${h.on?'':' opacity=".6"'}><rect x="${X-9}" y="${y}" width="18" height="${Math.max(hh,h.nm?2:0)}" rx="4" fill="${c}"/><text x="${X}" y="118" text-anchor="middle" font-size="10.5" fill="currentColor" font-weight="${h.on?800:500}">${kind==='week'?d.getDate()+'/'+(d.getMonth()+1):d.toLocaleDateString('fr-FR',{month:'short'}).replace('.','')}</text><text x="${X}" y="130" text-anchor="middle" font-size="9" fill="currentColor" opacity=".7">${h.ns?f1(h.st/1000)+'k':'–'}</text>
+      <rect x="${X-cw/2}" y="0" width="${cw}" height="132" fill="transparent" data-a="bper" data-d="${h.k}"/></g>`}).join('')}</svg>`;
+  return`<div class="row dnav"><button class="x" data-a="bmove" data-v="-1" aria-label="Période précédente">‹</button><b>${esc(perTitle(kind,L))}</b><button class="x" data-a="bmove" data-v="1" ${last?'disabled':''} aria-label="Période suivante">›</button></div>
+  <div class="card burn"><div class="b3"><div><span>Dépensé / jour</span><b class="num" style="color:#38bdf8">${S.n?f0(S.tot):'–'}</b></div><div><span>Mangé / jour</span><b class="num">${S.nm?f0(S.eat):'–'}</b></div><div><span>Bilan / jour</span><b class="num" style="color:${mc}">${S.nm?sgn(S.dl):'–'}</b></div></div>
+  <div class="b3 b3s"><div><span>Pas / jour</span><b class="num">${S.ns?f0(S.steps):'–'}</b></div><div><span>Pas au total</span><b class="num">${S.ns?f0(S.stepsSum):'–'}</b></div><div><span>Séances</span><b class="num">${S.sess}</b></div></div>
+  <div class="bmsg" style="--bc:${mc}">${esc(msg)}${S.nm?` <small>(${S.nm} jour${S.nm>1?'s':''} de repas notés)</small>`:''}</div>
+  <div class="b7"><div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:4px"><b>Jour par jour</b><span class="mute"><span class="dot" style="background:#38bdf8"></span>dépensé <span class="dot" style="background:#ff6a2b;margin-left:6px"></span>mangé</span></div>${perChart(L)}<p class="mute" style="font-size:12px;margin:2px 0 0">Touche un jour pour voir son détail.</p></div>
+  <div class="b7"><div class="row" style="justify-content:space-between;font-size:12px;margin-bottom:4px"><b>Bilan moyen par ${kind==='week'?'semaine':'mois'}</b>${GOALDL[g]?`<span class="mute"><span class="dot" style="background:#3ddc84"></span>objectif ${sgn(GOALDL[g])}</span>`:''}</div>${tr}</div></div>`}
+function rBilan(){ui.bv=ui.bv||'day';
+  const sub=`<div class="seg bv">${[['day','Jour'],['week','Semaine'],['month','Mois']].map(([k,l])=>`<button class="${ui.bv===k?'on':''}" data-a="bview" data-k="${k}">${l}</button>`).join('')}</div>`;
+  return sub+santeCta()+(ui.bv==='day'?dayNav()+burnCard(ui.fdate):perView(ui.bv))}
 const STEPI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 2.5c1.9 0 3 2.2 2.8 4.9-.1 1.7-.6 3.4-.5 5L5.3 13c-.6-1.6-1.4-3.2-1.4-5.1 0-2.9 2.1-5.4 4.3-5.4zM5.5 14.5l5 .4c.1 2.4-.8 4.3-2.7 4.3S5.4 17.3 5.5 14.5zM15.8 6.5c2.2 0 4.3 2.5 4.3 5.4 0 1.9-.8 3.5-1.4 5.1l-5.2-.6c.1-1.6-.4-3.3-.5-5 0-2.7 1-4.9 2.8-4.9zM13.5 18.9l5-.4c.1 2.8-.6 4.7-2.3 4.7s-2.6-1.9-2.7-4.3z"/></svg>';
 /* pas venus de l'app Santé : raccourci iPhone -> presse-papiers "santosfit date=AAAA-MM-JJ pas=8532" ou lien ?pas=8532 */
 function parseSteps(t){t=String(t||'');const NB='((?:\\d{1,3}(?:[\\u00a0\\u202f ]\\d{3}(?!\\d))+|\\d+)(?:[.,]\\d+)?)';const toN=x=>parseFloat(x.replace(/[\s  ]/g,'').replace(',','.'));let n=null,m=t.match(new RegExp('pas\\s*[=:]\\s*'+NB,'i'));
@@ -915,26 +960,33 @@ function parseSteps(t){t=String(t||'');const NB='((?:\\d{1,3}(?:[\\u00a0\\u202f 
   if(n==null)return null;n=Math.round(n);if(!(n>=0&&n<=150000))return null;
   let date=null,q;if(q=t.match(/(\d{4})-(\d{2})-(\d{2})/))date=q[0];else if(q=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))date=q[3]+'-'+q[2].padStart(2,'0')+'-'+q[1].padStart(2,'0');
   if(date&&(date>dk()||isNaN(pd(date).getTime())))date=null;return{n,date}}
-function applySteps(r,src){const D=r.date||dk(),d=getDay(D);if(ui.tab==='food')ui.fdate=D;d.steps=r.n;d.stepSrc=src||'sante';saveDay(d);
+function applySteps(r,src){const D=r.date||dk(),d=getDay(D);if(src!=='main'&&!P.santeOk){P.santeOk=1;saveP()}if(ui.tab==='food')ui.fdate=D;d.steps=r.n;d.stepSrc=src||'sante';saveDay(d);
   toast(f0(r.n)+' pas '+(src==='main'?'enregistrés':'importés')+(D===dk()?'':' pour le '+pd(D).toLocaleDateString('fr-FR',{day:'numeric',month:'long'})));render()}
 async function stepsImport(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}const r=parseSteps(t);
   if(r){ui.clip=null;applySteps(r,'sante');return}ui.clip=t?String(t).slice(0,160):null;toast(t?'Pas de nombre de pas dans le presse-papiers':'Presse-papiers vide : lance d\'abord ton raccourci');stepsSheet()}
 let SANTE_IN=(()=>{try{const q=new URLSearchParams(location.search);if(!q.has('pas'))return null;const r=parseSteps('pas='+q.get('pas')+' '+(q.get('date')||''));q.delete('pas');q.delete('date');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);return r}catch(e){return null}})();
 const SDESC="Trouve dans l'app Santé tous les échantillons de type Nombre de pas d'aujourd'hui, calcule leur somme, puis copie dans le presse-papiers le texte santosfit pas= suivi de cette somme.";
-function stepsSheet(){const D=ui.tab==='food'?ui.fdate:dk(),d=getDay(D),u=location.origin+location.pathname.replace(/index\.html$/,'');
-  sheet(head('Mes pas',D===dk()?"Aujourd'hui":pd(D).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+`<form id="stepsF" class="row" style="gap:8px"><input id="stepsN" inputmode="text" autocomplete="off" placeholder="ex. 8 500" value="${d.steps!=null?esc(String(d.steps)):''}" aria-label="Nombre de pas" style="flex:1"><button class="btn pri" type="submit">OK</button></form>
-  ${ui.clip?`<div class="hdesc" style="margin-top:10px;border:1px solid rgba(255,181,71,.4)"><b style="color:#ffb547">Le presse-papiers contient :</b><p style="font-style:normal;white-space:pre-wrap;word-break:break-word">${esc(ui.clip)}</p>Ce n'est pas un nombre de pas : relance ton raccourci juste avant de toucher Santé.</div>`:''}
-  <button class="btn wide" data-a="stepsImp" style="margin-top:10px">${STEPI.replace('<svg','<svg width="20" height="20"')} Coller depuis Santé</button>
-  <div class="card" style="margin-top:14px"><h2>Relier l'app Santé (une fois)</h2><p class="mute" style="font-size:14px;margin:4px 0 8px">Une appli web ne peut pas lire Santé toute seule : un raccourci iPhone le fait pour toi en 1 clic.</p>
-  <div class="hdesc"><b>Raccourcis te demande « Décrivez ce que vous souhaitez » ?</b> Copie ce texte, colle-le dans la case et valide :<p id="sDesc">${esc(SDESC)}</p><button class="btn sm wide" data-a="copyDesc">Copier le texte</button></div>
-  <p class="mute" style="font-size:13px;margin:10px 0 4px">Pas de case à remplir, ou le résultat ne marche pas ? Touche <b>✕</b> puis <b>Modifier</b>, et fais-le à la main :</p>
-  <ol class="hsteps"><li>Ouvre l'app <b>Raccourcis</b>, touche <b>+</b> et nomme-le <b>Pas Santos Fit</b>.</li>
+const SC_LINK=()=>{const L=String(window.SANTE_SHORTCUT||'').trim();return /^https:\/\/www\.icloud\.com\/shortcuts\/[A-Za-z0-9]+\/?$/.test(L)?L:''};
+const santeOk=()=>!!(P&&(P.santeOk||days().some(d=>d.stepSrc==='sante')));
+function stepsSheet(ask){const D=ui.tab==='food'?ui.fdate:dk(),d=getDay(D),u=location.origin+location.pathname.replace(/index\.html$/,''),L=SC_LINK(),ok=santeOk();
+  const manual=`<div class="hdesc"><b>Raccourcis te demande « Décrivez ce que vous souhaitez » ?</b> Copie ce texte, colle-le dans la case et valide :<p id="sDesc">${esc(SDESC)}</p><button class="btn sm wide" data-a="copyDesc">Copier le texte</button></div>
+  <p class="mute" style="font-size:13px;margin:10px 0 4px">Sinon, touche <b>✕</b> puis <b>Modifier</b>, et fais-le à la main :</p>
+  <ol class="hsteps"><li>Dans <b>Raccourcis</b>, touche <b>+</b> et nomme-le <b>Pas Santos Fit</b>.</li>
   <li>Ajoute <b>Rechercher des échantillons de santé</b> : Type <b>Nombre de pas</b>, Date de début <b>Aujourd'hui</b>.</li>
   <li>Ajoute <b>Calculer des statistiques</b> : <b>Somme</b> des Échantillons de santé.</li>
   <li>Ajoute <b>Texte</b> et écris <code>santosfit pas=</code> puis touche la variable <b>Statistiques</b>.</li>
-  <li>Ajoute <b>Copier dans le presse-papiers</b>.</li>
-  <li>Le soir, lance le raccourci (ou le widget), ouvre Santos Fit et touche <b>Santé</b> dans « Dépense du jour ».</li></ol>
-  <p class="mute" style="font-size:13px;margin:8px 0 0">Si tu utilises Santos Fit dans Safari, remplace les étapes 4 et 5 par <b>Ouvrir les URL</b> avec <code>${esc(u)}?pas=</code> suivi de Statistiques : les pas arrivent tout seuls.</p></div>`)}
+  <li>Ajoute <b>Copier dans le presse-papiers</b>.</li></ol>
+  <p class="mute" style="font-size:13px;margin:8px 0 0">Dans Safari, remplace les étapes 4 et 5 par <b>Ouvrir les URL</b> avec <code>${esc(u)}?pas=</code> suivi de Statistiques.</p>`;
+  const steps=L?`<ol class="sstep"><li><b>Installe le raccourci</b><span>Touche le bouton, puis « Ajouter le raccourci ».</span><a class="btn pri wide" href="${esc(L)}" target="_blank" rel="noopener">Installer le raccourci Santé</a></li>
+    <li><b>Lance-le une fois</b><span>L'iPhone demande l'accès à Santé : touche « Autoriser », puis « Toujours autoriser ».</span></li>
+    <li><b>Reviens ici et touche « Coller depuis Santé »</b><span>Ensuite, chaque soir : le raccourci, puis ce bouton.</span></li></ol>
+    <details class="hhelp"><summary>Le faire sans le lien</summary>${manual}</details>`:manual;
+  const imp=`<button class="btn wide" data-a="stepsImp" style="margin-top:10px">${STEPI.replace('<svg','<svg width="20" height="20"')} Coller depuis Santé</button>`;
+  sheet(head(ask?'Relie l\'app Santé':'Mes pas',ask?'Pour compter tes vrais pas et ta vraie dépense, sans rien taper.':D===dk()?"Aujourd'hui":pd(D).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+
+  (ask?`<div class="card" style="margin-top:4px">${steps}</div>${imp}<button class="btn wide ghost" data-a="close" style="margin-top:8px">Plus tard</button>`:
+  `<form id="stepsF" class="row" style="gap:8px"><input id="stepsN" inputmode="text" autocomplete="off" placeholder="ex. 8 500" value="${d.steps!=null?esc(String(d.steps)):''}" aria-label="Nombre de pas" style="flex:1"><button class="btn pri" type="submit">OK</button></form>
+  ${ui.clip?`<div class="hdesc" style="margin-top:10px;border:1px solid rgba(255,181,71,.4)"><b style="color:#ffb547">Le presse-papiers contient :</b><p style="font-style:normal;white-space:pre-wrap;word-break:break-word">${esc(ui.clip)}</p>Ce n'est pas un nombre de pas : relance ton raccourci juste avant de toucher Santé.</div>`:''}${imp}
+  ${ok?`<details class="hhelp" style="margin-top:14px"><summary>Réinstaller le raccourci Santé</summary>${steps}</details>`:`<div class="card" style="margin-top:14px"><h2>Relier l'app Santé (une fois)</h2>${steps}</div>`}`))}
 
 const sessById=id=>P.sessions.find(s=>s.id===id);
 const todayS=(D=dk())=>{const d=S.docs[dayKey(D)];return d&&d.sess!==undefined?(d.sess||null):P.week[dow(pd(D))]};
@@ -2111,20 +2163,24 @@ function rFood(){
   const rem={kcal:T.kcal-t.kcal,p:T.p-t.p,c:T.c-t.c,f:T.f-t.f};
   const isToday=ui.fdate===dk();
   const leg=[['Kcal',t.kcal,T.kcal,'','#ff6a2b'],['Protéines',t.p,T.p,'g','#3ddc84'],['Glucides',t.c,T.c,'g','#ffd23f'],['Lipides',t.f,T.f,'g','#8b5cf6']];
-  return`<div class="row" style="justify-content:space-between;margin-bottom:10px"><button class="x" data-a="fday" data-v="-1" aria-label="Jour précédent">‹</button><b style="text-transform:capitalize">${isToday?"Aujourd'hui":esc(pd(ui.fdate).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))}</b><button class="x" data-a="fday" data-v="1" ${isToday?'disabled style="opacity:.3"':''} aria-label="Jour suivant">›</button></div>
+  ui.fseg=ui.fseg||'meals';if(ui.fseg==='bilan')return fSeg()+rBilan();
+  return fSeg()+dayNav()+`
+
   <div class="card"><div class="rings"><svg viewBox="0 0 200 200" role="img" aria-label="Anneaux calories et macros">${ring(88,t.kcal,T.kcal,'#ff6a2b')}${ring(70,t.p,T.p,'#3ddc84')}${ring(52,t.c,T.c,'#ffd23f')}${ring(34,t.f,T.f,'#8b5cf6')}</svg>
   <div><div class="mute" style="font-size:13px;font-weight:600">${rem.kcal>=0?'Reste':'Dépassé de'}</div><div class="hud num" style="font-size:44px;color:${rem.kcal>=0?'#fff':'#ff6b6b'}">${f0(Math.abs(rem.kcal))}<span style="font-size:.4em"> kcal</span></div>
   <div class="leg" style="margin-top:6px">${leg.map(([n,v,tg,u,c])=>`<div><span><span class="dot" style="background:${c}"></span>${n}</span><span class="num">${f0(v)} / ${f0(tg)} ${u}</span></div>`).join('')}</div></div></div>
   <div class="card ai" style="margin:12px 0 0;padding:12px 14px;font-size:14px">${esc(coachLine(rem))}</div></div>
-  ${burnCard(ui.fdate)}
+  ${burnTile(ui.fdate)}
   <div class="grid2" ${SAMPLE?'':'style="grid-template-columns:minmax(0,1fr)"'}><button class="btn pri" data-a="photo" ${SAMPLE?'':'hidden'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo ou galerie</button><button class="btn" data-a="addFood">+ Aliment</button></div>
   <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Eau</h2><span class="num mute">${f1((d.water||0)*.25)} / 2,5 L</span></div><div class="water">${Array.from({length:10},(_,i)=>`<button class="${i<(d.water||0)?'on':''}" data-a="water" data-i="${i}" aria-label="Verre ${i+1}"></button>`).join('')}</div></div>
   ${SLOTS.map(([s,n])=>{const ms=(d.meals||[]).filter(m=>m.slot===s),tot=ms.reduce((a,m)=>a+m.kcal,0);
     return`<div class="sec">${n} <small class="num">${f0(tot)} kcal</small></div><div class="card" style="padding:2px 14px 10px"><div class="list">${ms.map(m=>`<div class="item"><div class="grow"><div class="t">${esc(m.name)}</div><div class="s num">${m.g?f0(m.g)+' g · ':''}P ${f0(m.p)} · G ${f0(m.c)} · L ${f0(m.f)}</div></div><div class="num" style="font-weight:700">${f0(m.kcal)}</div><button class="x" data-a="delMeal" data-id="${m.id}" aria-label="Supprimer">✕</button></div>`).join('')}</div><form class="qadd" data-slot="${s}"><input name="q" placeholder="${esc(PH[s])}" aria-label="Ce que tu as mangé : ${n}" autocomplete="off"><button class="btn sm pri" type="submit">Calculer</button><button class="btn sm" type="button" data-a="addFood" data-s="${s}" aria-label="Chercher un aliment précis" title="Chercher un aliment"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></form></div>`}).join('')}
-  <div class="sec">Idées de plats ${SAMPLE?'<button class="lnk" data-a="ideas">Idées IA pour ce qu\'il reste</button>':''}</div>
+  <button class="frow" data-a="recTog" aria-expanded="${!!ui.recOpen}"><span class="grow"><b>Idées de plats</b><small>${RECIPES.length} recettes faciles${SAMPLE?' et des idées du coach':''}</small></span><span class="chev${ui.recOpen?' on':''}" aria-hidden="true">›</span></button>
+  ${ui.recOpen?`  <div class="sec">Idées de plats ${SAMPLE?'<button class="lnk" data-a="ideas">Idées IA pour ce qu\'il reste</button>':''}</div>
   <div id="ideasBox"></div>
   ${(ui.allRec?RECIPES:RECIPES.slice(0,3)).map(r=>`<button class="card" style="width:100%;text-align:left;display:block" data-a="recipe" data-id="${r.id}"><div class="row"><div class="grow"><div style="font-weight:700;font-size:17px">${esc(r.n)}</div><div class="mute" style="font-size:13px">${r.tag} · ${r.min} min</div></div><div style="text-align:right"><div class="hud num" style="font-size:22px">${f0(r.m.kcal)}</div><div class="mute" style="font-size:12px">kcal</div></div></div><div class="num" style="font-size:13px;margin-top:6px"><span class="up">P ${f0(r.m.p)} g</span> · <span style="color:var(--gold)">G ${f0(r.m.c)} g</span> · <span style="color:var(--vio)">L ${f0(r.m.f)} g</span></div></button>`).join('')}
   ${RECIPES.length>3?`<button class="btn wide" data-a="allRec">${ui.allRec?'Voir moins':'Voir les '+(RECIPES.length-3)+' autres idées'}</button>`:''}
+`:''}
   <p class="mute" style="font-size:12px;margin:10px 4px">Valeurs nutritionnelles moyennes, à environ 10 % près.</p>`;
 }
 function addMeal(m){const d=getDay(ui.fdate);d.meals=(d.meals||[]).concat([{id:rid(),slot:m.slot,name:m.name,g:Math.round(m.g||0),kcal:Math.round(m.kcal),p:Math.round(m.p*10)/10,c:Math.round(m.c*10)/10,f:Math.round(m.f*10)/10,t:Date.now()}]);saveDay(d)}
@@ -2745,7 +2801,7 @@ const A={
   pick:el=>openProf(el.dataset.id,true),
   newProf:el=>newProfSheet(el.dataset.t),
   createProf:el=>createProf(el.dataset.t),
-  tab:el=>{ui.tab=el.dataset.t;render();scrollTo(0,0)},
+  tab:el=>{ui.tab=el.dataset.t;render();scrollTo(0,0);if(ui.tab==='food'&&P&&isIOS()&&!P.santeAsk&&!santeOk()){P.santeAsk=1;saveP();setTimeout(()=>{if(ui.tab==='food'&&$('#sheet').hidden)stepsSheet(1)},700)}},
   ranks:()=>ranksSheet(),
   openGift:el=>openGift(el.dataset.n),
   exVid:el=>vidSheet(el.dataset.id),
@@ -2812,7 +2868,7 @@ const A={
   delBody:el=>{P.body=P.body.filter(x=>x.d!==el.dataset.d);saveP();render()},
   goal:el=>{P.goal=el.dataset.g;saveP();render()},
   saveProf:()=>{setTimeout(syncPosts,600);P.name=$('#pName').value.trim()||P.name;P.age=parseInt($('#pAge').value)||0;P.height=num($('#pH').value)||P.height;P.sex=$('#pSex').value;P.act=num($('#pAct').value)||1.55;P.gym=$('#pGym').value.trim();saveP();render();toast('Profil mis à jour')},
-  fday:el=>{const d=pd(ui.fdate);d.setDate(d.getDate()+ +el.dataset.v);if(dk(d)>dk())return;ui.fdate=dk(d);render()},
+  fday:el=>{const d=pd(ui.fdate);d.setDate(d.getDate()+ +el.dataset.v);if(dk(d)>dk())return;ui.fdate=dk(d);ui.banch=ui.fdate;render()},
   water:el=>{const d=getDay(ui.fdate),i=+el.dataset.i;d.water=(d.water||0)===i+1?i:i+1;saveDay(d);render()},
   delMeal:el=>{const d=getDay(ui.fdate);d.meals=d.meals.filter(m=>m.id!==el.dataset.id);saveDay(d);render()},
   addFood:el=>addFoodSheet(el&&el.dataset.s),
@@ -2892,6 +2948,13 @@ const A={
   musicSheet:()=>musicSheet(),
   stepsImp:()=>stepsImport(),
   stepsSheet:()=>stepsSheet(),
+  santeLink:()=>stepsSheet(1),
+  fseg:el=>{ui.fseg=el.dataset.k;render();scrollTo(0,0)},
+  bview:el=>{ui.bv=el.dataset.k;ui.banch=ui.fdate;render()},
+  bmove:el=>{const x=pd(ui.banch||dk()),v=+el.dataset.v;if(ui.bv==='week')x.setDate(x.getDate()+7*v);else{x.setDate(1);x.setMonth(x.getMonth()+v)}let k=dk(x);if(perRange(ui.bv,k)[0]>dk())return;if(k>dk())k=dk();ui.banch=k;render()},
+  bper:el=>{ui.banch=el.dataset.d>dk()?dk():el.dataset.d;render()},
+  fgo:el=>{const k=el.dataset.d;if(!k||k>dk())return;ui.fdate=k;ui.fseg='bilan';ui.bv='day';render()},
+  recTog:()=>{ui.recOpen=!ui.recOpen;render()},
   copyDesc:async()=>{try{await navigator.clipboard.writeText(SDESC);toast('Texte copié : colle-le dans Raccourcis')}catch(e){const r=document.createRange();r.selectNodeContents($('#sDesc'));const g=getSelection();g.removeAllRanges();g.addRange(r);toast('Texte sélectionné : copie-le')}},
   musGo:()=>musGo(),
   musSet:el=>{const k=el.dataset.s;if(!MUSIC[k])return;const o=P.music||{};P.music={s:k};P.musAsk=1;if(o.s===k&&o.u)P.music.u=o.u;saveP();musicSheet();render()},

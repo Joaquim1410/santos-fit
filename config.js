@@ -9,3 +9,6 @@ window.FIREBASE_CONFIG = {
 
 // Client ID de l'appli Spotify (developer.spotify.com). Public, pas un secret.
 window.SPOTIFY_CLIENT_ID = "";
+
+// Lien iCloud du raccourci « Pas Santos Fit » (Raccourcis > Partager > Copier le lien iCloud).
+window.SANTE_SHORTCUT = "";
