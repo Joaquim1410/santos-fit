@@ -764,7 +764,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=64; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=65; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2760,7 +2760,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#sheet').hidden
 const AUTOUP=!(window.__host&&window.__host.use);
 async function newVer(){if(!AUTOUP)return 0;try{const r=await Promise.race([fetch('sw.js?t='+Date.now(),{cache:'no-store'}),tmo(3000)]);if(!r||!r.ok)return 0;const m=(await r.text()).match(/santosfit-v(\d+)/),v=m?+m[1]:0;return v>APPV?v:0}catch(e){return 0}}
 async function doUpdate(v){
-  try{if(sessionStorage.getItem('sf-up')===String(v))return false;sessionStorage.setItem('sf-up',String(v))}catch(e){}
+  try{const o=JSON.parse(sessionStorage.getItem('sf-try')||'{}');if(o.v===v&&(o.n>=3||Date.now()-o.t<20000))return false;sessionStorage.setItem('sf-try',JSON.stringify({v,n:o.v===v?o.n+1:1,t:Date.now()}));sessionStorage.setItem('sf-up',String(v))}catch(e){}
   try{await Promise.race([Promise.all(Object.keys(tmr).map(k=>{clearTimeout(tmr[k]);delete tmr[k];return flush(k)})),tmo(4000)])}catch(e){}
   try{const rs=await navigator.serviceWorker.getRegistrations();await Promise.all(rs.map(r=>r.unregister()))}catch(e){}
   try{const ks=await caches.keys();await Promise.all(ks.map(k=>caches.delete(k)))}catch(e){}
@@ -2770,7 +2770,6 @@ async function bootUpdate(v,from){window.__upd=1;$('#loadTxt').textContent='MISE
 let lastChk=Date.now();
 document.addEventListener('visibilitychange',async()=>{if(document.visibilityState!=='visible'||Date.now()-lastChk<30000)return;lastChk=Date.now();
   const v=await newVer();if(!v)return;
-  try{if(sessionStorage.getItem('sf-up')===String(v))return}catch(e){}
   const bt=$('#boot');if(!bt){await doUpdate(v);return}bt.hidden=false;bt.style.display='';void bt.offsetWidth;bt.classList.remove('out');$('#lbarI').style.width='0%';
   if(!(await bootUpdate(v,0))){bt.classList.add('out');setTimeout(()=>{bt.hidden=true},600)}});
 /* ---------- boot ---------- */
@@ -2783,8 +2782,7 @@ if(!(window.__host&&window.__host.use)&&'serviceWorker' in navigator&&location.p
   const anim=()=>{if(window.__upd)return;const p=Math.min((performance.now()-t0)/2000,1),v=up0+(1-up0)*(ready?p:Math.min(p,.99));$('#loadPct').textContent=Math.round(v*100)+'%';$('#lbarI').style.width=(v*100).toFixed(1)+'%';if(p>=1&&!ready)$('#loadTxt').textContent='CONNEXION';if(!(p>=1&&ready))requestAnimationFrame(anim)};
   requestAnimationFrame(anim);
   const fonts=document.fonts?Promise.race([document.fonts.ready,tmo(1800)]):null;
-  const nv=await upP;if(nv){let ok=true;try{ok=sessionStorage.getItem('sf-up')!==String(nv)}catch(e){}
-    if(ok){const cur=(parseFloat($('#lbarI').style.width)||0)/100;if(await bootUpdate(nv,Math.min(cur,.5)))return;requestAnimationFrame(anim)}}
+  const nv=await upP;if(nv){{const cur=(parseFloat($('#lbarI').style.width)||0)/100;if(await bootUpdate(nv,Math.min(cur,.5)))return;requestAnimationFrame(anim)}}
   initSample();
   try{await Promise.all([Promise.race([initStore(),tmo(25000)]),fonts])}catch(e){console.warn(e)}ready=true;
   const wait=2000-(performance.now()-t0);if(wait>0)await tmo(wait);
