@@ -254,6 +254,7 @@ ol.steps li{margin:5px 0}
 .bsteps{display:flex;align-items:center;gap:10px;margin-top:12px;padding:10px;border-radius:16px;background:linear-gradient(100deg,rgba(56,189,248,.16),transparent 70%);border:1px solid rgba(56,189,248,.25)}.bsteps .bico{width:40px;height:40px;flex:none;border-radius:12px;display:grid;place-items:center;background:#38bdf8;color:#04141c}.bsteps .bico svg{width:24px;height:24px}
 .bsteps b{display:block;font-size:16px;line-height:1.2}.bsteps small{display:block;font-size:12px;color:var(--mute)}.bsteps .btn{min-width:44px}
 .b7{margin-top:14px}.b7 svg{width:100%;height:auto;display:block}.b7 .dot{margin-right:3px}
+.hdesc{margin:4px 0 0;padding:12px;border-radius:14px;background:var(--card2);font-size:14px}.hdesc p{margin:8px 0 10px;padding:10px 12px;border-radius:10px;background:rgba(0,0,0,.25);font-style:italic;user-select:text;-webkit-user-select:text}
 .hsteps{margin:0;padding-left:20px;font-size:14px;line-height:1.5}.hsteps li{margin:6px 0}.hsteps code,.card code{background:var(--card2);padding:1px 6px;border-radius:6px;font-size:13px;word-break:break-all}
 #rest .mus{width:38px;padding:0;color:#fff;background:var(--mg,var(--card2));display:grid;place-items:center}#rest .mus svg{width:20px;height:20px}
 .mlogo{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;color:#fff;background:var(--mg,var(--card2));box-shadow:inset 0 1px 0 rgba(255,255,255,.28),0 6px 16px -6px var(--ma,transparent)}.mlogo svg{width:62%;height:62%}
@@ -807,7 +808,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=69; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=70; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -916,10 +917,13 @@ function applySteps(r,src){const D=r.date||(ui.tab==='food'?ui.fdate:dk()),d=get
 async function stepsImport(){let t='';try{t=await navigator.clipboard.readText()}catch(e){}const r=parseSteps(t);
   if(r){applySteps(r,'sante');return}toast(t?'Rien de Santé dans le presse-papiers':'Lance d\'abord ton raccourci Santé');stepsSheet()}
 let SANTE_IN=(()=>{try{const q=new URLSearchParams(location.search);if(!q.has('pas'))return null;const r=parseSteps('pas='+q.get('pas')+' '+(q.get('date')||''));q.delete('pas');q.delete('date');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash);return r}catch(e){return null}})();
+const SDESC="Trouve dans l'app Santé tous les échantillons de type Nombre de pas d'aujourd'hui, calcule leur somme, puis copie dans le presse-papiers le texte santosfit pas= suivi de cette somme.";
 function stepsSheet(){const D=ui.tab==='food'?ui.fdate:dk(),d=getDay(D),u=location.origin+location.pathname.replace(/index\.html$/,'');
   sheet(head('Mes pas',D===dk()?"Aujourd'hui":pd(D).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}))+`<form id="stepsF" class="row" style="gap:8px"><input id="stepsN" inputmode="numeric" autocomplete="off" placeholder="ex. 8 500" value="${d.steps!=null?esc(String(d.steps)):''}" aria-label="Nombre de pas" style="flex:1"><button class="btn pri" type="submit">OK</button></form>
   <button class="btn wide" data-a="stepsImp" style="margin-top:10px">${STEPI.replace('<svg','<svg width="20" height="20"')} Coller depuis Santé</button>
   <div class="card" style="margin-top:14px"><h2>Relier l'app Santé (une fois)</h2><p class="mute" style="font-size:14px;margin:4px 0 8px">Une appli web ne peut pas lire Santé toute seule : un raccourci iPhone le fait pour toi en 1 clic.</p>
+  <div class="hdesc"><b>Raccourcis te demande « Décrivez ce que vous souhaitez » ?</b> Copie ce texte, colle-le dans la case et valide :<p id="sDesc">${esc(SDESC)}</p><button class="btn sm wide" data-a="copyDesc">Copier le texte</button></div>
+  <p class="mute" style="font-size:13px;margin:10px 0 4px">Pas de case à remplir, ou le résultat ne marche pas ? Touche <b>✕</b> puis <b>Modifier</b>, et fais-le à la main :</p>
   <ol class="hsteps"><li>Ouvre l'app <b>Raccourcis</b>, touche <b>+</b> et nomme-le <b>Pas Santos Fit</b>.</li>
   <li>Ajoute <b>Rechercher des échantillons de santé</b> : Type <b>Nombre de pas</b>, Date de début <b>Aujourd'hui</b>.</li>
   <li>Ajoute <b>Calculer des statistiques</b> : <b>Somme</b> des Échantillons de santé.</li>
@@ -2884,6 +2888,7 @@ const A={
   musicSheet:()=>musicSheet(),
   stepsImp:()=>stepsImport(),
   stepsSheet:()=>stepsSheet(),
+  copyDesc:async()=>{try{await navigator.clipboard.writeText(SDESC);toast('Texte copié : colle-le dans Raccourcis')}catch(e){const r=document.createRange();r.selectNodeContents($('#sDesc'));const g=getSelection();g.removeAllRanges();g.addRange(r);toast('Texte sélectionné : copie-le')}},
   musGo:()=>musGo(),
   musSet:el=>{const k=el.dataset.s;if(!MUSIC[k])return;const o=P.music||{};P.music={s:k};P.musAsk=1;if(o.s===k&&o.u)P.music.u=o.u;saveP();musicSheet();render()},
   musFind:()=>{const sv=MUSIC[(P.music||{}).s];if(!sv)return;const [a,w]=sv.q('muscu');musOpen(a,w)},
