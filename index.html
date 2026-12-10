@@ -1163,7 +1163,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=130; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=131; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1229,6 +1229,18 @@ function targets(){
   const carb=Math.max(0,Math.round((kcal-prot*4-fat*9)/4));
   return{bmr,tdee,kcal,p:prot,f:fat,c:carb};
 }
+/* eau à boire par jour (boissons) : ~33 ml/kg (30 après 55 ans, 25 après 75), 80 % par les boissons (le reste vient des aliments),
+   poids corrigé si surpoids (taille), + activité, + jour de séance, + objectif riche en protéines. Arrondi au verre de 25 cl. */
+const fL=v=>(Math.round(v*100)/100).toLocaleString('fr-FR');
+function waterT(D){D=D||dk();const w=curW()||70,hm=(P.height||170)/100,age=+P.age||30,bmi=w/(hm*hm),ideal=22*hm*hm;
+  const wc=bmi>27?ideal+.4*(w-ideal):w,ml=age>75?25:age>=55?30:33,parts=[];let L=wc*ml*.8/1000;
+  parts.push([bmi>27?`${f0(wc)} kg (poids corrigé selon ta taille) × ${ml} ml`:`${f0(w)} kg × ${ml} ml${age>=55?' (après 55 ans)':''}`,L]);
+  const fl=P.sex==='f'?1.6:2;if(L<fl){L=fl;parts[0]=[parts[0][0]+`, remonté au minimum conseillé pour ${P.sex==='f'?'une femme':'un homme'}`,fl]}
+  const a=+P.act||1.55,ad=a>=1.7?.5:a>=1.5?.25:0;if(ad){parts.push(['Activité '+(a>=1.7?'élevée':'modérée'),ad]);L+=ad}
+  let sd=0;try{sd=todayS(D)?.5:0}catch(e){}if(sd){parts.push(['Jour de séance (la sueur)',sd]);L+=sd}
+  const gd={maigrir:.25,seche:.25,masse:.25}[P.goal]||0;if(gd){parts.push([{maigrir:'Objectif maigrir : l\'eau aide à couper la faim',seche:'Sèche : plus de protéines à éliminer',masse:'Prise de masse : plus de nourriture et de protéines'}[P.goal],gd]);L+=gd}
+  const n=Math.max(6,Math.min(16,Math.round(L/.25)));return{n,L:n*.25,parts,sess:!!sd}}
+let WTD={n:10,L:2.5,parts:[]},WN=10;
 const dayTot=d=>(d.meals||[]).reduce((a,m)=>{a.kcal+=m.kcal;a.p+=m.p;a.c+=m.c;a.f+=m.f;return a},{kcal:0,p:0,c:0,f:0});
 /* dépense du jour : métabolisme de base + vie quotidienne + digestion + pas + muscu + cardio (en kcal nettes, sans compter deux fois le métabolisme) */
 const STEP_DEF=5000;
@@ -1520,7 +1532,7 @@ const TITLES={log:'Ma séance',gym:'Ma séance',prog:'Progression',food:'Nutriti
 /* ---------- rappels du coach ---------- */
 const nagOf=()=>(P.nag=P.nag&&typeof P.nag==='object'?P.nag:{n:0,t:0});
 const coachSoft=()=>!!(P&&((P.sessions||[]).some(x=>x&&x.circ)||(+P.age||0)>=55));
-function nagState(){const D=getDay(dk());return{soft:coachSoft()?1:0,d:dk(),name:P.name,water:num(D.water)||0,meals:(D.meals||[]).length,done:Object.values(D.lifts||{}).some(l=>l&&l.s&&l.s.length),next:{[dk()]:todayS(dk())?1:0}}}
+function nagState(){const D=getDay(dk());return{soft:coachSoft()?1:0,wt:waterT().n,d:dk(),name:P.name,water:num(D.water)||0,meals:(D.meals||[]).length,done:Object.values(D.lifts||{}).some(l=>l&&l.s&&l.s.length),next:{[dk()]:todayS(dk())?1:0}}}
 function nagTrack(){if(!P||!window.COACH)return;const N=nagOf(),st=nagState(),o=N.s||{},same=o.d===st.d;
   if(same&&st.water===o.w&&st.meals===o.m&&st.done===!!o.dn)return;
   if(same&&(st.water>(o.w|0)||st.meals>(o.m|0)||(st.done&&!o.dn))){N.n=0;ui.pushReset=1}
@@ -1605,7 +1617,7 @@ function pushAsk(){if(!P||!P.tuto||$('#tuto')||!PUSHK||!S.user||!FB||!FB.push||(
 async function pushOff(){P.push={on:0,off:1};saveP();render();try{await FB.push.save(P.id,{on:false})}catch(e){}toast('Notifs du coach coupées')}
 function pushData(){const st=nagState(),next={};for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dk(d);next[k]=todayS(k)?1:0}
   let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
-  return{on:true,tz,name:String(P.name||'').trim().split(/\s+/)[0].slice(0,20),d:st.d,water:st.water,meals:st.meals,done:st.done,next}}
+  return{on:true,tz,name:String(P.name||'').trim().split(/\s+/)[0].slice(0,20),d:st.d,water:st.water,wt:st.wt,soft:st.soft,meals:st.meals,done:st.done,next}}
 async function pushSync(force,sub){if(!P||!P.push||!P.push.on||!S.user||!FB||!FB.push||!pushOk())return;
   try{if(!sub){const reg=await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription();if(sub&&P.push.k!==PUSHK.slice(0,12)){try{await sub.unsubscribe()}catch(e){}sub=null}if(!sub&&Notification.permission==='granted')sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(PUSHK)})}}catch(e){}
   if(!sub)return;if(P.push.k!==PUSHK.slice(0,12)){P.push.k=PUSHK.slice(0,12);saveP()}const v=pushData();v.sub=JSON.parse(JSON.stringify(sub));v.dead=false;if(ui.pushReset){v.n=0;ui.pushReset=0}
@@ -2596,7 +2608,7 @@ BG('pull100','Singe de Los Santos','100 tractions au total',200,s=>[s.pull,100],
 BG('push200','Pompiste','200 pompes au total',200,s=>[s.push,200],'Pompiste'),
 BG('abs500','Tablette de chocolat','500 abdos ou relevés de jambes',300,s=>[s.abs,500],'Tablette de chocolat'),
 BG('prot7','Protéine man','Protéines atteintes 7 jours de suite',250,s=>[s.protStreak,7],'Protéine man'),
-BG('water7','Chameau','2,5 L d\'eau 7 jours de suite',150,s=>[s.waterStreak,7],'Chameau'),
+BG('water7','Chameau','Ton objectif d\'eau 7 jours de suite',150,s=>[s.waterStreak,7],'Chameau'),
 BG('meals30','Chef étoilé','30 aliments notés',150,s=>[s.meals,30],'Chef étoilé'),
 BG('weigh4','Balance pas menteuse','4 pesées',100,s=>[s.weigh,4],'Pèse-personne'),
 BG('week1','Semaine parfaite','Toutes tes séances prévues d\'une semaine',200,s=>[s.perfect,1],'Réglé comme une horloge'),
@@ -2624,7 +2636,7 @@ const WCH=[{n:'Semaine des abdos',d:'Fais 150 abdos ou relevés de jambes',v:w=>
  {n:'Leg day obligatoire',d:'Fais 25 séries de jambes, fessiers ou mollets',v:w=>w.legs||0,t:25},{n:'Marathon du tapis',d:'Cumule 90 min de cardio',v:w=>w.cmin||0,t:90},{n:'Camion de la semaine',d:'Soulève 10 tonnes au total',v:w=>Math.round((w.ton||0)/100)/10,t:10},
  {n:'Machine à séries',d:'Fais 70 séries dans la semaine',v:w=>w.sets||0,t:70},{n:'Gainage en béton',d:'Cumule 6 min de gainage',v:w=>Math.floor((w.pl||0)/60),t:6},{n:'Dos de gorille',d:'Fais 25 séries de dos',v:w=>w.back||0,t:25},
  {n:'Bras de déménageur',d:'Fais 25 séries de biceps et triceps',v:w=>w.arms||0,t:25},{n:'Le Chef de Los Santos',d:'Note tes repas 6 jours',v:w=>w.ml||0,t:6},{n:'Pile dans la cible',d:'Calories dans la cible 4 jours',v:w=>w.kc||0,t:4},
- {n:'Balance du dimanche',d:'Pèse-toi 3 fois',v:w=>w.b||0,t:3},{n:'Régulier comme une horloge',d:'Fais 4 séances',v:w=>w.s||0,t:4},{n:'Semaine parfaite d\'eau',d:'Bois 2,5 L 7 jours',v:w=>w.w||0,t:7}];
+ {n:'Balance du dimanche',d:'Pèse-toi 3 fois',v:w=>w.b||0,t:3},{n:'Régulier comme une horloge',d:'Fais 4 séances',v:w=>w.s||0,t:4},{n:'Semaine parfaite d\'eau',d:'Atteins ton objectif d\'eau 7 jours',v:w=>w.w||0,t:7}];
 const CHP=[200,120,120];
 const wchals=k=>{const i=Math.floor(pd(k).getTime()/6048e5),L=WCH.length,o=[];for(const d of [0,7,12]){const c=WCH[((i+d)%L+L)%L];if(!o.includes(c))o.push(c)}return o.map((c,j)=>Object.assign({},c,{p:CHP[j]}))};
 const wchal=k=>wchals(k)[0];
@@ -2682,7 +2694,7 @@ function progress(){
       if(ml){st.meals+=ml;w.ml++;const t=dayTot(d);
         if(t.p>=T.p*.9){ev.push({d:date,p:30,l:'Protéines atteintes',k:'p'});w.p++;ps=lp&&dd(lp,date)===1?ps+1:1;lp=date;st.protStreak=Math.max(st.protStreak,ps)}
         if(Math.abs(t.kcal-T.kcal)<=T.kcal*.1){ev.push({d:date,p:30,l:'Calories dans la cible',k:'k'});w.kc++}}
-      if((d.water||0)>=8){ev.push({d:date,p:10,l:"2,5 L d'eau",k:'w'});w.w++;ws=lw&&dd(lw,date)===1?ws+1:1;lw=date;st.waterStreak=Math.max(st.waterStreak,ws)}
+      if((d.water||0)>=waterT(date).n){ev.push({d:date,p:10,l:"Objectif d'eau",k:'w'});w.w++;ws=lw&&dd(lw,date)===1?ws+1:1;lw=date;st.waterStreak=Math.max(st.waterStreak,ws)}
     }
     if(bmap[date]){st.weigh++;W(k).b++;ev.push({d:date,p:20,l:'Pesée · '+f1(bmap[date].w)+' kg',k:'b'})}
     check(date);
@@ -2734,7 +2746,7 @@ function goalSugg(){const w=curW(),out=[];
 function rPts(mode){
   const G=progress(),{ev,st,unl,L}=G,k=wkKey(dk()),w=G.wk[k]||{s:0,p:0,w:0,pr:0,abs:0,pull:0,push:0,sets:0,legs:0,back:0,arms:0,cmin:0,ton:0,pl:0,b:0,ml:0,kc:0};
   const planned=P.week.filter(Boolean).length||3,nb=(P.body||[]).filter(b=>b.d>=k).length;
-  const M=[['Faire tes '+planned+' séances',w.s,planned,'+150'],['Atteindre tes protéines 5 jours',w.p,5,'+150'],['Boire 2,5 L 5 jours',w.w,5,'+10 / jour'],['Te peser au moins une fois',nb,1,'+20'],['Battre un record',w.pr,1,'+100']];
+  const M=[['Faire tes '+planned+' séances',w.s,planned,'+150'],['Atteindre tes protéines 5 jours',w.p,5,'+150'],['Atteindre ton objectif d\'eau 5 jours',w.w,5,'+10 / jour'],['Te peser au moins une fois',nb,1,'+20'],['Battre un record',w.pr,1,'+100']];
   const c=wchal(k),cv=c.v(w),wkPts=ev.filter(e=>e.d>=k).reduce((a,e)=>a+e.p,0),title=curTitle(G),goals=(P.goals||[]).map(g=>({g,r:goalProg(g)}));
   const tl=titlesOf(G),tOk=tl.filter(t=>t.ok),tLock=tl.filter(t=>!t.ok);
   const nU=Object.keys(unl).length;
@@ -2884,7 +2896,7 @@ function rFood(){
   <div class="card ai" style="margin:12px 0 0;padding:12px 14px;font-size:14px">${esc(coachLine(rem))}</div></div>
   ${burnTile(ui.fdate)}
   <div class="grid2" ${SAMPLE?'':'style="grid-template-columns:minmax(0,1fr)"'}><button class="btn pri" data-a="photo" ${SAMPLE?'':'hidden'}><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Photo ou galerie</button><button class="btn" data-a="addFood">+ Aliment</button></div>
-  <div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Eau</h2><span class="num mute">${f1((d.water||0)*.25)} / 2,5 L</span></div><div class="water">${Array.from({length:10},(_,i)=>`<button class="${i<(d.water||0)?'on':''}" data-a="water" data-i="${i}" aria-label="Verre ${i+1}"></button>`).join('')}</div></div>
+  ${(()=>{WTD=waterT(ui.fdate);WN=Math.max(WTD.n,Math.min(20,d.water||0));return''})()}<div class="card" style="margin-top:14px"><div class="row" style="justify-content:space-between;margin-bottom:8px"><h2 style="margin:0">Eau</h2><button class="lnk num" data-a="waterWhy" style="color:var(--mute)">${fL((d.water||0)*.25)} / ${fL(WTD.L)} L ⓘ</button></div><div class="water" style="grid-template-columns:repeat(${WN<=10?WN:Math.ceil(WN/2)},minmax(0,1fr))">${Array.from({length:WN},(_,i)=>`<button class="${i<(d.water||0)?'on':''}" data-a="water" data-i="${i}" aria-label="Verre ${i+1}"></button>`).join('')}</div></div>
   ${ecartCard(d)}
   ${SLOTS.map(([s,n])=>{const ms=(d.meals||[]).filter(m=>m.slot===s),tot=ms.reduce((a,m)=>a+m.kcal,0);
     return`<div class="sec">${n} <small class="num">${f0(tot)} kcal</small></div><div class="card" style="padding:2px 14px 10px"><div class="list">${ms.map(m=>{const det=(Array.isArray(m.items)&&m.items.length)||okImg(m.ph),op=det&&ui.mOpen&&ui.mOpen[m.id];return`<div class="item${det?' mdet':''}"${det?` data-a="mTog" data-id="${m.id}" role="button" aria-expanded="${!!op}"`:''}>${okImg(m.ph)?`<img class="mth" src="${m.ph}" alt="">`:''}<div class="grow"><div class="t">${esc(m.name)}${det?` <span class="mute" style="font-size:12px;font-weight:600">${op?'▴':'▾ détail'}</span>`:''}</div><div class="s num">${m.g?f0(m.g)+' g · ':''}P ${f0(m.p)} · G ${f0(m.c)} · L ${f0(m.f)}</div></div><div class="num" style="font-weight:700">${f0(m.kcal)}</div><button class="x" data-a="delMeal" data-id="${m.id}" aria-label="Supprimer">✕</button></div>${op?`<div class="mdx">${okImg(m.ph)?`<img src="${m.ph}" alt="Photo du repas">`:''}${(m.items||[]).map(it=>`<div class="row"><span class="grow">${esc(String(it.n||'').slice(0,60))}</span><span class="num mute">${f0(num(it.g))} g · ${f0(num(it.k))} kcal · P ${f0(num(it.p))}</span></div>`).join('')}</div>`:''}`}).join('')}</div><form class="qadd" data-slot="${s}"><input name="q" placeholder="${esc(PH[s])}" aria-label="Ce que tu as mangé : ${n}" autocomplete="off"><button class="btn sm pri" type="submit">Calculer</button><button class="btn sm" type="button" data-a="addFood" data-s="${s}" aria-label="Chercher un aliment précis" title="Chercher un aliment"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button></form></div>`}).join('')}
@@ -2936,7 +2948,7 @@ async function initSample(){
     if(P&&ui.tab==='food')render()}catch(e){}
 }
 function aiErr(e){const m=String((e&&e.message)||'');console.warn(m);if(/app check/i.test(m))return"L'IA est bloquée par App Check (réglage Firebase). Ajoute les aliments à la main en attendant.";if(/429|quota|exhausted|too many/i.test(m))return'Limite gratuite de l\'IA atteinte, réessaie dans une minute.';if(/503|overloaded|unavailable/i.test(m))return'L\'IA est surchargée, réessaie dans un instant.';if(e&&e.code==='not_granted'){SAMPLE=null;return"L'IA n'est pas autorisée sur cette page."}if(e&&e.code==='rate_limited')return'Trop de demandes, réessaie dans une minute.';return"L'analyse n'a pas abouti. Réessaie ou ajoute les aliments à la main."}
-const ctxTxt=()=>{const T=targets(),t=dayTot(getDay(ui.fdate));return`Objectif : ${goalDesc(P.goal)}. Profil : ${P.sex==='f'?'femme':'homme'}, ${P.height} cm, ${f1(curW())} kg. Il reste aujourd'hui ${f0(T.kcal-t.kcal)} kcal, ${f0(T.p-t.p)} g de protéines, ${f0(T.c-t.c)} g de glucides, ${f0(T.f-t.f)} g de lipides.`};
+const ctxTxt=()=>{const T=targets(),t=dayTot(getDay(ui.fdate));return`Objectif : ${goalDesc(P.goal)}. Profil : ${P.sex==='f'?'femme':'homme'}, ${P.height} cm, ${f1(curW())} kg. Eau : ${f1((num(getDay(ui.fdate).water)||0)*.25)} L bus sur ${f1(waterT(ui.fdate).L)} L conseillés. Il reste aujourd'hui ${f0(T.kcal-t.kcal)} kcal, ${f0(T.p-t.p)} g de protéines, ${f0(T.c-t.c)} g de glucides, ${f0(T.f-t.f)} g de lipides.`};
 async function avImg(file,sz){
   const url=URL.createObjectURL(file);
   const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
@@ -3662,7 +3674,7 @@ function chatTools(){return[
   {name:'log_ecart',description:"Déclare des cigarettes fumées ou des verres d'alcool bus aujourd'hui (ça retire des points). Ne juge pas trop, encourage le Perrier tranche.",inputSchema:{type:'object',properties:{cigarettes:{type:'number'},verres_alcool:{type:'number'}}},
     execute:i=>{const c=Math.round(num(i.cigarettes)),a=Math.round(num(i.verres_alcool));if(!(c>0||a>0))throw new Error('Rien à déclarer');if(c>0)addEcart('cig',c);if(a>0)addEcart('alc',a);return{cigarettes_ajoutees:c,verres_ajoutes:a,points_perdus:c*PTS_CIG+a*PTS_ALC}}},
   {name:'log_water',description:"Ajoute de l'eau bue au compteur Eau (au-dessus du petit-déjeuner). Utilise TOUJOURS cet outil pour l'eau, jamais add_meal. 1 verre = 25 cl.",inputSchema:{type:'object',properties:{litres:{type:'number',description:'quantité en litres, ex. 0.5'},verres:{type:'number',description:'nombre de verres de 25 cl'}}},
-    execute:i=>{let n=num(i.verres)>0?Math.round(num(i.verres)):Math.round(num(i.litres)*4);if(!(n>0))throw new Error('Quantité manquante');const w=addWater(n);return{ajoute_litres:n*.25,total_litres_aujourdhui:w*.25,objectif_litres:2.5}}},
+    execute:i=>{let n=num(i.verres)>0?Math.round(num(i.verres)):Math.round(num(i.litres)*4);if(!(n>0))throw new Error('Quantité manquante');const w=addWater(n);return{ajoute_litres:n*.25,total_litres_aujourdhui:w*.25,objectif_litres:waterT().L}}},
   {name:'add_meal',description:"Ajoute un aliment ou un repas mangé aujourd'hui au journal nutrition, avec tes estimations. Pas pour l'eau (utilise log_water).",inputSchema:{type:'object',properties:{repas:{type:'string',enum:['pdj','dej','col','din']},nom:{type:'string'},grammes:{type:'number'},kcal:{type:'number'},proteines:{type:'number'},glucides:{type:'number'},lipides:{type:'number'}},required:['repas','nom','kcal','proteines','glucides','lipides']},
     execute:i=>{if(/^(eau|water|verre d.?eau|bouteille d.?eau)\b/i.test(String(i.nom||'').trim())&&num(i.kcal)<5){const n=Math.max(1,Math.round(num(i.grammes)/250)||1),w=addWater(n);return{eau_ajoutee_au_compteur_litres:n*.25,total_litres:w*.25}}const slot=['pdj','dej','col','din'].includes(i.repas)?i.repas:defSlot(),prev=ui.fdate;ui.fdate=dk();addMeal({slot,name:String(i.nom||'Repas').slice(0,60),g:num(i.grammes),kcal:num(i.kcal),p:num(i.proteines),c:num(i.glucides),f:num(i.lipides)});ui.fdate=prev;const t=dayTot(getDay(dk())),T=targets();return{ajoute:i.nom,reste_kcal:Math.round(T.kcal-t.kcal),reste_proteines:Math.round(T.p-t.p)}}},
   {name:'set_today_session',description:"Change la séance prévue aujourd'hui (code, nom de séance, ou 'repos').",inputSchema:{type:'object',properties:{seance:{type:'string'}},required:['seance']},
@@ -3730,7 +3742,7 @@ function localCoach(text){
   {const t=norm(text||'');let m,c=0,a=0;if((m=t.match(/(\d+)\s*(?:cigarettes?|clopes?|tiges?|cigs?)\b/)))c=+m[1];else if(/\b(une|1) (cigarette|clope)\b|j ?ai fume\b/.test(t))c=1;
    if((m=t.match(/(\d+)\s*(?:bieres?|pintes?|demis?|verres? (?:de vin|d ?alcool|de rouge|de blanc)|vins?|shots?|cocktails?|whisky|vodka)\b/)))a=+m[1];else if(/\bune (biere|pinte)\b|\bun (verre de vin|shot|cocktail)\b/.test(t))a=1;
    if((c||a)&&!/perrier/.test(t)){if(c)addEcart('cig',c);if(a)addEcart('alc',a);return`Noté${c?' : '+c+' cigarette'+(c>1?'s':'')+' (−'+c*PTS_CIG+' pts)':''}${a?(c?' et ':' : ')+a+' verre'+(a>1?'s':'')+' (−'+a*PTS_ALC+' pts)':''}. Je ne te juge pas… mais la prochaine fois, Perrier tranche 🍋 : +${PTS_PER} points avec la photo.`}}
-  {const n=waterOf(text);if(n&&/\b(eau|flotte)\b/.test(norm(text||''))&&!/\d+\s*(x|kg)\b/.test(norm(text||''))){const w=addWater(n);return`💧 C'est noté : +${f1(n*.25)} L. Tu es à ${f1(w*.25)} L sur 2,5 L aujourd'hui.${w>=10?' Objectif atteint, respect.':' Encore '+f1((10-w)*.25)+' L.'}`}}
+  {const n=waterOf(text);if(n&&/\b(eau|flotte)\b/.test(norm(text||''))&&!/\d+\s*(x|kg)\b/.test(norm(text||''))){const w=addWater(n);return`💧 C'est noté : +${f1(n*.25)} L. Tu es à ${fL(w*.25)} L sur ${fL(waterT().L)} L aujourd'hui.${w>=10?' Objectif atteint, respect.':' Encore '+f1((10-w)*.25)+' L.'}`}}
   {const ed=localEdit(text||'');if(ed)return ed}
   let wLine='';{const t=norm(text||''),m=t.match(/(?:je pese|pese|poids|pesee|fais)\s*(?:de|a|:)?\s*(\d{2,3}(?:[.,]\d)?)\s*(?:kg|kilos?)?/);if(m&&/pes|poids|kilo|kg/.test(t)){const w=num(m[1]);if(w>=25&&w<=300){const prev=(P.body||[]).filter(x=>x.d<dk()).sort((a,b)=>a.d<b.d?-1:1).pop();P.body=(P.body||[]).filter(x=>x.d!==dk());P.body.push({d:dk(),w});saveP();wLine=`Pesée notée : ${f1(w)} kg`+(prev?` (${w-prev.w>=0?'+':''}${f1(w-prev.w)} kg depuis le ${dShort(prev.d)})`:'')+'.';text=String(text).replace(/(je\s+p[eè]se|p[eè]se|poids|pes[ée]e|je\s+fais)\s*(de|à|a|:)?\s*\d{2,3}([.,]\d)?\s*(kg|kilos?)?/i,'')}}}
   const fin=/(seance|entrainement|seance du jour)\s+(terminee|finie|fini|validee)|j ?ai (fini|termine)( ma seance)?\b/.test(norm(text||''));if(fin)text=String(text).replace(/(s[ée]ance|entra[iî]nement)( du jour)?\s+(termin[ée]e|finie?|valid[ée]e)|j'?\s?ai (fini|termin[ée])( ma s[ée]ance)?/ig,'');
@@ -3959,6 +3971,8 @@ const A={
   goal:el=>{P.goal=el.dataset.g;saveP();render()},
   saveProf:()=>{const bad=bodyBad(parseInt($('#pAge').value)||0,num($('#pH').value),0);if(bad){flagF([{a:'#pAge',h:'#pH'}[bodyBad.k]],bad);return}setTimeout(syncPosts,600);P.name=$('#pName').value.trim()||P.name;P.age=parseInt($('#pAge').value)||0;P.height=num($('#pH').value)||P.height;P.sex=$('#pSex').value;P.act=num($('#pAct').value)||1.55;P.gym=$('#pGym').value.trim();saveP();render();toast('Profil mis à jour')},
   fday:el=>{const d=pd(ui.fdate);d.setDate(d.getDate()+ +el.dataset.v);if(dk(d)>dk())return;ui.fdate=dk(d);ui.banch=ui.fdate;render()},
+  waterWhy:()=>{const T=waterT(ui.fdate);sheet(head('Ton eau du jour',fL(T.L)+' L, soit '+T.n+' verres de 25 cl')+`<div class="card list" style="padding:2px 14px">${T.parts.map(([l,v])=>`<div class="item"><div class="grow" style="font-size:14.5px">${esc(l)}</div><b class="num">${T.parts[0][0]!==l?'+':''}${fL(v)} L</b></div>`).join('')}<div class="item"><div class="grow"><b>Total (arrondi au verre)</b></div><b class="num" style="color:#60a5fa">${fL(T.L)} L</b></div></div>
+    <div class="mute" style="font-size:13.5px;line-height:1.5;margin-top:10px">C'est l'eau à <b>boire</b> : environ un cinquième de tes besoins vient déjà des aliments. Café, thé et soupe comptent aussi. ${T.sess?'':'Les jours de séance, l\'objectif monte de 0,5 L. '}Il fait chaud ? Bois un peu plus.${(+P.age||0)>=55?' Si ton médecin t\'a donné une limite (cœur, reins), c\'est elle qui compte.':''}</div><div class="mute" style="font-size:12.5px;margin-top:8px">Calculé avec ton poids, ta taille, ton âge, ton activité et ton objectif. Mets-les à jour dans Mes infos.</div>`)},
   water:el=>{const d=getDay(ui.fdate),i=+el.dataset.i;d.water=(d.water||0)===i+1?i:i+1;saveDay(d);render()},
   delMeal:el=>{const d=getDay(ui.fdate);d.meals=d.meals.filter(m=>m.id!==el.dataset.id);saveDay(d);render()},
   addFood:el=>addFoodSheet(el&&el.dataset.s),

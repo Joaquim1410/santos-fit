@@ -30,14 +30,15 @@
     eat: [["🍽️ {n}, pense à noter ton repas quand tu as mangé.", "🍽️ Un repas avec des protéines aide tes muscles, {n}.", "🍽️ Petit rappel : note ce que tu as mangé aujourd'hui."]],
     sess: [["🏠 {n}, ta séance de 30 minutes à la maison t'attend.", "🏠 C'est le jour de ta séance, {n}. Une chaise, un peu de place, et c'est parti.", "🏠 30 minutes pour toi aujourd'hui, {n} ? Le téléphone te guide."]]
   };
-  // st : { d:'AAAA-MM-JJ', water, meals, done, next:{'AAAA-MM-JJ':1}, soft }  h : heure locale  today : 'AAAA-MM-JJ'
+  // st : { d:'AAAA-MM-JJ', water, wt, meals, done, next:{'AAAA-MM-JJ':1}, soft }  h : heure locale  today : 'AAAA-MM-JJ'
   function need(st, h, today) {
     const fresh = st.d === today, w = fresh ? +st.water || 0 : 0, m = fresh ? +st.meals || 0 : 0, done = fresh && !!st.done;
     const plan = !!(st.next && st.next[today]), out = [];
     if (plan && !done && h >= 17) out.push('sess');
     const em = h >= 21 ? 3 : h >= 15 ? 2 : h >= 11 ? 1 : 0;
     if (m < em) out.push('eat');
-    const ew = Math.max(0, Math.min(8, Math.round((h - 8) * 8 / 13)));
+    const wt = Math.max(6, Math.min(16, +st.wt || 8)); // objectif du jour en verres (selon poids, âge, activité…)
+    const ew = Math.max(0, Math.min(wt, Math.round((h - 8) * wt / 13)));
     if (w < ew - 2) out.push('water');
     return out;
   }
