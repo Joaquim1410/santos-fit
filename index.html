@@ -808,7 +808,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=70; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=71; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -908,8 +908,11 @@ function burnCard(D){const d=getDay(D),b=dayBurn(d),[msg,mc]=burnMsg(b),dl=b.eat
   <svg viewBox="0 0 322 130" role="img" aria-label="Dépense et apports des 7 derniers jours, et nombre de pas">${bars}</svg></div></div>`}
 const STEPI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M8.2 2.5c1.9 0 3 2.2 2.8 4.9-.1 1.7-.6 3.4-.5 5L5.3 13c-.6-1.6-1.4-3.2-1.4-5.1 0-2.9 2.1-5.4 4.3-5.4zM5.5 14.5l5 .4c.1 2.4-.8 4.3-2.7 4.3S5.4 17.3 5.5 14.5zM15.8 6.5c2.2 0 4.3 2.5 4.3 5.4 0 1.9-.8 3.5-1.4 5.1l-5.2-.6c.1-1.6-.4-3.3-.5-5 0-2.7 1-4.9 2.8-4.9zM13.5 18.9l5-.4c.1 2.8-.6 4.7-2.3 4.7s-2.6-1.9-2.7-4.3z"/></svg>';
 /* pas venus de l'app Santé : raccourci iPhone -> presse-papiers "santosfit date=AAAA-MM-JJ pas=8532" ou lien ?pas=8532 */
-function parseSteps(t){t=String(t||'');const NB='((?:\\d{1,3}(?:[\\u00a0\\u202f ]\\d{3}(?!\\d))+|\\d+)(?:[.,]\\d+)?)';let m=t.match(new RegExp('pas\\s*[=:]?\\s*'+NB,'i'))||t.match(new RegExp('^\\s*'+NB+'\\s*(?:pas)?\\s*$','i'));if(!m)return null;
-  const n=Math.round(parseFloat(m[1].replace(/[\s  ]/g,'').replace(',','.')));if(!(n>=0&&n<=150000))return null;
+function parseSteps(t){t=String(t||'');const NB='((?:\\d{1,3}(?:[\\u00a0\\u202f ]\\d{3}(?!\\d))+|\\d+)(?:[.,]\\d+)?)';const toN=x=>parseFloat(x.replace(/[\s  ]/g,'').replace(',','.'));let n=null,m=t.match(new RegExp('pas\\s*[=:]\\s*'+NB,'i'));
+  if(m)n=toN(m[1]);else{/* le raccourci a copié les échantillons un par un (« 25 count », « 62 pas »…) : on les additionne */
+    const all=[...t.matchAll(new RegExp(NB+'\\s*(?:count|pas|steps|step)\\b','gi'))];
+    if(all.length)n=all.reduce((a,x)=>a+toN(x[1]),0);else{const L=t.split(/\n+/).map(x=>x.trim()).filter(Boolean);if(L.length&&L.every(x=>new RegExp('^'+NB+'$').test(x)))n=L.reduce((a,x)=>a+toN(x),0)}}
+  if(n==null)return null;n=Math.round(n);if(!(n>=0&&n<=150000))return null;
   let date=null,q;if(q=t.match(/(\d{4})-(\d{2})-(\d{2})/))date=q[0];else if(q=t.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/))date=q[3]+'-'+q[2].padStart(2,'0')+'-'+q[1].padStart(2,'0');
   if(date&&(date>dk()||isNaN(pd(date).getTime())))date=null;return{n,date}}
 function applySteps(r,src){const D=r.date||(ui.tab==='food'?ui.fdate:dk()),d=getDay(D);d.steps=r.n;d.stepSrc=src||'sante';saveDay(d);
