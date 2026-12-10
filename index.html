@@ -250,6 +250,14 @@ ol.steps li{margin:5px 0}
 #rest .hud{font-size:22px;color:var(--gold)}
 .musg{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.musb{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 6px;border-radius:18px;border:2px solid var(--line);background:var(--card);font-weight:700;font-size:14px}.musb i{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:22px;color:#fff;background:var(--mc)}.musb.on{border-color:var(--mc);box-shadow:0 0 0 3px color-mix(in srgb,var(--mc) 35%,transparent)}
 #rest .mus{width:38px;padding:0;color:#fff;background:var(--mc,var(--card2))}
+.musg.sm{margin-top:6px;gap:8px}.musg.sm .musb{padding:10px 4px;font-size:13px;color:var(--ink,#fff)}.musg.sm .musb i{width:34px;height:34px;font-size:17px}
+.spo{display:flex;align-items:center;gap:10px;padding:8px;border-radius:16px;background:rgba(0,0,0,.42);border:1px solid rgba(255,255,255,.12);color:#fff;min-width:0}
+.spo-c{width:44px;height:44px;border-radius:10px;object-fit:cover;flex:none;background:#1DB954}.spo-e{display:grid;place-items:center;font-size:20px;color:#fff}
+.spo-t{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.25}.spo-t b,.spo-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.spo-t b{font-size:14px}.spo-t span{font-size:12.5px;opacity:.72}
+.spo-b{display:flex;align-items:center;gap:2px;flex:none}.spo-b button{width:40px;height:44px;display:grid;place-items:center;border:0;background:none;color:inherit;border-radius:12px;padding:0}.spo-b svg{width:22px;height:22px}
+.spo-b .pp{width:44px;background:#fff;color:#111;border-radius:50%;height:44px}.spo-b button:active{transform:scale(.92)}
+.spo.big{flex-wrap:wrap;justify-content:center;padding:14px;background:var(--card);border-color:var(--line);color:var(--ink,#fff)}.spo.big .spo-c{width:min(220px,60vw);height:min(220px,60vw);border-radius:16px}.spo.big .spo-e{font-size:60px}
+.spo.big .spo-t{flex-basis:100%;text-align:center;margin-top:6px}.spo.big .spo-t b{font-size:17px}.spo.big .spo-b{gap:14px;margin-top:4px}.spo.big .spo-b button{width:52px;height:52px}.spo.big .spo-b .pp{width:60px;height:60px;background:#1DB954;color:#fff}.spo.big svg{width:26px;height:26px}
 #rest .l{font-size:12px;color:var(--mute);font-weight:700}
 #rest button{white-space:nowrap;height:38px;padding:0 12px;border-radius:19px;background:var(--card2);font-weight:700;font-size:14px}
 
@@ -766,7 +774,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=66; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=67; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -859,13 +867,68 @@ function musOpen(app,web){
   if(app&&isIOS()){let gone=false;const h=()=>{if(document.hidden)gone=true};document.addEventListener('visibilitychange',h);location.href=app;
     setTimeout(()=>{document.removeEventListener('visibilitychange',h);if(!gone&&!document.hidden){toast("Appli introuvable, j'ouvre le site");window.open(web,'_blank','noopener')}},1800);return}
   window.open(web,'_blank','noopener')}
-function musGo(){const M=P.music,sv=M&&MUSIC[M.s];if(!sv)return musicSheet();const l=M.u&&musLink(M.s,M.u);if(l)musOpen(l[0],l[1]);else musOpen(sv.app,sv.web)}
-function musicSheet(){const M=P.music||{},cur=MUSIC[M.s];
-  sheet(head('Ma musique',"Choisis ton appli : elle s'ouvre direct depuis ta séance")+`<div class="musg">${Object.entries(MUSIC).map(([k,x])=>`<button class="musb ${M.s===k?'on':''}" data-a="musSet" data-s="${k}" aria-pressed="${M.s===k}" style="--mc:${x.c}"><i>♫</i><span>${esc(x.n)}</span></button>`).join('')}</div>`+
+/* Spotify : connexion sans secret (PKCE), jetons gardés sur cet appareil uniquement */
+const SPO_K='sf-spo',spoId=()=>String(window.SPOTIFY_CLIENT_ID||'').trim(),spoRedir=()=>location.origin+location.pathname.replace(/index\.html$/,'');
+const spoTok=()=>{try{return JSON.parse(localStorage.getItem(SPO_K)||'null')}catch(e){return null}};
+const spoOn=()=>!!(spoId()&&spoTok()),spoUse=()=>!!(P&&P.music&&P.music.s==='spotify'&&spoOn());
+const b64u=a=>btoa(String.fromCharCode(...new Uint8Array(a))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+let SPN=null;
+async function spoLogin(){const id=spoId();if(!id){toast('Connexion Spotify pas encore activée');return}
+  try{const v=b64u(crypto.getRandomValues(new Uint8Array(48))),st=b64u(crypto.getRandomValues(new Uint8Array(16))),ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));
+    localStorage.setItem('sf-spo-v',JSON.stringify({v,st}));
+    try{await Promise.race([Promise.all(Object.keys(tmr).map(k=>{clearTimeout(tmr[k]);delete tmr[k];return flush(k)})),tmo(4000)])}catch(e){}
+    location.href='https://accounts.spotify.com/authorize?'+new URLSearchParams({client_id:id,response_type:'code',redirect_uri:spoRedir(),code_challenge_method:'S256',code_challenge:ch,scope:'user-read-playback-state user-modify-playback-state user-read-currently-playing',state:st})}
+  catch(e){toast('Connexion Spotify impossible ici')}}
+async function spoTokReq(b){const r=await fetch('https://accounts.spotify.com/api/token',{method:'POST',headers:{'Content-Type':'application/x-www-form-urlencoded'},body:new URLSearchParams(Object.assign({client_id:spoId()},b))});
+  const j=await r.json().catch(()=>({}));if(!r.ok||!j.access_token)throw new Error(j.error||'token');
+  const t={a:j.access_token,r:j.refresh_token||(spoTok()||{}).r,e:Date.now()+((j.expires_in||3600)-60)*1000};localStorage.setItem(SPO_K,JSON.stringify(t));return t}
+async function spoBack(){const q=new URLSearchParams(location.search);if(!q.has('state')||!(q.has('code')||q.has('error')))return;
+  let p=null;try{p=JSON.parse(localStorage.getItem('sf-spo-v'))}catch(e){}localStorage.removeItem('sf-spo-v');history.replaceState(null,'',location.pathname+location.hash);
+  if(!p||p.st!==q.get('state'))return;if(q.get('error')){toast('Connexion Spotify annulée');return}
+  try{await spoTokReq({grant_type:'authorization_code',code:q.get('code'),redirect_uri:spoRedir(),code_verifier:p.v});toast('Spotify connecté');await spoPoll();if(P)render()}
+  catch(e){toast('Connexion Spotify impossible')}}
+function spoOff(){localStorage.removeItem(SPO_K);SPN=null}
+async function spoApi(path,o={}){let t=spoTok();if(!t)throw{s:401};
+  if(Date.now()>t.e){try{t=await spoTokReq({grant_type:'refresh_token',refresh_token:t.r})}catch(e){if(e&&e.message==='invalid_grant')spoOff();throw{s:401}}}
+  const r=await fetch('https://api.spotify.com/v1/me/player'+path,{method:o.m||'GET',headers:Object.assign({Authorization:'Bearer '+t.a},o.b?{'Content-Type':'application/json'}:{}),body:o.b?JSON.stringify(o.b):undefined});
+  if(r.status===401&&!o.re){t.e=0;localStorage.setItem(SPO_K,JSON.stringify(t));return spoApi(path,Object.assign({},o,{re:1}))}
+  if(r.status===204||r.status===202)return null;let j=null;try{j=await r.json()}catch(e){}
+  if(!r.ok)throw{s:r.status,r:(j&&j.error&&j.error.reason)||'',m:(j&&j.error&&j.error.message)||''};return j}
+const spoImg=u=>typeof u==='string'&&/^https:\/\/[a-z0-9-]+\.scdn\.co\/[A-Za-z0-9\/_.-]+$/.test(u)?u:'';
+async function spoPoll(){if(!spoOn())return;try{const j=await spoApi('');const it=j&&j.item,im=(it&&(it.album||it.show||{}).images)||[];
+    SPN=j&&it?{play:!!j.is_playing,t:it.name||'',ar:(it.artists||[]).map(a=>a.name).join(', ')||(it.show||{}).name||'',img:spoImg((im[1]||im[0]||{}).url),sm:spoImg((im[im.length-1]||{}).url)}:{idle:1}}
+  catch(e){if(e&&e.s===401)SPN=null;else if(e&&e.s)SPN={idle:1,err:e.s}}
+  spoPaint()}
+const IC={prev:'<path d="M18 6l-8.5 6L18 18zM6 6h2.2v12H6z"/>',next:'<path d="M6 6l8.5 6L6 18zM15.8 6H18v12h-2.2z"/>',play:'<path d="M8 5v14l11-7z"/>',pause:'<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z"/>'};
+const ico=k=>`<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">${IC[k]}</svg>`;
+function spoInner(big){const n=SPN||{},img=big?n.img:n.sm;
+  return `${img?`<img class="spo-c" src="${esc(img)}" alt="">`:'<div class="spo-c spo-e">♫</div>'}<div class="spo-t"><b>${esc(n.t||(n.idle?'Rien en lecture':'Spotify'))}</b><span>${esc(n.t?n.ar:'Lance un son ou ta playlist')}</span></div>
+  <div class="spo-b"><button data-a="spo" data-c="prev" aria-label="Morceau précédent">${ico('prev')}</button><button class="pp" data-a="spo" data-c="tog" aria-label="${n.play?'Pause':'Lecture'}">${ico(n.play?'pause':'play')}</button><button data-a="spo" data-c="next" aria-label="Morceau suivant">${ico('next')}</button></div>`}
+const spoBar=big=>`<div class="spo${big?' big':''}" data-spo="${big?1:''}">${spoInner(big)}</div>`;
+function spoPaint(){document.querySelectorAll('.spo').forEach(e=>{e.innerHTML=spoInner(!!e.dataset.spo)})}
+async function spoCmd(c,again){if(!spoOn()){toast('Reconnecte Spotify');return}
+  const M=P.music||{},l=M.u&&musLink('spotify',M.u),u=l&&l[0];
+  try{if(c==='tog'){if(SPN&&SPN.play){await spoApi('/pause',{m:'PUT'});SPN.play=false}else{await spoApi('/play',{m:'PUT'});if(SPN)SPN.play=true}}
+    else if(c==='next')await spoApi('/next',{m:'POST'});else if(c==='prev')await spoApi('/previous',{m:'POST'});
+    else if(c==='go'){if(!u){musGo();return}await spoApi('/play',{m:'PUT',b:/^spotify:track:/.test(u)?{uris:[u]}:{context_uri:u}});toast('C\'est parti 🔊')}
+    spoPaint();setTimeout(spoPoll,700)}
+  catch(e){const s=e&&e.s;
+    if(s===404&&!again){try{const d=await spoApi('/devices'),dv=(d&&d.devices||[]).find(x=>!x.is_restricted);if(dv){await spoApi('',{m:'PUT',b:{device_ids:[dv.id],play:false}});await tmo(500);return spoCmd(c,1)}}catch(x){}
+      toast('Ouvre Spotify et lance un son, puis reviens : les boutons marcheront');setTimeout(()=>musOpen(u||'spotify:',(l&&l[1])||'https://open.spotify.com/'),900);return}
+    if(s===403)toast(/PREMIUM/.test(e.r)?'Spotify Premium est nécessaire pour piloter la musique':/user|regist/i.test(e.m)?'Ton compte Spotify doit être autorisé dans l\'appli (voir l\'admin)':'Spotify refuse cette commande');
+    else if(s===401){toast('Reconnecte Spotify');render()}else if(s===429)toast('Doucement : réessaie dans quelques secondes');else toast('Spotify ne répond pas')}}
+setInterval(()=>{if(!document.hidden&&document.querySelector('.spo'))spoPoll()},5000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&document.querySelector('.spo'))setTimeout(spoPoll,400)});
+spoBack();
+function musGo(){const M=P.music,sv=M&&MUSIC[M.s];if(!sv)return musicSheet();if(spoUse())return musicSheet();const l=M.u&&musLink(M.s,M.u);if(l)musOpen(l[0],l[1]);else musOpen(sv.app,sv.web)}
+function musicSheet(first){const M=P.music||{},cur=MUSIC[M.s],sp=M.s==='spotify',con=sp&&spoOn();
+  if(con&&!SPN)spoPoll();
+  sheet(head(first?'Ta musique à la salle':'Ma musique',first?"Sur quelle appli tu écoutes ta musique ? Tu pourras la lancer et la piloter depuis ta séance.":"Choisis ton appli : elle s'ouvre direct depuis ta séance")+`<div class="musg">${Object.entries(MUSIC).map(([k,x])=>`<button class="musb ${M.s===k?'on':''}" data-a="musSet" data-s="${k}" aria-pressed="${M.s===k}" style="--mc:${x.c}"><i>♫</i><span>${esc(x.n)}</span></button>`).join('')}</div>`+
+  (con?`<div style="margin-top:14px">${spoBar(1)}</div>`:sp&&spoId()?`<div class="card spoin" style="margin-top:14px"><h2>Piloter Spotify depuis l'appli</h2><p class="mute" style="font-size:14px;margin:4px 0 12px">Connecte ton compte pour mettre pause, passer au morceau suivant et voir le titre en cours pendant ta séance. Il faut Spotify Premium.</p><button class="btn wide" data-a="spoLogin" style="background:#1DB954;border-color:#1DB954;color:#fff">Connecter mon compte Spotify</button></div>`:'')+
   (cur?`<div class="card" style="margin-top:14px"><h2>Ma playlist de séance</h2><p class="mute" style="font-size:14px;margin:4px 0 10px">Optionnel. Dans ${esc(cur.n)}, ouvre ta playlist, puis <b>Partager</b> › <b>Copier le lien</b> et colle-le ici.</p>
    <form id="musF" class="qadd" style="padding:0"><input id="musU" inputmode="url" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${esc(cur.ex)}" value="${esc(M.u||'')}" aria-label="Lien de ta playlist"><button class="btn sm pri" type="submit">OK</button></form></div>
-   <button class="btn pri wide" data-a="musGo" style="margin-top:4px;background:${cur.c};border-color:${cur.c};color:#fff">▶ ${M.u?'Lancer ma playlist':'Ouvrir '+esc(cur.n)}</button>
-   <div class="grid2" style="margin-top:10px"><button class="btn" data-a="musFind">🔎 Playlists muscu</button><button class="btn" data-a="musOff">Délier</button></div>`:'<p class="mute" style="font-size:14px;margin-top:14px">Le bouton ♫ apparaît ensuite sur ta séance du jour et pendant le repos.</p>'))}
+   <button class="btn pri wide" data-a="${con&&M.u?'spo" data-c="go':'musGo'}" style="margin-top:4px;background:${cur.c};border-color:${cur.c};color:#fff">▶ ${M.u?'Lancer ma playlist':'Ouvrir '+esc(cur.n)}</button>
+   <div class="grid2" style="margin-top:10px"><button class="btn" data-a="musFind">🔎 Playlists muscu</button><button class="btn" data-a="musOff">Délier</button></div>${con?'<button class="btn wide ghost" data-a="spoOut" style="margin-top:10px">Déconnecter mon compte Spotify</button>':''}`:'<p class="mute" style="font-size:14px;margin-top:14px">Le bouton ♫ apparaît ensuite sur ta séance du jour et pendant le repos.</p>')+(first&&!cur?'<button class="btn wide" data-a="musNone" style="margin-top:12px">Je n\'écoute pas de musique</button>':''))}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 function gta(a,b){const g=$('#gta');$('#gtaA').textContent=a;$('#gtaB').textContent=b||'';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
 function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;drawCharts();mvStart()}
@@ -930,7 +993,7 @@ function rLog(){
   const nav=`<div class="dnav"><button data-a="lday" data-d="-1" aria-label="Jour précédent">‹</button><span>${esc(dl)}${D!==today?' · '+esc(dShort(D)):''}</span><button data-a="lday" data-d="1" aria-label="Jour suivant" ${fut?'disabled':''}>›</button></div>`;
   let banner;
   if(ts){const done=ts.ex.filter(e=>td.lifts[exKey(e)]&&td.lifts[exKey(e)].s.length).length;
-    banner=`<div class="mission" data-swd>${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())} · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length&&!fut?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Tout valider d'un coup</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer de séance</button>${fut?'':`<button class="btn sm" style="margin-top:12px;margin-left:8px;background:${(MUSIC[(P.music||{}).s]||{}).c||'rgba(0,0,0,.35)'};color:#fff;border-color:rgba(255,255,255,.25)" data-a="music">♫ Musique</button>`}</div>`;}
+    banner=`<div class="mission" data-swd>${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())} · ${esc(ts.code)}</div><div class="n">${esc(ts.name)}</div><div class="mute" style="color:#f0d9e6;font-size:14px">${done} / ${ts.ex.length} exercices validés${P.gym?' · '+esc(P.gym):''}</div><div class="bar"><i style="width:${ts.ex.length?done/ts.ex.length*100:0}%"></i></div>${done<ts.ex.length&&!fut?`<button class="btn sm" style="margin-top:12px;margin-right:8px;background:#fff;color:#111;border-color:#fff" data-a="quickAll">Tout valider d'un coup</button>`:''}<button class="btn sm" style="margin-top:12px;background:rgba(0,0,0,.35);border-color:rgba(255,255,255,.2)" data-a="chgToday">Changer de séance</button>${fut?'':`<button class="btn sm" style="margin-top:12px;margin-left:8px;background:${(MUSIC[(P.music||{}).s]||{}).c||'rgba(0,0,0,.35)'};color:#fff;border-color:rgba(255,255,255,.25)" data-a="music">♫ Musique</button>`}${!fut&&spoUse()?`<div style="margin-top:12px;position:relative">${spoBar()}</div>`:''}</div>`;}
   else banner=`<div class="mission" data-swd style="background:linear-gradient(160deg,#0f1a3d,#1e3a5f 55%,#2a6f7a)">${nav}<svg class="palm" viewBox="-90 -240 200 250">${palm(0,0,1,'#000')}</svg><div class="k">SÉANCE · ${esc(dl.toUpperCase())}</div><div class="n">${P.sessions.length?'Repos prévu':'Pas encore de programme'}</div><div style="font-size:14px;color:#d6e4f0;position:relative">${P.sessions.length?(D<today?"Tu as fait une séance ce jour-là ? Choisis-la, puis valide ce que tu as fait.":fut?"Rien de prévu. Tu peux quand même choisir une séance.":"Tu vas à la salle quand même ? Choisis ta séance, puis valide ce que tu as fait."):"Crée ta première séance plus bas pour pouvoir la valider ici."}</div>${P.sessions.length?`<div class="row" style="flex-wrap:wrap;gap:8px;margin-top:12px;position:relative">${P.sessions.map(x=>`<button class="btn sm" style="background:#fff;color:#111;border-color:#fff" data-a="setToday" data-s="${x.id}">${esc(x.code)} · ${esc(x.name)}</button>`).join('')}</div>`:''}</div>`;
   const s=sessById(ui.sess);
   const all=days(),now=Date.now(),wk=all.filter(d=>now-pd(d.date)<7*864e5);
@@ -2499,12 +2562,13 @@ function showWho(){
   $('#storeNote').textContent=S.mode==='db'?(S.cached?'Connexion instable : les dernières données arrivent dès que possible.':'Tes données sont sauvegardées dans ton compte : chaque personne qui ouvre l\'appli a son propre espace.'):'Données gardées sur cet appareil uniquement.';
 }
 function newProfSheet(t){
-  const j=t==='j';
+  const j=t==='j';ui.nMus='';
   sheet(head(j?'Profil de Joaquim':'Nouveau profil',j?'Ton programme et tes charges actuelles sont déjà remplis.':'')+`<div class="grid2"><label class="f">Prénom<input id="nN" value="${j?'Joaquim':''}"></label><label class="f">Âge<input id="nA" inputmode="numeric" placeholder="ex. 20"></label>
   <label class="f">Taille (cm)<input id="nH" inputmode="numeric" value="${j?168:''}"></label><label class="f">Poids (kg)<input id="nW" inputmode="decimal" value="${j?67:''}"></label>
   <label class="f">Sexe<select id="nS"><option value="h">Homme</option><option value="f">Femme</option></select></label><label class="f">Objectif<select id="nG"><option value="masse">Prise de masse</option><option value="maintien">Maintien</option><option value="seche">Sèche</option></select></label></div>
   ${j?'':`<label class="f">Programme<select id="nT"><option value="empty">Je crée mes propres séances (le coach m'aide)</option>${TPLS.map(t=>`<option value="${t.id}" ${t.id==='hb4'?'selected':''}>${esc(t.n)} · ${esc(t.lv)}</option>`).join('')}</select></label>`}
   <label class="f">Salle<input id="nY" value="${j?'Fitness Park':''}" placeholder="Nom de la salle"></label>
+  <div class="f" style="margin-top:4px">Ta musique à la salle<div class="musg sm" id="nMus" role="group" aria-label="Ta musique">${Object.entries(MUSIC).map(([k,x])=>`<button type="button" class="musb" data-a="nMus" data-s="${k}" aria-pressed="false" style="--mc:${x.c}"><i>♫</i><span>${esc(x.n)}</span></button>`).join('')}</div></div>
   <button class="btn pri wide" style="margin-top:14px" data-a="createProf" data-t="${j?'j':'n'}">C'est parti</button>`);
 }
 function createProf(t){
@@ -2512,11 +2576,12 @@ function createProf(t){
   if(!name||!h||!w){toast('Prénom, taille et poids sont nécessaires');return}
   const tv=t==='j'?'':$('#nT').value;const tp=t==='j'?tplJoaquim():tv==='empty'||!TPLB[tv]?{sessions:[],week:[null,null,null,null,null,null,null]}:TPLB[tv].b();
   const id=rid();
-  const p={type:'profile',id,name,age:parseInt($('#nA').value)||0,height:h,weight:w,sex:$('#nS').value,goal:$('#nG').value,act:1.55,gym:$('#nY').value.trim(),color:t==='j'?'#ff6a2b':COLORS[profiles().length%COLORS.length],sessions:tp.sessions,week:tp.week,body:[{d:dk(),w}],created:Date.now()};
+  const p={type:'profile',id,name,age:parseInt($('#nA').value)||0,height:h,weight:w,sex:$('#nS').value,goal:$('#nG').value,act:1.55,gym:$('#nY').value.trim(),color:t==='j'?'#ff6a2b':COLORS[profiles().length%COLORS.length],sessions:tp.sessions,week:tp.week,body:[{d:dk(),w}],created:Date.now(),musAsk:1};if(MUSIC[ui.nMus])p.music={s:ui.nMus};
   put('p-'+id,p);closeSheet();openProf(id);
   gta(t==='j'?'Bienvenue à Los Santos':'Profil créé',tv==='empty'?'Première mission : crée ta séance dans l\'onglet Salle.':"Ton programme est prêt. Première mission : noter tes charges.");if(tv==='empty'){ui.tab='gym';ui.gseg='plan';render()}
+  if(p.music&&p.music.s==='spotify'&&spoId()&&!spoOn())setTimeout(()=>{if(P===p&&$('#sheet').hidden)musicSheet()},2600);
 }
-function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)gta('Bienvenue à Los Santos','Salut '+P.name+', prêt pour la mission ?')}
+function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)gta('Bienvenue à Los Santos','Salut '+P.name+', prêt pour la mission ?');if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
 
 /* ---------- actualiser ---------- */
 const FUN=[['🏋️','Le coach soulève toute l\'appli…'],['🍗','Recharge en protéines…'],['💪','Gonflage des biceps en cours…'],['🌴','Retour à Los Santos…'],['🚓','Les flics de Los Santos vérifient tes perfs…'],['🥚','Cuisson de 6 œufs durs…'],['🦍','Un gorille a pris la presse, on attend…'],['🥤','Shake de whey dans le mixeur…'],['😤','Dernière rep, allez !'],['🧃','Pause créatine…'],['🦵','On ne saute pas le leg day…'],['🔥','Ça chauffe à la salle…'],['🚗','Drive-by au rayon haltères…'],['🛌','Réveil après 8 h de sommeil…']];
@@ -2702,9 +2767,14 @@ const A={
   music:()=>musGo(),
   musicSheet:()=>musicSheet(),
   musGo:()=>musGo(),
-  musSet:el=>{const k=el.dataset.s;if(!MUSIC[k])return;const o=P.music||{};P.music={s:k};if(o.s===k&&o.u)P.music.u=o.u;saveP();musicSheet();render()},
+  musSet:el=>{const k=el.dataset.s;if(!MUSIC[k])return;const o=P.music||{};P.music={s:k};P.musAsk=1;if(o.s===k&&o.u)P.music.u=o.u;saveP();musicSheet();render()},
   musFind:()=>{const sv=MUSIC[(P.music||{}).s];if(!sv)return;const [a,w]=sv.q('muscu');musOpen(a,w)},
-  musOff:()=>{delete P.music;saveP();musicSheet();render()},
+  musOff:()=>{delete P.music;P.musAsk=1;saveP();musicSheet();render()},
+  musNone:()=>{P.musAsk=1;saveP();closeSheet()},
+  spoLogin:()=>spoLogin(),
+  spoOut:()=>{spoOff();toast('Compte Spotify déconnecté');musicSheet();render()},
+  spo:el=>spoCmd(el.dataset.c),
+  nMus:el=>{const k=el.dataset.s;ui.nMus=ui.nMus===k?'':k;document.querySelectorAll('#nMus .musb').forEach(b=>{const on=b.dataset.s===ui.nMus;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})},
   setFrame:el=>{P.frame=el.dataset.f;saveP();render()},
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
   seeUser:el=>seeUser(el.dataset.u,el.dataset.p),

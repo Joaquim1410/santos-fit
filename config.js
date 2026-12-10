@@ -6,3 +6,6 @@ window.FIREBASE_CONFIG = {
   messagingSenderId: "372558463091",
   appId: "1:372558463091:web:c43c8cb53d06796b0f6a06"
 };
+
+// Client ID de l'appli Spotify (developer.spotify.com). Public, pas un secret.
+window.SPOTIFY_CLIENT_ID = "";
