@@ -655,6 +655,23 @@ html,body{overscroll-behavior-y:contain}
 .fcard.vid .vsnd{right:12px;bottom:12px}.fcard.vid .vfs{right:12px;top:10px;font-size:17px;padding:8px 11px}
 .fcard.vid .vtit{position:relative;z-index:2;padding:14px 90px 14px 14px;background:linear-gradient(transparent,rgba(0,0,0,.7))}.fcard.vid .vtit b{font-size:19px}
 .fcard.vid.mini .vplay{position:absolute;inset:0;display:grid;place-items:center;font-size:34px;color:#fff;text-shadow:0 2px 12px rgba(0,0,0,.6)}
+#tvf{position:fixed;inset:0;z-index:42;background:#000}#tvf[hidden]{display:none}html.tvon,html.tvon body{overflow:hidden}
+#tvf .tvfs{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;scrollbar-width:none}#tvf .tvfs::-webkit-scrollbar{display:none}
+#tvf .tvs{position:relative;height:100dvh;scroll-snap-align:start;scroll-snap-stop:always;overflow:hidden;background:#000}
+#tvf .tvpost,#tvf .tvvid{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+@media (min-aspect-ratio:10/16){#tvf .tvpost,#tvf .tvvid{object-fit:contain}}
+#tvf .tvpause{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) scale(.6);font-size:72px;color:#fff;opacity:0;transition:.15s;text-shadow:0 4px 20px rgba(0,0,0,.6);pointer-events:none;z-index:2}
+#tvf .tvs.paused .tvpause{opacity:.9;transform:translate(-50%,-50%) scale(1)}
+#tvf .tvside{position:absolute;right:10px;bottom:calc(120px + env(safe-area-inset-bottom));z-index:3;display:flex;flex-direction:column;gap:18px}
+#tvf .tvside button{display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;color:#fff;font:700 12px/1 Inter,system-ui,sans-serif;text-shadow:0 1px 6px rgba(0,0,0,.7)}
+#tvf .tvside button span{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:rgba(0,0,0,.45);font-size:26px;transition:transform .15s}
+#tvf .tvside button.on span{background:#ff3d6e}#tvf .tvside button.pop span{animation:tvpop .35s}
+@keyframes tvpop{40%{transform:scale(1.35)}}
+#tvf .tvinfo{position:absolute;left:0;right:80px;bottom:0;z-index:2;padding:60px 16px calc(26px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(0,0,0,.75));color:#fff;pointer-events:none}
+#tvf .tvinfo b{font:900 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;color:#ff3d6e}#tvf .tvinfo strong{display:block;font:800 19px/1.2 Inter,system-ui,sans-serif;margin:6px 0 4px}#tvf .tvinfo p{margin:0;font-size:14px;opacity:.9;line-height:1.35}
+#tvf .tvprog{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);height:3px;background:rgba(255,255,255,.2);z-index:3}#tvf .tvprog i{display:block;height:100%;width:0;background:#fff}
+#tvf .tvx{position:fixed;right:12px;top:calc(10px + env(safe-area-inset-top));z-index:4;width:42px;height:42px;border-radius:50%;border:0;background:rgba(0,0,0,.5);color:#fff;font-size:20px}
+.fcard.vid .vfs{pointer-events:none;font-size:12px;padding:7px 10px}
 </style>
 </head>
 <body>
@@ -1042,7 +1059,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=110; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=111; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2904,9 +2921,35 @@ const TVF={news:['FLASH INFO','#ff2d2d','INFO'],pub:['PUB','#ffd23f','PROMO'],cc
 const funAct=sc=>String(sc||'').split(';').filter(Boolean).map(x=>{const [e,a,l,t,z,d]=x.split('|');return`<span class="ac" style="left:${+l}%;top:${+t*.8}%;font-size:${+z}cqw"><i class="a-${a||'0'}"${d?` style="animation-delay:${+d}s"`:''}>${e}</i></span>`}).join('');
 const funId=i=>'f'+i,funOf=id=>{const i=+String(id||'').slice(1);return /^f\d{1,3}$/.test(id)&&FUNC[i]?i:-1};
 const funCard=(i,cls)=>{const c=FUNC[i];if(c[6])return vidCard(i,cls);const f=TVF[c[0]]||TVF.news,h=String(17+i%6).padStart(2,'0')+':'+String(7+i*13%50).padStart(2,'0')+':'+String(10+i*7%49).padStart(2,'0');return`<div class="fcard tv f-${c[0]} ${cls||''}" style="--tc:${f[1]}" data-i="${i}"><div class="tvscr"><div class="tvbg"></div><div class="tvact">${funAct(c[5]?c[5][0][0]:c[4])}</div><div class="tvscan"></div></div>${c[5]?'<div class="tvdur">▶ ÉPISODE · 0:10</div><div class="tvpb"><i></i></div>':''}<div class="tvbug"><b>SANTOS TV</b><i></i>${c[0]==='cctv'?'REC':'DIRECT'}</div>${c[0]==='cctv'?`<div class="tvcam">${h}</div>`:''}<div class="tvlt"><span class="tvtag">${f[0]}</span><b>${esc(c[1])}</b><p>${esc(c[2])}</p></div><div class="tvtk"><span class="tvtkl">${f[2]}</span><div class="tvtkw"><span>${esc(c[3])} • ${esc(c[3])} •</span></div></div></div>`};
-const vidCard=(i,cls)=>{const c=FUNC[i],top=/\bftop\b/.test(cls||''),m=/\bmini\b/.test(cls||'');return`<div class="fcard vid ${cls||''}" data-i="${i}"><img class="vbg" src="${c[6]}.jpg" alt="" aria-hidden="true">${top?`<video class="vv" src="${c[6]}.mp4" poster="${c[6]}.jpg" playsinline loop muted preload="auto"></video>`:`<img class="vv" src="${c[6]}.jpg" alt="">`}${m?'<span class="vplay">▶</span>':`<div class="vtag">▶ SANTOS TV · VIDÉO</div>${top?`<button class="vsnd" data-vs="1" aria-label="Activer le son">${ui.vSound?'🔊':'🔇 Son'}</button><button class="vfs" data-vf="1" aria-label="Plein écran">⛶</button>`:''}<div class="vtit"><b>${esc(c[1])}</b></div>`}</div>`};
-function vidTap(t,c){const v=c.querySelector('video.vv');if(!v)return;if(t.closest('[data-vf]')){try{(v.requestFullscreen?v.requestFullscreen():v.webkitEnterFullscreen())}catch(e){}v.muted=false;ui.vSound=true;v.play().catch(()=>{});return}
+const vidCard=(i,cls)=>{const c=FUNC[i],top=/\bftop\b/.test(cls||''),m=/\bmini\b/.test(cls||'');return`<div class="fcard vid ${cls||''}" data-i="${i}"><img class="vbg" src="${c[6]}.jpg" alt="" aria-hidden="true">${top?`<video class="vv" src="${c[6]}.mp4" poster="${c[6]}.jpg" playsinline loop muted preload="auto"></video>`:`<img class="vv" src="${c[6]}.jpg" alt="">`}${m?'<span class="vplay">▶</span>':`<div class="vtag">▶ SANTOS TV · VIDÉO</div>${top?`<button class="vsnd" data-vs="1" aria-label="Activer le son">${ui.vSound?'🔊':'🔇 Son'}</button><span class="vfs" aria-hidden="true">⛶ Appuie pour plein écran</span>`:''}<div class="vtit"><b>${esc(c[1])}</b></div>`}</div>`};
+function vidTap(t,c){const v=c.querySelector('video.vv');if(!v)return;if(!t.closest('[data-vs]')){v.pause();tvOpen(+c.dataset.i);return}
   ui.vSound=v.muted;v.muted=!v.muted;v.play().catch(()=>{});const b=c.querySelector('.vsnd');if(b)b.textContent=v.muted?'🔇 Son':'🔊'}
+/* ---------- Santos TV plein écran (façon TikTok) ---------- */
+// Un seul <video> partagé qu'on déplace d'un écran à l'autre : iOS l'autorise alors à jouer avec le son.
+const TV={v:null,io:null,ids:[],cur:-1,seen:new Set()};
+function tvOpen(i){const ids=FUNC.map((c,k)=>c[6]?k:-1).filter(k=>k>=0);if(!ids.length)return;if(!ids.includes(i))i=ids[0];
+  TV.ids=ids;TV.seen=new Set();TV.cur=-1;TV.t0=Date.now();const F=funState();let el=$('#tvf');if(!el){el=document.createElement('div');el.id='tvf';document.body.appendChild(el)}
+  el.innerHTML=`<div class="tvfs">${ids.map(k=>`<section class="tvs" data-i="${k}"><img class="tvpost" src="${FUNC[k][6]}.jpg" alt=""><span class="tvpause">▶</span>
+  <div class="tvside"><button data-a="tvLike" data-k="${k}" class="${F.l.includes(funId(k))?'on':''}" aria-label="Ça me fait rire"><span>😂</span><small>Drôle</small></button><button data-a="funSend" data-k="${funId(k)}" aria-label="Envoyer à un pote"><span>➤</span><small>Envoyer</small></button><button data-a="tvSnd" aria-label="Son"><span class="tvsi">${ui.vMute?'🔇':'🔊'}</span><small>Son</small></button></div>
+  <div class="tvinfo"><b>📺 SANTOS TV</b><strong>${esc(FUNC[k][1])}</strong><p>${esc(FUNC[k][2])}</p></div><div class="tvprog"><i></i></div></section>`).join('')}</div><button class="tvx" data-a="tvClose" aria-label="Fermer">✕</button>`;
+  el.hidden=false;document.documentElement.classList.add('tvon');
+  if(!TV.v){TV.v=document.createElement('video');TV.v.setAttribute('playsinline','');TV.v.playsInline=true;TV.v.loop=true;TV.v.className='tvvid';
+    TV.v.addEventListener('timeupdate',()=>{const b=document.querySelector('#tvf .tvs.on .tvprog i');if(b&&TV.v.duration)b.style.width=(TV.v.currentTime/TV.v.duration*100)+'%'})}
+  const fs=el.querySelector('.tvfs'),start=el.querySelector(`.tvs[data-i="${i}"]`);fs.scrollTop=start.offsetTop;
+  tvShow(start);  // dans le geste de l'utilisateur : le son est autorisé
+  if(TV.io)TV.io.disconnect();TV.io=new IntersectionObserver(es=>{es.forEach(e=>{if(e.isIntersecting&&e.intersectionRatio>.6)tvShow(e.target)})},{root:fs,threshold:[.6]});
+  el.querySelectorAll('.tvs').forEach(x=>TV.io.observe(x))}
+function tvShow(sec){const k=+sec.dataset.i;if(k===TV.cur)return;TV.cur=k;TV.seen.add(funId(k));
+  document.querySelectorAll('#tvf .tvs.on').forEach(x=>x.classList.remove('on','paused'));sec.classList.add('on');
+  const v=TV.v;sec.insertBefore(v,sec.firstChild);v.poster=FUNC[k][6]+'.jpg';v.src=FUNC[k][6]+'.mp4';v.muted=!!ui.vMute;
+  v.play().catch(()=>{v.muted=true;ui.vMute=true;tvSndIcon();v.play().catch(()=>{})})}
+function tvSndIcon(){document.querySelectorAll('#tvf .tvsi').forEach(x=>x.textContent=ui.vMute?'🔇':'🔊')}
+function tvClose(){const el=$('#tvf');if(!el||el.hidden)return;if(TV.io)TV.io.disconnect();if(TV.v){TV.v.pause();TV.v.removeAttribute('src');TV.v.load()}
+  el.hidden=true;el.innerHTML='';document.documentElement.classList.remove('tvon');TV.cur=-1;
+  const F=funState();TV.seen.forEach(id=>{if(!F.s.includes(id))F.s.push(id)});saveP();render()}
+document.addEventListener('click',e=>{const s=e.target.closest&&e.target.closest('#tvf .tvs');if(!s||e.target.closest('button')||Date.now()-TV.t0<500)return;const v=TV.v;if(!v)return;
+  if(v.paused){v.play().catch(()=>{});s.classList.remove('paused')}else{v.pause();s.classList.add('paused')}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')tvClose()});
 let FT=null;
 function funPlay(){clearTimeout(FT);const el=document.querySelector('#fdeck .fcard.ftop');if(!el)return;const c=FUNC[+el.dataset.i];
   const vv=el.querySelector('video.vv');if(vv){vv.muted=!ui.vSound;vv.play().catch(()=>{vv.muted=true;ui.vSound=false;const b=el.querySelector('.vsnd');if(b)b.textContent='🔇 Son';vv.play().catch(()=>{})});return}if(!c||!c[5])return;let k=0;const n=c[5].length;
@@ -3721,6 +3764,9 @@ const A={
   dmK:el=>{const t=$('#dmTray');if(t)t.remove();dmSend({k:el.dataset.k})},
   dmDel:el=>{if(!ui.dmCur||!confirm('Supprimer ce message ?'))return;FB.dm.del(ui.dmCur.id,el.dataset.id).catch(()=>toast('Suppression impossible'))},
   funSw:el=>funSwipe(+el.dataset.v),
+  tvClose:()=>tvClose(),
+  tvSnd:()=>{ui.vMute=!ui.vMute;if(TV.v){TV.v.muted=ui.vMute;if(TV.v.paused)TV.v.play().catch(()=>{})}tvSndIcon()},
+  tvLike:el=>{const F=funState(),id=funId(+el.dataset.k),on=!F.l.includes(id);F.l=on?[id,...F.l].slice(0,200):F.l.filter(x=>x!==id);el.classList.toggle('on',on);saveP();if(on){el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop')}},
   funSend:el=>{const k=el.dataset.k;if(!dmOn()){toast('Connecte-toi pour envoyer des cartes à tes potes');return}if(ui.people===undefined&&!ui.boardLoading){ui.people=null;loadBoard()}dmPick((pid,uid)=>dmOpen(pid,uid,k),'Envoyer la carte à…')},
   funFav:()=>{ui.funFav=!ui.funFav;render();scrollTo(0,0)},
   funReset:()=>{funState().s=[];saveP();render()},
