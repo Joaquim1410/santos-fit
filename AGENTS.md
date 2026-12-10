@@ -29,13 +29,13 @@ Hébergement : GitHub Pages, branche `main`. Un push sur `main` est en ligne en 
 
 ## Travailler à plusieurs
 
-Le projet appartient à Joaquim (Joaquim1410). D'autres personnes peuvent y contribuer avec leur propre assistant.
+Le projet est à Joaquim (Joaquim1410), et ses collaborateurs ont **les mêmes droits que lui** : ils poussent directement sur `main`, sans validation. Comme deux personnes (et leurs assistants) modifient le même fichier, il faut juste éviter de s'écraser :
 
-1. **Jamais de push direct sur `main`** pour un contributeur : créer une branche (`prenom/sujet`, par exemple `romain/minuteur-repos`), y pousser, puis ouvrir une **pull request** vers `main`. Joaquim relit et fusionne : c'est la fusion qui met en ligne.
-2. **Partir du `main` à jour** : `git pull origin main` avant de commencer, et de nouveau avant d'ouvrir la pull request.
-3. **Numéro de version** : il est incrémenté dans la pull request. En cas de conflit sur `APPV` / `sw.js`, prendre le numéro le plus haut présent sur `main`, plus 1, dans les deux fichiers.
-4. **Ne pas toucher** à `.github/workflows/`, aux secrets, à `config.js` ni aux règles Firestore sans l'accord de Joaquim, et le dire clairement dans la pull request si c'est nécessaire.
-5. Une pull request = une amélioration, décrite en français (quoi, pourquoi, comment tester sur iPhone).
+1. **Avant de commencer** : `git pull origin main`, pour partir de la dernière version en ligne.
+2. **Avant de pousser** : refaire `git pull --rebase origin main`. En cas de conflit, garder les deux changements (le sien et celui de l'autre), jamais en effacer un.
+3. **Jamais de `git push --force`** sur `main` : ça supprimerait le travail de l'autre.
+4. **Numéro de version** : après le pull, prendre le numéro le plus haut présent sur `main`, plus 1, dans `index.html` **et** `sw.js`.
+5. Une fonctionnalité par commit, avec un message en français, pour que chacun voie ce que l'autre a changé (`git log`).
 
 ## Style et identité du site
 
