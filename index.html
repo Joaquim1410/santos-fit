@@ -1170,7 +1170,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=134; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=135; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1483,7 +1483,7 @@ function musicSheet(first){const M=P.music||{},cur=MUSIC[M.s],sp=M.s==='spotify'
    <div class="grid2" style="margin-top:10px"><button class="btn" data-a="musFind">🔎 Playlists muscu</button><button class="btn" data-a="musOff">Délier</button></div>
    <div class="mlbl">Changer d'appli</div>${mTiles(M.s,'musSet','sm')}${con?'<button class="btn wide ghost" data-a="spoOut" style="margin-top:12px">Déconnecter mon compte Spotify</button>':''}`)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
-function gta(a,b){ui.gtaT=Date.now();const g=$('#gta');$('#gtaA').textContent=a;$('#gtaB').textContent=b||'';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
+function gta(a,b){ui.gtaT=Date.now();const g=$('#gta');$('#gtaA').textContent=a;$('#gtaB').textContent=b||'';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');clearTimeout(ui.gtaTm);ui.gtaTm=setTimeout(()=>g.classList.remove('on'),2700);try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
 function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;drawCharts();mvStart();setTimeout(()=>{try{kbSync()}catch(e){}},80)}
 function pvOpen(html){let v=$('#pv');if(!v){v=document.createElement('div');v.id='pv';v.hidden=true;document.body.appendChild(v);pvGest(v)}v.innerHTML=`<div class="pvi">${html}</div>`;v.style.background='';v.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('on')))}
 function pvClose(){const v=$('#pv');if(!v||v.hidden)return;v.classList.remove('on');setTimeout(()=>{v.hidden=true;v.innerHTML=''},210)}
