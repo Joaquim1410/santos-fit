@@ -331,6 +331,8 @@ ol.steps li{margin:5px 0}
 /* toasts */
 #toast{position:fixed;left:50%;top:calc(14px + var(--st));transform:translateX(-50%);z-index:60;background:#1f1f29;border:1px solid var(--line);padding:10px 16px;border-radius:14px;font-weight:600;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw}
 #toast.on{opacity:1}
+#cnot{position:fixed;left:10px;right:10px;top:calc(8px + var(--st));z-index:58;display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:22px;background:rgba(38,38,48,.82);-webkit-backdrop-filter:blur(22px) saturate(1.6);backdrop-filter:blur(22px) saturate(1.6);box-shadow:0 12px 40px rgba(0,0,0,.5);color:#fff;text-align:left;transform:translateY(-140%);transition:transform .45s cubic-bezier(.2,.9,.25,1.15);max-width:520px;margin:0 auto}
+#cnot.on{transform:none}#cnot .coachav{width:40px;height:40px;font-size:16px;flex:none;border-radius:11px}#cnot .h{display:flex;justify-content:space-between;gap:8px;font-size:13px;color:rgba(255,255,255,.65)}#cnot .h b{color:#fff;font-size:14.5px}#cnot .m{font-size:15px;line-height:1.32;margin-top:2px}
 #gta{position:fixed;inset:0;z-index:55;display:grid;place-items:center;pointer-events:none;opacity:0}
 #gta.on{animation:gta 2.6s ease both}
 #gta div{width:100%;background:linear-gradient(90deg,transparent,rgba(0,0,0,.82) 15%,rgba(0,0,0,.82) 85%,transparent);text-align:center;padding:18px 10px}
@@ -542,6 +544,7 @@ html,body{overscroll-behavior-y:contain}
 <input type="file" id="banIn" accept="image/*" hidden>
 
 <script src="config.js"></script>
+<script src="coach.js"></script>
 <script>
 {
 /* ---------- utils ---------- */
@@ -848,7 +851,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=81; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=82; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1186,7 +1189,23 @@ const spark=vals=>{if(vals.length<2)return'';const mn=Math.min(...vals),mx=Math.
 
 /* ---------- render: header & tabs ---------- */
 const TITLES={log:'Mes charges',gym:'Ma salle',prog:'Progression',food:'Nutrition',coach:'Coach',social:'Le Crew de Los Santos',me:'Mon profil'};
-function render(){try{if(P&&ui.convs)dmBadge()}catch(e){}try{if(P)logoSync(P)}catch(e){}try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
+/* ---------- rappels du coach ---------- */
+const nagOf=()=>(P.nag=P.nag&&typeof P.nag==='object'?P.nag:{n:0,t:0});
+function nagState(){const D=getDay(dk());return{d:dk(),name:P.name,water:num(D.water)||0,meals:(D.meals||[]).length,done:Object.values(D.lifts||{}).some(l=>l&&l.s&&l.s.length),next:{[dk()]:todayS(dk())?1:0}}}
+function nagTrack(){if(!P||!window.COACH)return;const N=nagOf(),st=nagState(),o=N.s||{},same=o.d===st.d;
+  if(same&&st.water===o.w&&st.meals===o.m&&st.done===!!o.dn)return;
+  if(same&&(st.water>(o.w|0)||st.meals>(o.m|0)||(st.done&&!o.dn)))N.n=0;
+  N.s={d:st.d,w:st.water,m:st.meals,dn:st.done};saveP()}
+let nagT=null;
+function coachNag(force){if(!P||!window.COACH)return;const N=nagOf();if(N.off&&!force)return;const h=new Date().getHours();if(!force&&(h<9||h>=23||Date.now()-num(N.t)<2*3600e3))return;
+  const m=COACH.pick(nagState(),force?Math.max(h,21):h,dk(),N.n|0,N.k)||(force?{k:'water',t:'Coach Los Santos',b:COACH.M.water[Math.min(N.n|0,4)][0].replace(/\{n\}/g,String(P.name||'').split(/\s+/)[0]||'champion')}:null);if(!m)return;
+  if(!force){N.n=Math.min((N.n|0)+1,9);N.t=Date.now();N.k=m.k;saveP()}
+  let b=$('#cnot');if(!b){b=document.createElement('button');b.id='cnot';document.body.appendChild(b)}
+  b.dataset.a='cnot';b.dataset.k=m.k;b.innerHTML=`<div class="coachav">LS</div><div class="grow"><div class="h"><b>${esc(m.t)}</b><span>maintenant</span></div><div class="m">${esc(m.b)}</div></div>`;
+  b.classList.remove('on');void b.offsetWidth;b.classList.add('on');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
+  clearTimeout(nagT);nagT=setTimeout(()=>b.classList.remove('on'),9000)}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P&&!$('#app').hidden)setTimeout(()=>coachNag(),1200)});
+function render(){try{if(P&&ui.convs)dmBadge()}catch(e){}try{nagTrack()}catch(e){}try{if(P)logoSync(P)}catch(e){}try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
   if(!P)return;
   $('#htitle').textContent=TITLES[ui.tab];
   $('#hsub').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -2467,6 +2486,8 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   <div class="grid2" style="margin-bottom:14px"><button class="btn" data-a="pickAv">${P.photo?'Changer la photo':'Ajouter une photo'}</button>${ban?'<button class="btn" data-a="rmBan">Retirer la bannière</button>':P.photo?'<button class="btn" data-a="rmAv">Retirer la photo</button>':'<button class="btn" data-a="who">Changer de profil</button>'}</div>
   <button class="card row" data-a="modes" style="width:100%;gap:14px;text-align:left"><i class="mcur thp" style="${thBg(curMode())}">${thIn(curMode())}</i><span class="grow"><b>Apparence</b><br><span class="mute" style="font-size:13px">${esc((TH()[curMode()]||{}).n||'')} · ${Object.keys(TH()).length} styles</span></span><span class="mute" style="font-size:22px">›</span></button>
   <button class="card row" data-a="musicSheet" style="width:100%;gap:14px;text-align:left"><i class="mcur mlogo" style="${mVars(MUSIC[(P.music||{}).s])}">${MUSIC[(P.music||{}).s]?mGl(P.music.s):mGl('')}</i><span class="grow"><b>Ma musique</b><br><span class="mute" style="font-size:13px">${P.music&&MUSIC[P.music.s]?esc(MUSIC[P.music.s].n)+(P.music.u?' · playlist de séance':''):'Relie Spotify, Deezer, Apple Music ou YouTube Music'}</span></span><span class="mute" style="font-size:22px">›</span></button>
+  ${(()=>{const N=nagOf(),lv=Math.min(N.n|0,4)+1;return`<div class="card"><div class="row" style="gap:12px"><div class="coachav" style="border-radius:11px">LS</div><div class="grow"><b>Rappels du coach</b><div class="mute" style="font-size:13px">Pas bu, pas mangé, séance zappée : il te secoue. Plus tu l'ignores, plus il devient méchant.</div></div><button class="btn sm${N.off?'':' pri'}" data-a="nagTog" aria-pressed="${!N.off}">${N.off?'Coupés':'Activés'}</button></div>
+  ${N.off?'':`<div class="row" style="gap:10px;margin-top:10px"><span class="mute" style="font-size:13px">Énervement du coach</span><span class="grow" style="letter-spacing:2px">${'😤'.repeat(lv)}<span style="opacity:.25">${'😤'.repeat(5-lv)}</span></span><button class="lnk" data-a="nagTest">Tester</button></div>`}</div>`})()}
   <div class="card"><h2>Mes infos</h2>
   <div class="grid2"><label class="f">Prénom<input id="pName" value="${esc(P.name)}"></label><label class="f">Âge<input id="pAge" inputmode="numeric" value="${esc(P.age||'')}"></label>
   <label class="f">Taille (cm)<input id="pH" inputmode="numeric" value="${esc(P.height)}"></label><label class="f">Sexe<select id="pSex"><option value="h" ${P.sex!=='f'?'selected':''}>Homme</option><option value="f" ${P.sex==='f'?'selected':''}>Femme</option></select></label></div>
@@ -2928,7 +2949,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function welcomeName(p){const w=WT[p&&p.sex==='f'?'f':'h'],n=String((p&&p.name)||'').trim().split(/\s+/)[0].slice(0,14)||'champion',r=Math.random();
   return r<.4?rnd(w.a)+' '+n:r<.8?n+' '+rnd(w.b):rnd(w.a)+' '+n+' '+rnd(w.b)}
 function hello(p,sub){gta('Bienvenue\n'+welcomeName(p),sub||rnd(WS))}
-function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)hello(P);try{dmStart()}catch(e){}if(SANTE_IN){const r=SANTE_IN;SANTE_IN=null;setTimeout(()=>applySteps(r,'sante'),700)}if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
+function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)hello(P);try{dmStart()}catch(e){}{const q=P;setTimeout(()=>{if(P===q)coachNag()},welcome?4200:1500)}if(SANTE_IN){const r=SANTE_IN;SANTE_IN=null;setTimeout(()=>applySteps(r,'sante'),700)}if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
 
 /* ---------- actualiser ---------- */
 const FUN=[['🏋️','Le coach soulève toute l\'appli…'],['🍗','Recharge en protéines…'],['💪','Gonflage des biceps en cours…'],['🌴','Retour à Los Santos…'],['🚓','Les flics de Los Santos vérifient tes perfs…'],['🥚','Cuisson de 6 œufs durs…'],['🦍','Un gorille a pris la presse, on attend…'],['🥤','Shake de whey dans le mixeur…'],['😤','Dernière rep, allez !'],['🧃','Pause créatine…'],['🦵','On ne saute pas le leg day…'],['🔥','Ça chauffe à la salle…'],['🚗','Drive-by au rayon haltères…'],['🛌','Réveil après 8 h de sommeil…']];
@@ -3140,6 +3161,9 @@ const A={
   dmPicked:el=>{const cb=ui.dmPickCb;ui.dmPickCb=null;if(cb)cb(el.dataset.p,el.dataset.u)},
   dmOpen:el=>{if(!dmOn()){toast('Connecte-toi pour envoyer des messages');return}if(!el.dataset.u){toast('Ce joueur doit mettre à jour son appli');return}dmOpen(el.dataset.p,el.dataset.u)},
   dmFun:()=>dmTray(),
+  cnot:el=>{el.classList.remove('on');const k=el.dataset.k;if(k==='sess'){ui.tab='log'}else{ui.tab='food';ui.fseg='meals';ui.fdate=dk()}closeSheet();render();scrollTo(0,0)},
+  nagTog:()=>{const N=nagOf();N.off=!N.off;saveP();render();toast(N.off?'Le coach se tait… pour l\'instant':'Le coach te surveille')},
+  nagTest:()=>coachNag(true),
   grpNew:()=>{if(!dmOn()){toast('Connecte-toi pour créer un groupe');return}grpNew()},
   grpTog:el=>{const p=el.dataset.p,S0=ui.grpSel||(ui.grpSel={});if(S0[p])delete S0[p];else{if(Object.keys(S0).length>=11){toast('11 joueurs maximum');return}S0[p]=1}el.classList.toggle('on',!!S0[p]);el.setAttribute('aria-pressed',S0[p]?'true':'false');grpBtn()},
   grpGo:()=>grpGo(),
