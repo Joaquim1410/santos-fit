@@ -341,6 +341,7 @@ ol.steps li{margin:5px 0}
 .ecr{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line)}.ecr:last-of-type{border-bottom:0}.ecr .ei{font-size:24px;width:30px;text-align:center}.ecr .s{font-size:12.5px;color:var(--mute)}.ecr .s.neg{color:#ff6b6b;font-weight:700}.ecr .s.pos{color:var(--cash);font-weight:700}
 .stp{width:34px;height:34px;border-radius:50%;border:1px solid var(--line);background:var(--card2);color:var(--ink);font-size:20px;line-height:1;display:grid;place-items:center}.stp:disabled{opacity:.35}.ecn{min-width:22px;text-align:center;font-size:17px}
 .perph{display:flex;gap:6px;margin-top:10px;overflow-x:auto}.perph img{width:64px;height:64px;border-radius:12px;object-fit:cover;flex:none;border:2px solid rgba(255,255,255,.5)}
+.perph .pv{position:relative;flex:none;display:block}.perph .pv img{display:block}.perph .pv i{position:absolute;right:-3px;bottom:-3px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:800 12px/1 Inter,sans-serif;font-style:normal;color:#fff;background:#22c55e;border:2px solid var(--card)}.perph .pv.alc i,.perph .pv.non i{background:#ef4444}.perph .pv.alc img,.perph .pv.non img{opacity:.55;border-color:#ef4444}
 .perc{background:linear-gradient(150deg,#0b3d2e,#13795b 60%,#a3d65c);color:#fff;border:0}.pern{display:flex;flex-direction:column;align-items:center;min-width:64px}.pern b{font-size:44px;line-height:1}.pern span{font-size:11px;opacity:.8}
 .mstory .ring.seen{background:rgba(255,255,255,.22)}.mstory .ring.none{background:none}.mstory .ring{position:relative}
 .mstory .plus{position:absolute;right:-1px;bottom:-1px;width:23px;height:23px;border-radius:50%;background:var(--org);color:#fff;display:grid;place-items:center;font:700 18px/1 Inter,sans-serif;font-style:normal;border:3px solid var(--bg);box-shadow:none!important}
@@ -760,7 +761,9 @@ html,body{overscroll-behavior-y:contain}
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const rid=()=>Math.random().toString(36).slice(2,9);
-const PTS_CIG=15,PTS_ALC=25,PTS_PER=30;
+const PTS_CIG=15,PTS_ALC=25,PTS_PER=30,PTS_FAKE=15;
+/* Perrier tranche vérifié par le coach : ok = Perrier, alc = alcool visible sur la photo, non = pas un Perrier (les anciens sans verdict comptent comme ok) */
+const perV=x=>x&&(x.v==='alc'||x.v==='non')?x.v:'ok',perPts=x=>({ok:PTS_PER,alc:-PTS_ALC,non:-PTS_FAKE})[perV(x)],perOkN=L=>(Array.isArray(L)?L:[]).filter(x=>perV(x)==='ok').length;
 const p2=n=>String(n).padStart(2,'0');
 const dk=(d=new Date())=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
 const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
@@ -1167,7 +1170,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=133; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=134; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2766,10 +2769,12 @@ function progress(){
           w.ton+=s.reduce((a,y)=>a+num(y.w)*num(y.r),0);if(s.some(y=>y.c))w.cmin+=s.reduce((a,y)=>a+(y.c?num(y.r):0),0);if(key==='plank'||key==='side-plank')w.pl+=reps}
         if(key==='pullups'||key==='chinups'){st.pull+=reps;w.pull+=reps}if(key==='pushups'){st.push+=reps;w.push+=reps}if(ABS_REPS.has(key)){st.abs+=reps;w.abs+=reps}}
       if(n){st.sess++;w.s++;const mo=date.slice(0,7);mc[mo]=(mc[mo]||0)+1;skHit(SKI('a-total'),st.sess,date);skHit(SKI('a-week'),w.s,date);skHit(SKI('a-month'),mc[mo],date);ev.push({d:date,p:50+sets*2+Math.floor(bw/10),l:'Séance validée · '+n+' exos, '+sets+' séries'+(bw?', '+bw+' reps au poids du corps':''),k:'s'})}
-      {const cg=num(d.cig),al=num(d.alc),pr=Array.isArray(d.perrier)?d.perrier.length:0;
+      {const cg=num(d.cig),al=num(d.alc),prL=Array.isArray(d.perrier)?d.perrier:[],pr=perOkN(prL),prA=prL.filter(x=>perV(x)==='alc').length,prN=prL.filter(x=>perV(x)==='non').length;
         if(cg>0)ev.push({d:date,p:-PTS_CIG*cg,l:'Cigarette'+(cg>1?'s':'')+' ×'+cg,k:'vice'});
         if(al>0)ev.push({d:date,p:-PTS_ALC*al,l:'Alcool ×'+al+' verre'+(al>1?'s':''),k:'vice'});
-        if(pr){st.perrier=(st.perrier||0)+pr;w.per=(w.per||0)+pr;ev.push({d:date,p:PTS_PER*pr,l:'Perrier tranche 🍋 ×'+pr,k:'per'})}}
+        if(pr){st.perrier=(st.perrier||0)+pr;w.per=(w.per||0)+pr;ev.push({d:date,p:PTS_PER*pr,l:'Perrier tranche 🍋 ×'+pr,k:'per'})}
+        if(prA)ev.push({d:date,p:-PTS_ALC*prA,l:'Perrier avec de l\'alcool sur la photo ×'+prA,k:'vice'});
+        if(prN)ev.push({d:date,p:-PTS_FAKE*prN,l:'Faux Perrier tranche ×'+prN,k:'vice'})}
       const ml=(d.meals||[]).length;
       if(ml){st.meals+=ml;w.ml++;const t=dayTot(d);
         if(t.p>=T.p*.9){ev.push({d:date,p:30,l:'Protéines atteintes',k:'p'});w.p++;ps=lp&&dd(lp,date)===1?ps+1:1;lp=date;st.protStreak=Math.max(st.protStreak,ps)}
@@ -3646,7 +3651,7 @@ function rSocial(){ui.sseg=ui.sseg||'feed';if(ui.sseg==='dm')return sSeg()+rDM()
   const feed=ui.feed===null?'<div class="card row" style="justify-content:center;padding:28px"><div class="spin"></div><span class="mute">Chargement du fil…</span></div>'
     :!FEED.length?`<div class="card"><div class="empty" style="padding:6px 0">${ui.feedErr?"Impossible de charger le fil. Vérifie ta connexion.":"Aucune publication pour l'instant. Poste la première : une photo de ta séance, un record, un message."}</div></div>`
     :FEED.map(p0=>{const p=live(p0),sg=SGK[p.uid+'|'+p.pid],likes=Array.isArray(p.likes)?p.likes:[],liked=likes.includes(uid),mine=p.uid===uid,img=okPost(p.img),open=ui.open[p.id],cms=ui.cm[p.id];
-      return`<article class="card post ${p.auto?'auto':''}"><div class="row" style="gap:12px"><div class="row grow" data-a="seeUser" data-u="${esc(p.uid||'')}" data-p="${esc(p.pid||'')}" role="button" style="gap:12px;cursor:pointer;min-width:0">${sg?`<span class="pring ${sg.unseen?'':'seen'}" data-a="storyView" data-k="${esc(sg.k)}" aria-label="Voir la story">${avHtml(p,40)}</span>`:avHtml(p,42)}<div class="grow" style="min-width:0"><div style="font-weight:700">${esc(String(p.name||'?').slice(0,24))}</div><div class="mute" style="font-size:12.5px">${tierChip(Math.max(1,Math.round(num(p.lvl))))} ${esc(fixT(p.title,p.lvl))} · ${esc(ago(num(p.ts)))}</div></div></div>${mine?`<button class="x" data-a="postDel" data-id="${esc(p.id)}" aria-label="Supprimer la publication">✕</button>`:''}</div>
+      return`<article class="card post ${p.auto?'auto':''}"><div class="row" style="gap:12px"><div class="row grow" data-a="seeUser" data-u="${esc(p.uid||'')}" data-p="${esc(p.pid||'')}" role="button" style="gap:12px;cursor:pointer;min-width:0">${p.coach&&p.type==='perrier'?`<div class="coachav" style="width:42px;height:42px;border-radius:12px;flex:none">LS</div><div class="grow" style="min-width:0"><div style="font-weight:700">Coach Los Santos</div><div class="mute" style="font-size:12.5px">🍋 à propos de ${esc(String(p.name||'?').split(/\s+/)[0].slice(0,24))} · ${esc(ago(num(p.ts)))}</div></div>`:`${sg?`<span class="pring ${sg.unseen?'':'seen'}" data-a="storyView" data-k="${esc(sg.k)}" aria-label="Voir la story">${avHtml(p,40)}</span>`:avHtml(p,42)}<div class="grow" style="min-width:0"><div style="font-weight:700">${esc(String(p.name||'?').slice(0,24))}</div><div class="mute" style="font-size:12.5px">${tierChip(Math.max(1,Math.round(num(p.lvl))))} ${esc(fixT(p.title,p.lvl))} · ${esc(ago(num(p.ts)))}</div></div>`}</div>${mine?`<button class="x" data-a="postDel" data-id="${esc(p.id)}" aria-label="Supprimer la publication">✕</button>`:''}</div>
       ${img?`<div class="phw"><img class="ph" data-dbl="${esc(p.id)}" src="${img}" alt="Photo de ${esc(String(p.name||''))}" loading="lazy"></div>`:p.text?`<div class="txt">${esc(String(p.text).slice(0,1000))}</div>`:''}${shareCard(cleanShare(p.share))}
       <div class="pact"><button class="${liked?'lk':''}${ui.pop===p.id?' pop':''}" data-a="postLike" data-id="${esc(p.id)}" aria-pressed="${liked}" aria-label="J'aime"><svg viewBox="0 0 24 24" fill="${liked?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20.5S3 15 3 8.8A4.8 4.8 0 0 1 12 6.5a4.8 4.8 0 0 1 9 2.3C21 15 12 20.5 12 20.5z"/></svg></button>
       <button data-a="postCm" data-id="${esc(p.id)}" aria-expanded="${!!open}" aria-label="Commentaires"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M21 12a8.5 8.5 0 0 1-12.6 7.4L3 21l1.6-5.2A8.5 8.5 0 1 1 21 12z"/></svg></button>
@@ -3803,16 +3808,32 @@ function ecartCard(d){const cg=num(d.cig),al=num(d.alc),pr=Array.isArray(d.perri
   const st=(k,v,ic,l,pt)=>`<div class="ecr"><span class="ei">${ic}</span><div class="grow"><b>${l}</b><div class="s ${v?'neg':''}">${v?'−'+(v*pt)+' points':'−'+pt+' points chacun'}</div></div><button class="stp" data-a="ecart" data-k="${k}" data-v="-1" ${v?'':'disabled'} aria-label="Retirer">−</button><b class="num ecn">${v}</b><button class="stp" data-a="ecart" data-k="${k}" data-v="1" aria-label="Ajouter">+</button></div>`;
   return`<div class="card ecart" style="margin-top:14px"><div class="row" style="justify-content:space-between;margin-bottom:4px"><h2 style="margin:0">Écarts</h2><span class="mute" style="font-size:12.5px">sois honnête, le coach voit tout 👀</span></div>
   ${st('cig',cg,'🚬','Cigarettes',PTS_CIG)}${st('alc',al,'🍺',"Verres d'alcool",PTS_ALC)}
-  <div class="ecr per"><span class="ei">🍋</span><div class="grow"><b>Perrier tranche</b><div class="s pos">${pr.length?'+'+(pr.length*PTS_PER)+' points aujourd\'hui':'+'+PTS_PER+' points, photo obligatoire'}</div></div>${today?`<button class="btn sm pri" data-a="perrier">📸 J'en prends un</button>`:`<b class="num ecn">${pr.length}</b>`}</div>
-  ${pr.length?`<div class="perph">${pr.map(x=>okImg(x.ph)?`<img src="${x.ph}" alt="Perrier tranche">`:'').join('')}</div>`:''}</div>`}
-function perCard(G){const tot=G.st.perrier||0,wk=(G.wk[wkKey(dk())]||{}).per||0,ph=[];days().slice().reverse().some(d=>{(d.perrier||[]).slice().reverse().forEach(x=>{if(okImg(x.ph)&&ph.length<4)ph.push(x.ph)});return ph.length>=4});
-  return`<div class="sec">Défi permanent <small>+${PTS_PER} points chacun</small></div><div class="card perc"><div class="row" style="gap:14px"><div class="pern"><b class="hud">${tot}</b><span>au total</span></div><div class="grow"><div style="font-weight:800;font-size:18px">🍋 Perrier tranche</div><div style="font-size:13.5px;opacity:.85">Au bar, commande un Perrier tranche au lieu d'un verre. Photo obligatoire, prise sur le moment.${wk?' <b>'+wk+' cette semaine.</b>':''}</div></div></div>
+  <div class="ecr per"><span class="ei">🍋</span><div class="grow"><b>Perrier tranche</b>${(()=>{const t=pr.reduce((a,x)=>a+perPts(x),0);return`<div class="s ${t<0?'neg':'pos'}">${pr.length?(t<0?'−'+(-t):'+'+t)+' points aujourd\'hui':'+'+PTS_PER+' points, photo vérifiée par le coach'}</div>`})()}</div>${today?`<button class="btn sm pri" data-a="perrier">📸 J'en prends un</button>`:`<b class="num ecn">${perOkN(pr)}</b>`}</div>
+  ${pr.length?`<div class="perph">${pr.map(x=>okImg(x.ph)?`<span class="pv ${perV(x)}"><img src="${x.ph}" alt="${perV(x)==='ok'?'Perrier tranche validé':'Photo refusée par le coach'}"><i>${({ok:'✓',alc:'🍷',non:'✕'})[perV(x)]}</i></span>`:'').join('')}</div>`:''}</div>`}
+function perCard(G){const tot=G.st.perrier||0,wk=(G.wk[wkKey(dk())]||{}).per||0,ph=[];days().slice().reverse().some(d=>{(d.perrier||[]).slice().reverse().forEach(x=>{if(perV(x)==='ok'&&okImg(x.ph)&&ph.length<4)ph.push(x.ph)});return ph.length>=4});
+  return`<div class="sec">Défi permanent <small>+${PTS_PER} points chacun</small></div><div class="card perc"><div class="row" style="gap:14px"><div class="pern"><b class="hud">${tot}</b><span>au total</span></div><div class="grow"><div style="font-weight:800;font-size:18px">🍋 Perrier tranche</div><div style="font-size:13.5px;opacity:.85">Au bar, commande un Perrier tranche au lieu d'un verre. Le coach vérifie la photo : un verre d'alcool dessus ou pas de Perrier, et tu perds des points.${wk?' <b>'+wk+' cette semaine.</b>':''}</div></div></div>
   ${ph.length?`<div class="perph">${ph.map(u=>`<img src="${u}" alt="Perrier tranche">`).join('')}</div>`:''}<button class="btn wide" data-a="perrier" style="margin-top:12px;background:#fff;color:#0b3d2e;border:0;font-weight:800">📸 J'en prends un</button>
   <div style="font-size:12px;opacity:.75;margin-top:8px">Cigarettes −${PTS_CIG} et alcool −${PTS_ALC} points : à déclarer dans Nutrition › Écarts.</div></div>`}
 async function perrierGot(file){let ph='',big='';try{ph=await picThumb(file,420);big=await picThumb(file,900)}catch(e){toast('Photo illisible');return}
-  const d=getDay(dk());d.perrier=(Array.isArray(d.perrier)?d.perrier:[]).concat([{ts:Date.now(),ph}]).slice(-12);saveDay(d);render();
-  let n=0;days().forEach(x=>n+=(x.perrier||[]).length);gta('Perrier tranche validé 🍋','+'+PTS_PER+' points · '+n+' au total');
-  if(FB&&FB.social&&S.user&&okPost(big))FB.social.post(Object.assign(meCard(),{auto:true,type:'perrier',img:big,text:`🍋 Perrier tranche n°${n} pour ${String(P.name||'').split(/\s+/)[0]} ! Défi permanent : zéro alcool ce soir 💪`})).then(()=>{if(ui.feed)ui.feed=undefined}).catch(e=>console.warn(e))}
+  if(!SAMPLE||!SAMPLE_IMG){toast('Le coach ne peut pas vérifier la photo ici : réessaie depuis l\'appli');return}
+  const nm=String(P.name||'').trim().split(/\s+/)[0]||'Le champion';
+  sheet(head('🍋 Le coach vérifie ta photo')+`<img class="shot" src="${ph}" alt="Ta photo de Perrier tranche"><div id="perOut" class="row" style="padding:20px 4px"><div class="spin"></div><b>Il regarde ça à la loupe…</b></div>`);
+  let v;try{const blob=await shrink(file);
+    v=await SAMPLE.json(`Tu es le Coach Los Santos, coach de muscu au ton de pote, drôle et direct. ${nm} t'envoie une photo pour le défi « Perrier tranche » : au lieu de boire de l'alcool, il prend un Perrier (l'eau gazeuse de la marque Perrier : bouteille verte, canette, ou verre servi avec la bouteille), idéalement avec une tranche de citron.
+Regarde toute la photo, premier plan et arrière-plan. Réponds uniquement avec un objet JSON de cette forme :
+{"perrier":true,"tranche":true,"alcool":false,"vu":"ce que tu vois, 12 mots maximum","message":"..."}
+- perrier : true seulement si on reconnaît du Perrier (bouteille, canette ou logo Perrier, ou un verre d'eau gazeuse servi avec une bouteille Perrier à côté). Un verre d'eau sans Perrier visible, un soda, un jus ou autre chose : false.
+- alcool : true si on voit n'importe où sur la photo, même au fond, une boisson alcoolisée (vin, bière, cocktail, champagne, alcool fort) en verre ou en bouteille.
+- message : si perrier est true et alcool est false, 1 ou 2 phrases de félicitations pour le fil du Crew, écrites par toi le coach, à la 3e personne, qui commencent par « ${nm} a bu un Perrier tranche », en disant que la photo le prouve, avec un emoji ou deux. Sinon, 1 ou 2 phrases adressées directement à ${nm} (tutoiement), avec humour, qui disent ce que tu as vu et pourquoi tu retires des points.`,{images:[blob],modelTier:'default'})}
+  catch(e){const o=$('#perOut');if(o)o.innerHTML=`<p>${esc(aiErr(e))}</p><p class="mute">Aucun point compté : renvoie ta photo dans un instant.</p>`;return}
+  const vd=v&&v.alcool?'alc':v&&v.perrier?'ok':'non',msg=String(v&&v.message||'').replace(/\s+/g,' ').trim().slice(0,280),vu=String(v&&v.vu||'').slice(0,100);
+  const d=getDay(dk());d.perrier=(Array.isArray(d.perrier)?d.perrier:[]).concat([{ts:Date.now(),ph,v:vd}]).slice(-12);saveDay(d);render();
+  let n=0;days().forEach(x=>n+=perOkN(x.perrier));
+  const T={ok:['✅ Perrier tranche validé','+'+PTS_PER+' points · '+n+' au total'],alc:['🍷 Alcool repéré sur la photo','−'+PTS_ALC+' points'],non:['❌ Ce n\'est pas un Perrier','−'+PTS_FAKE+' points']}[vd];
+  const pub=vd==='ok'?(msg||`${nm} a bu un Perrier tranche, photo à l'appui ! Félicitations champion, c'est ça l'esprit Santos 💪`)+` · n°${n}`:'';
+  const o=$('#perOut');if(o)o.outerHTML=`<div class="card" style="margin-top:12px"><b style="font-size:18px">${T[0]}</b><div class="num ${vd==='ok'?'up':'dn'}" style="font-weight:800;margin:4px 0 8px">${T[1]}</div>${vu?`<div class="mute" style="font-size:13px;margin-bottom:8px">Le coach voit : ${esc(vu)}</div>`:''}<div>${esc(vd==='ok'?pub:(msg||'Pas de Perrier, pas de points. Retente avec une vraie photo 🍋'))}</div>${vd==='ok'?'<div class="mute" style="font-size:12.5px;margin-top:8px">Le coach le publie dans le fil du Crew.</div>':''}</div><button class="btn pri wide" data-a="close" style="margin-top:12px">OK</button>`;
+  gta(T[0],T[1]);
+  if(vd==='ok'&&FB&&FB.social&&S.user&&okPost(big))FB.social.post(Object.assign(meCard(),{auto:true,coach:1,type:'perrier',img:big,text:pub})).then(()=>{if(ui.feed)ui.feed=undefined}).catch(e=>console.warn(e))}
 function addEcart(k,n,D){const d=getDay(D||dk());d[k]=Math.max(0,Math.min(99,(num(d[k])||0)+n));saveDay(d);return d[k]}
 function addWater(n,D){const d=getDay(D||dk());d.water=Math.max(0,Math.min(20,(num(d.water)||0)+n));saveDay(d);return d.water}
 function waterOf(t){t=norm(t||'');if(!/\beau\b|\bflotte\b|\bbu\b|\bbois\b|\bbouteille/.test(t))return 0;let m;
@@ -4316,7 +4337,7 @@ document.addEventListener('input',e=>{const t=e.target;
 document.addEventListener('change',e=>{const t=e.target;
   if(t.id==='exDate'&&sheetCtx){sheetCtx.date=t.value&&t.value<=dk()?t.value:dk();exSheet(sheetCtx.ex)}
   if((t.id==='photoIn'||t.id==='camIn')&&t.files&&t.files[0])gotPic(t.files[0]);
-  if(t.id==='perIn'&&t.files&&t.files[0]){toast('Vérification de la preuve…');perrierGot(t.files[0])}
+  if(t.id==='perIn'&&t.files&&t.files[0])perrierGot(t.files[0])
   if(t.id==='storyIn'){if(t.files&&t.files[0]){toast('Préparation de la story…');storyImg(t.files[0]).then(storyEdit).catch(()=>toast('Image illisible'))}else storyPause(0)}
   if(t.id==='postIn'&&t.files&&t.files[0]){toast('Préparation de la photo…');postImg(t.files[0]).then(u=>{ui.postImg=u;render()}).catch(()=>toast('Image illisible'))}
 });
