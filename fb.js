@@ -123,3 +123,9 @@ export const dm = {
   read: (id, pid) => F.setDoc(DM_(id), { r: { [pid]: Date.now() } }, { merge: true }),
   del: (id, mid) => F.deleteDoc(F.doc(db, 'dms', id, 'm', mid))
 };
+
+// Notifications du coach : users/{uid}/push/{profil} (eau, repas, séance du jour, abonnement)
+export const push = {
+  save: (pid, v) => F.setDoc(F.doc(db, 'users', me(), 'push', pid), v, { merge: true }),
+  get: async pid => { const s = await F.getDoc(F.doc(db, 'users', me(), 'push', pid)); return s.exists() ? s.data() : null; }
+};

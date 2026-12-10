@@ -851,7 +851,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=82; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=83; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1194,18 +1194,68 @@ const nagOf=()=>(P.nag=P.nag&&typeof P.nag==='object'?P.nag:{n:0,t:0});
 function nagState(){const D=getDay(dk());return{d:dk(),name:P.name,water:num(D.water)||0,meals:(D.meals||[]).length,done:Object.values(D.lifts||{}).some(l=>l&&l.s&&l.s.length),next:{[dk()]:todayS(dk())?1:0}}}
 function nagTrack(){if(!P||!window.COACH)return;const N=nagOf(),st=nagState(),o=N.s||{},same=o.d===st.d;
   if(same&&st.water===o.w&&st.meals===o.m&&st.done===!!o.dn)return;
-  if(same&&(st.water>(o.w|0)||st.meals>(o.m|0)||(st.done&&!o.dn)))N.n=0;
-  N.s={d:st.d,w:st.water,m:st.meals,dn:st.done};saveP()}
+  if(same&&(st.water>(o.w|0)||st.meals>(o.m|0)||(st.done&&!o.dn))){N.n=0;ui.pushReset=1}
+  N.s={d:st.d,w:st.water,m:st.meals,dn:st.done};saveP();clearTimeout(pushT);pushT=setTimeout(()=>pushSync(),2500)}
 let nagT=null;
 function coachNag(force){if(!P||!window.COACH)return;const N=nagOf();if(N.off&&!force)return;const h=new Date().getHours();if(!force&&(h<9||h>=23||Date.now()-num(N.t)<2*3600e3))return;
   const m=COACH.pick(nagState(),force?Math.max(h,21):h,dk(),N.n|0,N.k)||(force?{k:'water',t:'Coach Los Santos',b:COACH.M.water[Math.min(N.n|0,4)][0].replace(/\{n\}/g,String(P.name||'').split(/\s+/)[0]||'champion')}:null);if(!m)return;
-  if(!force){N.n=Math.min((N.n|0)+1,9);N.t=Date.now();N.k=m.k;saveP()}
+  if(!force){N.n=Math.min((N.n|0)+1,9);N.t=Date.now();N.k=m.k;cdmAdd({c:1,t:m.b,ts:Date.now()});try{dmBadge()}catch(e){}}
   let b=$('#cnot');if(!b){b=document.createElement('button');b.id='cnot';document.body.appendChild(b)}
   b.dataset.a='cnot';b.dataset.k=m.k;b.innerHTML=`<div class="coachav">LS</div><div class="grow"><div class="h"><b>${esc(m.t)}</b><span>maintenant</span></div><div class="m">${esc(m.b)}</div></div>`;
   b.classList.remove('on');void b.offsetWidth;b.classList.add('on');try{navigator.vibrate&&navigator.vibrate([80,60,80])}catch(e){}
   clearTimeout(nagT);nagT=setTimeout(()=>b.classList.remove('on'),9000)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P&&!$('#app').hidden)setTimeout(()=>coachNag(),1200)});
-function render(){try{if(P&&ui.convs)dmBadge()}catch(e){}try{nagTrack()}catch(e){}try{if(P)logoSync(P)}catch(e){}try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&P&&!$('#app').hidden){pushImport().finally(()=>setTimeout(()=>coachNag(),1200))}});
+/* messages privés du coach */
+const cdmOf=()=>(P.cdm=P.cdm&&Array.isArray(P.cdm.m)?P.cdm:{m:[],r:0});
+function cdmAdd(o){const C=cdmOf();C.m.push(o);C.m=C.m.slice(-80);saveP()}
+const cdmUnread=()=>{if(!P)return false;const C=cdmOf(),l=C.m[C.m.length-1];return!!(l&&l.c&&num(l.ts)>num(C.r))};
+const MOODS=['Calme','Agacé','Énervé','Furieux','Hors de lui'];
+function cdmRow(){const C=cdmOf(),l=C.m[C.m.length-1],un=cdmUnread();return`<div class="card list dmlist" style="padding:2px 6px;margin-bottom:10px"><button class="item dmrow${un?' un':''}" data-a="cdmOpen"><div class="coachav" style="width:46px;height:46px;flex:none">LS</div><div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>Coach Los Santos</b><span class="mute" style="font-size:12px;flex:none">${l?esc(ago(num(l.ts))):''}</span></div><div class="s">${l?(l.c?'':'Toi : ')+esc(String(l.t||'').slice(0,70)):'Ton coach perso. Il te surveille.'}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button></div>`}
+function cdmOpen(){const C=cdmOf();C.r=Date.now();saveP();try{dmBadge()}catch(e){}ui.dmCur=null;
+  sheet(`<div class="dmh"><div class="coachav" style="width:40px;height:40px;flex:none">LS</div><div class="grow"><b>Coach Los Santos</b><span>Humeur : ${esc(MOODS[Math.min(nagOf().n|0,4)])}</span></div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>
+  <div id="cdmList" class="dml"></div><form id="cdmF" class="dmf"><input id="cdmIn" maxlength="300" placeholder="Réponds au coach…" autocomplete="off" aria-label="Message au coach"><button class="dms" type="submit" aria-label="Envoyer"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.4 20.4l17.5-8.4L3.4 3.6l.1 6.5 12.5 1.9-12.5 1.9z"/></svg></button></form>`);cdmPaint()}
+function cdmPaint(){const box=$('#cdmList');if(!box)return;const C=cdmOf();let lastD='';
+  box.innerHTML=C.m.length?C.m.map(m=>{const d=new Date(num(m.ts)),dl=d.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'}),sep=dl!==lastD?`<div class="dmd">${esc(dl)}</div>`:'';lastD=dl;
+    return sep+`<div class="bub${m.c?'':' me'}">${esc(String(m.t||'').slice(0,300))}<time>${d.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})}</time></div>`}).join(''):'<div class="empty">Le coach n\'a encore rien à te reprocher. Profite, ça va pas durer.</div>';
+  const pn=$('#sheet .panel');if(pn)pn.scrollTop=pn.scrollHeight}
+function cdmReply(t){const q=t.toLowerCase(),r=a=>a[Math.floor(Math.random()*a.length)];
+  if(/\b(bu|eau|verre|bois|gourde)/.test(q))return"Je te crois quand je le vois : coche tes verres dans Nutrition. 💧";
+  if(/mang|repas|bouff|faim/.test(q))return"Note ton repas dans Nutrition. Sinon, pour moi, t'as rien mangé. 🍗";
+  if(/séance|seance|salle|muscu|entra[iî]n/.test(q))return"Valide tes séries dans Charges. Pas de preuve, pas de séance. 🏋️";
+  if(/d[ée]sol|pardon|\bdsl\b/.test(q))return"Les excuses, ça fait pas de muscle. Au boulot.";
+  if(/merci/.test(q))return"Me remercie pas. Bouge.";
+  if(/ta gueule|\btg\b|ferme[ -]la|\bcon\b|connard|nul/.test(q))return"Parle mieux à ton coach. 20 pompes. Maintenant.";
+  return r(["Moins de blabla, plus de répétitions.","Tu discutes ou tu soulèves ?","C'est ça, c'est ça…","Je t'ai connu plus motivé.","Va t'entraîner, on parlera après.","Message reçu. Maintenant bouge.","Écrire, c'est pas du cardio."])}
+/* notifications même appli fermée */
+const PUSHK=window.COACH_PUSH_KEY||'';
+const standalone=()=>!!(navigator.standalone||(window.matchMedia&&matchMedia('(display-mode: standalone)').matches));
+const pushOk=()=>!!(PUSHK&&'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window);
+const unb64u=x=>{const r=atob((x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
+let pushJ='',pushT=null;
+function pushHelp(){sheet(head('Notifs du coach','Sur iPhone, il faut d\'abord installer l\'appli')+`<ol class="steps" style="font-size:15px;line-height:1.5;padding-left:20px;margin:0"><li>Dans Safari, touche <b>Partager</b> ⬆️</li><li>Choisis <b>Sur l'écran d'accueil</b></li><li>Ouvre <b>Santos Fit</b> depuis la nouvelle icône</li><li>Reviens ici et touche <b>Activer</b></li></ol>`)}
+async function pushOn(){if(!S.user||!FB||!FB.push){toast('Connecte-toi à ton compte pour recevoir les notifs');return}
+  if(isIOS()&&!standalone()){pushHelp();return}if(!pushOk()){toast('Ton téléphone ne gère pas ces notifications');return}
+  let perm=Notification.permission;try{if(perm!=='granted')perm=await Notification.requestPermission()}catch(e){}
+  if(perm!=='granted'){toast('Notifs refusées : autorise-les dans Réglages › Notifications › Santos Fit');return}
+  try{const reg=await navigator.serviceWorker.ready;let sub=await reg.pushManager.getSubscription();if(!sub)sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(PUSHK)});
+    P.push={on:1};saveP();await pushSync(true,sub);render();toast('Le coach peut maintenant te harceler 📲')}catch(e){console.warn(e);toast('Activation impossible, réessaie')}}
+async function pushOff(){P.push={on:0};saveP();render();try{await FB.push.save(P.id,{on:false})}catch(e){}toast('Notifs du coach coupées')}
+function pushData(){const st=nagState(),next={};for(let i=0;i<7;i++){const d=new Date();d.setDate(d.getDate()+i);const k=dk(d);next[k]=todayS(k)?1:0}
+  let tz='Europe/Paris';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||tz}catch(e){}
+  return{on:true,tz,name:String(P.name||'').trim().split(/\s+/)[0].slice(0,20),d:st.d,water:st.water,meals:st.meals,done:st.done,next}}
+async function pushSync(force,sub){if(!P||!P.push||!P.push.on||!S.user||!FB||!FB.push||!pushOk())return;
+  try{if(!sub){const reg=await navigator.serviceWorker.ready;sub=await reg.pushManager.getSubscription();if(!sub&&Notification.permission==='granted')sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:unb64u(PUSHK)})}}catch(e){}
+  if(!sub)return;const v=pushData();v.sub=JSON.parse(JSON.stringify(sub));v.dead=false;if(ui.pushReset){v.n=0;ui.pushReset=0}
+  const j=JSON.stringify(v);if(!force&&j===pushJ)return;pushJ=j;v.upd=Date.now();try{await FB.push.save(P.id,v)}catch(e){console.warn(e);pushJ=''}}
+async function pushImport(){if(!P||!P.push||!P.push.on||!S.user||!FB||!FB.push)return;try{const d=await FB.push.get(P.id);if(!d)return;const C=cdmOf(),N=nagOf();let ch=0;
+  for(const x of Array.isArray(d.log)?d.log:[])if(num(x.ts)>num(C.imp)){C.m.push({c:1,t:String(x.b||'').slice(0,300),ts:num(x.ts)});C.imp=num(x.ts);ch=1}
+  if(num(d.n)>(N.n|0)){N.n=Math.min(num(d.n),9);ch=1}if(num(d.last)>num(N.t)){N.t=num(d.last);ch=1}
+  if(ch){C.m.sort((a,b)=>num(a.ts)-num(b.ts));C.m=C.m.slice(-80);saveP();try{dmBadge()}catch(e){}if(ui.tab==='social'&&$('#sheet').hidden)render();cdmPaint()}
+  if(d.dead)pushSync(true)}catch(e){console.warn(e)}}
+const COACH_IN=(()=>{try{const u=new URL(location.href);if(!u.searchParams.has('coach'))return 0;u.searchParams.delete('coach');history.replaceState(null,'',u.pathname+u.search+u.hash);return 1}catch(e){return 0}})();
+function coachInbox(){if(!P)return;pushImport().finally(()=>{ui.tab='social';ui.sseg='dm';closeSheet();render();cdmOpen()})}
+try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.coach)coachInbox()})}catch(e){}
+function render(){try{if(P)dmBadge()}catch(e){}try{nagTrack()}catch(e){}try{if(P)logoSync(P)}catch(e){}try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
   if(!P)return;
   $('#htitle').textContent=TITLES[ui.tab];
   $('#hsub').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -2487,7 +2537,8 @@ function rMe(){const G=progress(),ban=okBan(P.banner),T=targets();
   <button class="card row" data-a="modes" style="width:100%;gap:14px;text-align:left"><i class="mcur thp" style="${thBg(curMode())}">${thIn(curMode())}</i><span class="grow"><b>Apparence</b><br><span class="mute" style="font-size:13px">${esc((TH()[curMode()]||{}).n||'')} · ${Object.keys(TH()).length} styles</span></span><span class="mute" style="font-size:22px">›</span></button>
   <button class="card row" data-a="musicSheet" style="width:100%;gap:14px;text-align:left"><i class="mcur mlogo" style="${mVars(MUSIC[(P.music||{}).s])}">${MUSIC[(P.music||{}).s]?mGl(P.music.s):mGl('')}</i><span class="grow"><b>Ma musique</b><br><span class="mute" style="font-size:13px">${P.music&&MUSIC[P.music.s]?esc(MUSIC[P.music.s].n)+(P.music.u?' · playlist de séance':''):'Relie Spotify, Deezer, Apple Music ou YouTube Music'}</span></span><span class="mute" style="font-size:22px">›</span></button>
   ${(()=>{const N=nagOf(),lv=Math.min(N.n|0,4)+1;return`<div class="card"><div class="row" style="gap:12px"><div class="coachav" style="border-radius:11px">LS</div><div class="grow"><b>Rappels du coach</b><div class="mute" style="font-size:13px">Pas bu, pas mangé, séance zappée : il te secoue. Plus tu l'ignores, plus il devient méchant.</div></div><button class="btn sm${N.off?'':' pri'}" data-a="nagTog" aria-pressed="${!N.off}">${N.off?'Coupés':'Activés'}</button></div>
-  ${N.off?'':`<div class="row" style="gap:10px;margin-top:10px"><span class="mute" style="font-size:13px">Énervement du coach</span><span class="grow" style="letter-spacing:2px">${'😤'.repeat(lv)}<span style="opacity:.25">${'😤'.repeat(5-lv)}</span></span><button class="lnk" data-a="nagTest">Tester</button></div>`}</div>`})()}
+  ${N.off?'':`<div class="row" style="gap:10px;margin-top:10px"><span class="mute" style="font-size:13px">Énervement du coach</span><span class="grow" style="letter-spacing:2px">${'😤'.repeat(lv)}<span style="opacity:.25">${'😤'.repeat(5-lv)}</span></span><button class="lnk" data-a="nagTest">Tester</button></div>
+  ${PUSHK?`<div class="row" style="gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)"><span class="grow" style="font-size:14px">📲 <b>Notifs même appli fermée</b><br><span class="mute" style="font-size:12.5px">${P.push&&P.push.on?'Le coach peut t\'écrire à tout moment (9 h - 23 h).':'Reçois ses messages comme une vraie notif.'}</span></span>${P.push&&P.push.on?'<button class="btn sm" data-a="pushOff">Couper</button>':'<button class="btn sm pri" data-a="pushOn">Activer</button>'}</div>`:''}`}</div>`})()}
   <div class="card"><h2>Mes infos</h2>
   <div class="grid2"><label class="f">Prénom<input id="pName" value="${esc(P.name)}"></label><label class="f">Âge<input id="pAge" inputmode="numeric" value="${esc(P.age||'')}"></label>
   <label class="f">Taille (cm)<input id="pH" inputmode="numeric" value="${esc(P.height)}"></label><label class="f">Sexe<select id="pSex"><option value="h" ${P.sex!=='f'?'selected':''}>Homme</option><option value="f" ${P.sex==='f'?'selected':''}>Femme</option></select></label></div>
@@ -2627,15 +2678,15 @@ const dmOn=()=>!!(FB&&FB.dm&&S.user);
 const myConvs=()=>(ui.convs||[]).filter(c=>Array.isArray(c.p)&&c.p.includes(P.id)&&c.last).sort((a,b)=>num(b.ts)-num(a.ts));
 const dmOther=c=>{const o=(c.p||[]).find(x=>x!==P.id)||P.id,i=(c.p||[]).indexOf(o),pp=ui.people?Object.values(ui.people).flat():[],e=pp.find(x=>x.pid===o)||{};const n=(c.n&&c.n[o])||{};return Object.assign({pid:o,uid:(c.u||[])[i],name:n.name||'Joueur',color:okCol(n.color)},e)};
 const dmUnread=c=>!!(c.last&&c.last.from!==P.id&&num(c.last.ts)>num(c.r&&c.r[P.id]));
-function dmBadge(){const n=P?myConvs().filter(dmUnread).length:0,t=$('#tabSocial');if(t){let b=t.querySelector('.tbadge');if(n){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n>9?'9+':n}else if(b)b.remove()}return n}
+function dmBadge(){const n=P?myConvs().filter(dmUnread).length+(cdmUnread()?1:0):0,t=$('#tabSocial');if(t){let b=t.querySelector('.tbadge');if(n){if(!b){b=document.createElement('span');b.className='tbadge';t.appendChild(b)}b.textContent=n>9?'9+':n}else if(b)b.remove()}return n}
 function dmStart(){if(ui.dmUnsub||!dmOn())return;try{ui.dmUnsub=FB.dm.watchList((L,err)=>{if(!L){ui.dmErr=(err&&err.code)||'erreur';ui.convs=ui.convs||[];if(ui.tab==='social'&&ui.sseg==='dm')render();return}ui.dmErr=null;ui.convs=L;dmBadge();
   if(ui.tab==='social'&&ui.sseg==='dm'&&$('#sheet').hidden)render()})}catch(e){console.warn(e)}}
 const msgPrev=m=>m.k&&funOf(m.k)>=0?'😂 '+FUNC[funOf(m.k)][1]:String(m.t||'');
-function rDM(){if(!dmOn())return`<div class="card empty">Connecte-toi avec ton compte pour discuter en privé avec les autres joueurs.</div>`;
+function rDM(){if(!dmOn())return cdmRow()+`<div class="card empty">Connecte-toi avec ton compte pour discuter en privé avec les autres joueurs.</div>`;
   dmStart();if(ui.people===undefined&&!ui.boardLoading){ui.people=null;loadBoard()}
-  if(ui.dmErr==='permission-denied')return`<div class="card"><b>Messagerie pas encore activée</b><p class="mute" style="font-size:14px;margin:6px 0 0">Les règles de sécurité Firebase doivent autoriser les messages privés (collection dms). Demande à l'admin de l'appli.</p></div>`;
+  if(ui.dmErr==='permission-denied')return cdmRow()+`<div class="card"><b>Messagerie pas encore activée</b><p class="mute" style="font-size:14px;margin:6px 0 0">Les règles de sécurité Firebase doivent autoriser les messages privés (collection dms). Demande à l'admin de l'appli.</p></div>`;
   const L=myConvs();
-  return`<div class="grid2" style="margin-bottom:12px"><button class="btn pri" data-a="dmNew">✏️ Message</button><button class="btn" data-a="grpNew">👥 Groupe</button></div>
+  return`<div class="grid2" style="margin-bottom:12px"><button class="btn pri" data-a="dmNew">✏️ Message</button><button class="btn" data-a="grpNew">👥 Groupe</button></div>${cdmRow()}
   ${ui.convs===undefined?'<div class="card row" style="justify-content:center;padding:24px"><div class="spin"></div></div>':!L.length?'<div class="card empty">Aucune conversation. Écris à un joueur du Crew : touche « Nouveau message » ou ouvre son profil.</div>':
   `<div class="card list dmlist" style="padding:2px 6px">${L.map(c=>{const un=dmUnread(c),mine=c.last.from===P.id;if(c.g){const who=mine?'Toi : ':esc(String(((c.n||{})[c.last.from]||{}).name||'').split(/\s+/)[0])+(c.last.from?' : ':'');return`<button class="item dmrow${un?' un':''}" data-a="dmOpenG" data-id="${esc(c.id)}">${gAv(46)}<div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(String(c.g.name||'Groupe').slice(0,30))}</b><span class="mute" style="font-size:12px;flex:none">${esc(ago(num(c.ts)))}</span></div><div class="s">${who}${esc(msgPrev(c.last).slice(0,70))}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button>`}const o=dmOther(c);return`<button class="item dmrow${un?' un':''}" data-a="dmOpen" data-p="${esc(o.pid)}" data-u="${esc(o.uid||'')}">${avHtml(o,46)}<div class="grow" style="min-width:0"><div class="row" style="justify-content:space-between;gap:8px"><b>${esc(String(o.name).slice(0,24))}</b><span class="mute" style="font-size:12px;flex:none">${esc(ago(num(c.ts)))}</span></div><div class="s">${mine?'Toi : ':''}${esc(msgPrev(c.last).slice(0,70))}</div></div>${un?'<i class="udot" aria-label="Non lu"></i>':''}</button>`}).join('')}</div>`}`}
 function dmPick(cb,title){const pp=ui.people?Object.values(ui.people).flat().filter(e=>e.pid!==P.id&&e.uid):[];ui.dmPickCb=cb;
@@ -2680,7 +2731,7 @@ async function dmSend(m){const c=ui.dmCur;if(!c||!dmOn())return;const me=meCard(
   try{await FB.dm.send(c.id,head,Object.assign({from:P.id},m));if(ui.dmMsgs==null&&$('#dmList'))dmWatch(c.id)}catch(e){console.warn(e);toast(e&&e.code==='permission-denied'?'Messagerie pas encore activée par l\'admin':'Message non envoyé, réessaie')}}
 function dmTray(){const box=$('#dmTray');if(box){box.remove();return}const F=funState(),ids=F.l.concat(FUNC.map((_,i)=>funId(i)).filter(x=>!F.l.includes(x))).slice(0,30);
   const t=document.createElement('div');t.id='dmTray';t.className='dmtray';t.innerHTML=ids.map(id=>{const i=funOf(id);return i<0?'':`<button data-a="dmK" data-k="${id}" aria-label="Envoyer : ${esc(FUNC[i][1])}">${funCard(i,'mini')}</button>`}).join('');const f=$('#dmF');f.parentNode.insertBefore(t,f)}
-const sSeg=()=>{const n=P&&ui.convs?myConvs().filter(dmUnread).length:0;return`<div class="seg top">${[['feed','Fil'],['dm','Messages'+(n?` <i class="sbadge">${n>9?'9+':n}</i>`:'')],['fun','Swipe 😂']].map(([k,l])=>`<button class="${(ui.sseg||'feed')===k?'on':''}" data-a="sseg" data-k="${k}">${l}</button>`).join('')}</div>`};
+const sSeg=()=>{const n=P?myConvs().filter(dmUnread).length+(cdmUnread()?1:0):0;return`<div class="seg top">${[['feed','Fil'],['dm','Messages'+(n?` <i class="sbadge">${n>9?'9+':n}</i>`:'')],['fun','Swipe 😂']].map(([k,l])=>`<button class="${(ui.sseg||'feed')===k?'on':''}" data-a="sseg" data-k="${k}">${l}</button>`).join('')}</div>`};
 function rSocial(){ui.sseg=ui.sseg||'feed';if(ui.sseg==='dm')return sSeg()+rDM();if(ui.sseg==='fun')return sSeg()+rFun();
   if(!ui.cm)ui.cm={};if(!ui.open)ui.open={};
   if(ui.feed===undefined){ui.feed=null;loadFeed()}
@@ -2949,7 +3000,7 @@ const rnd=a=>a[Math.floor(Math.random()*a.length)];
 function welcomeName(p){const w=WT[p&&p.sex==='f'?'f':'h'],n=String((p&&p.name)||'').trim().split(/\s+/)[0].slice(0,14)||'champion',r=Math.random();
   return r<.4?rnd(w.a)+' '+n:r<.8?n+' '+rnd(w.b):rnd(w.a)+' '+n+' '+rnd(w.b)}
 function hello(p,sub){gta('Bienvenue\n'+welcomeName(p),sub||rnd(WS))}
-function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)hello(P);try{dmStart()}catch(e){}{const q=P;setTimeout(()=>{if(P===q)coachNag()},welcome?4200:1500)}if(SANTE_IN){const r=SANTE_IN;SANTE_IN=null;setTimeout(()=>applySteps(r,'sante'),700)}if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
+function openProf(id,welcome){P=S.docs['p-'+id];if(!P){showWho();return}if(okBan(P.banner)&&!P.bi)mkBi(P);try{if(!modeOk(curMode()))useMode('dark')}catch(e){}try{if(cleanSessions(P))saveP()}catch(e){console.warn(e)}if(ui.tab==='me')ui.tab='log';try{localStorage.setItem('santosfit-last',id)}catch(e){}ui.sess=null;ui.fdate=dk();ui.chatBusy=false;$('#who').hidden=true;$('#app').hidden=false;render();scrollTo(0,0);if(welcome)hello(P);try{dmStart()}catch(e){}{const q=P;if(COACH_IN&&!ui.coachIn){ui.coachIn=1;setTimeout(()=>{if(P===q)coachInbox()},900)}else pushImport().finally(()=>setTimeout(()=>{if(P===q)coachNag()},welcome?4200:1500));setTimeout(()=>{if(P===q)pushSync(true)},3000)}if(SANTE_IN){const r=SANTE_IN;SANTE_IN=null;setTimeout(()=>applySteps(r,'sante'),700)}if(!P.music&&!P.musAsk){const q=P;setTimeout(()=>{if(P===q&&!P.music&&!P.musAsk&&$('#sheet').hidden&&$('#who').hidden){P.musAsk=1;saveP();musicSheet(1)}},2500)}}
 
 /* ---------- actualiser ---------- */
 const FUN=[['🏋️','Le coach soulève toute l\'appli…'],['🍗','Recharge en protéines…'],['💪','Gonflage des biceps en cours…'],['🌴','Retour à Los Santos…'],['🚓','Les flics de Los Santos vérifient tes perfs…'],['🥚','Cuisson de 6 œufs durs…'],['🦍','Un gorille a pris la presse, on attend…'],['🥤','Shake de whey dans le mixeur…'],['😤','Dernière rep, allez !'],['🧃','Pause créatine…'],['🦵','On ne saute pas le leg day…'],['🔥','Ça chauffe à la salle…'],['🚗','Drive-by au rayon haltères…'],['🛌','Réveil après 8 h de sommeil…']];
@@ -3164,6 +3215,9 @@ const A={
   cnot:el=>{el.classList.remove('on');const k=el.dataset.k;if(k==='sess'){ui.tab='log'}else{ui.tab='food';ui.fseg='meals';ui.fdate=dk()}closeSheet();render();scrollTo(0,0)},
   nagTog:()=>{const N=nagOf();N.off=!N.off;saveP();render();toast(N.off?'Le coach se tait… pour l\'instant':'Le coach te surveille')},
   nagTest:()=>coachNag(true),
+  cdmOpen:()=>cdmOpen(),
+  pushOn:()=>pushOn(),
+  pushOff:()=>pushOff(),
   grpNew:()=>{if(!dmOn()){toast('Connecte-toi pour créer un groupe');return}grpNew()},
   grpTog:el=>{const p=el.dataset.p,S0=ui.grpSel||(ui.grpSel={});if(S0[p])delete S0[p];else{if(Object.keys(S0).length>=11){toast('11 joueurs maximum');return}S0[p]=1}el.classList.toggle('on',!!S0[p]);el.setAttribute('aria-pressed',S0[p]?'true':'false');grpBtn()},
   grpGo:()=>grpGo(),
@@ -3235,6 +3289,7 @@ document.addEventListener('input',e=>{if(e.target.id==='dmQ'){const q=e.target.v
 document.addEventListener('submit',e=>{const f=e.target;e.preventDefault();
   if(f.id==='chalF'){const v=f.q.value.trim();if(v)bonusSheet(v)}
   else if(f.id==='bonusF'){const v=$('#bonusIn').value.trim();if(v)bonusSheet(v)}
+  else if(f.id==='cdmF'){const i=$('#cdmIn'),v=i.value.trim();if(!v)return;i.value='';cdmAdd({c:0,t:v.slice(0,300),ts:Date.now()});cdmPaint();setTimeout(()=>{if(!P)return;const C=cdmOf();cdmAdd({c:1,t:cdmReply(v),ts:Date.now()});if($('#cdmList')){C.r=Date.now();saveP();cdmPaint()}try{dmBadge()}catch(e){}},1100)}
   else if(f.id==='dmF'){const i=$('#dmIn'),v=i.value.trim();if(!v)return;i.value='';dmSend({t:v.slice(0,1000)})}
   else if(f.id==='stepsF'){const v=$('#stepsN').value.trim(),D=ui.tab==='food'?ui.fdate:dk();if(!v){const d=getDay(D);delete d.steps;delete d.stepSrc;saveDay(d);closeSheet();toast('Pas retirés');render();return}
     const bare=/^[\d\s\u00a0\u202f.,]+$/.test(v),ML=bare?[]:parseMulti(v);if(ML.length){closeSheet();applyMany(ML);return}const r=parseSteps(bare?'pas='+v:v);if(!r){toast('Entre un nombre de pas');return}closeSheet();applySteps(bare?{n:r.n,date:D}:r,bare?'main':'sante')}
