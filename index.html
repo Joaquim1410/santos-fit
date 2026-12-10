@@ -592,6 +592,8 @@ html,body{overscroll-behavior-y:contain}
 @media (max-width:380px){.top h1{font-size:30px}.rings{grid-template-columns:minmax(0,1fr)}.rings svg{max-width:190px;margin:0 auto}}
 
 .coachf{width:78px;height:78px;flex:none;border-radius:22px;overflow:hidden;border:3px solid #1b1035;background:radial-gradient(circle at 50% 30%,#ffd24d,#ff7a1a 55%,#c2185b);box-shadow:0 6px 18px rgba(255,106,43,.35);cursor:pointer;padding:0}.coachf svg{width:100%;height:100%;display:block;transform-origin:50% 100%;animation:cbob 3.2s ease-in-out infinite}.coachf .ceye,.coachf .cbrow,.coachf .cmouth,.coachf .cwhis,.coachf .cpup,.coachf .cdrop{transform-box:fill-box;transform-origin:center}.coachf .ceye{animation:cblink 4.6s infinite}.coachf .cbrow{animation:cbrow 7s infinite}.coachf .cpup{animation:clook 9s infinite}.coachf .cdrop{opacity:0;animation:cdrop 6s infinite}@keyframes cbob{50%{transform:translateY(2px) rotate(-1.5deg)}}@keyframes cblink{0%,93%,100%{transform:scaleY(1)}95%{transform:scaleY(.08)}}@keyframes cbrow{0%,78%,100%{transform:none}82%,90%{transform:translateY(-3.5px)}}@keyframes clook{0%,30%,100%{transform:none}35%,55%{transform:translateX(-2px)}60%,80%{transform:translateX(2px)}}@keyframes cdrop{0%,70%{opacity:0;transform:none}75%{opacity:1}100%{opacity:0;transform:translateY(14px)}}.coachf.talk svg{animation:cshake .45s ease-in-out infinite}.coachf.talk .cmouth{animation:ctalk .18s infinite alternate}.coachf .cmouth{transform-origin:50% 20%}.coachf.talk .cbrow{animation:none;transform:translateY(1.5px)}@keyframes ctalk{to{transform:scaleY(2.4)}}@keyframes cshake{25%{transform:rotate(-3deg)}75%{transform:rotate(3deg)}}.coachf.yell svg{animation:cyell .7s cubic-bezier(.2,.8,.2,1)}.coachf.yell .cmouth{animation:none;transform:scale(1.15,3)}.coachf.yell .cwhis{animation:cwhis .7s}@keyframes cyell{0%{transform:none}25%{transform:scale(1.14) rotate(-4deg)}50%{transform:scale(1.1) rotate(4deg)}100%{transform:none}}@keyframes cwhis{30%{transform:translate(-6px,-10px) rotate(-30deg)}}@media (prefers-reduced-motion:reduce){.coachf svg,.coachf svg *{animation:none!important}}
+
+#cam{position:fixed;inset:0;z-index:66;background:#000;display:flex;align-items:center;justify-content:center;touch-action:none;-webkit-user-select:none;user-select:none}#cam[hidden]{display:none}#cam .cbox{position:relative;width:min(100vw,calc(100dvh * 9 / 16));aspect-ratio:9/16;overflow:hidden;border-radius:16px;background:#111}#cam video{width:100%;height:100%;object-fit:cover;display:block}#cam video.mir{transform:scaleX(-1)}#cam .cbar{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 28px);display:flex;justify-content:space-around;align-items:center}#cam .cshot{width:80px;height:80px;border-radius:50%;border:6px solid #fff;background:rgba(255,255,255,.22);padding:0;transition:transform .12s}#cam .cshot:active{transform:scale(.88)}#cam .cgal,#cam .cflip,#cam .cx{width:50px;height:50px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;font-size:22px;padding:0;display:grid;place-items:center}#cam .cx{position:absolute;top:calc(env(safe-area-inset-top) + 14px);left:14px;font-size:20px}#cam .cflash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none}#cam .cflash.on{animation:cflash .35s ease-out}@keyframes cflash{0%{opacity:.9}100%{opacity:0}}
 </style>
 </head>
 <body>
@@ -979,7 +981,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=105; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=106; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2767,6 +2769,24 @@ async function postImg(file){
     return out}finally{URL.revokeObjectURL(url)}
 }
 /* story : image recadrée en 9:16 portrait ; une photo large est posée sur un fond flouté */
+/* appareil photo intégré pour les stories : 9:16, la photo part directement à l'édition */
+const CAM={s:null,f:'environment',busy:0};
+function camEl(){let el=$('#cam');if(el)return el;el=document.createElement('div');el.id='cam';el.hidden=true;el.setAttribute('role','dialog');el.setAttribute('aria-label','Appareil photo');
+  el.innerHTML=`<div class="cbox"><video playsinline muted autoplay></video><div class="cflash"></div></div><button class="cx" data-a="camX" aria-label="Fermer">✕</button><div class="cbar"><button class="cgal" data-a="camGal" aria-label="Choisir dans mes photos">🖼️</button><button class="cshot" data-a="camShot" aria-label="Prendre la photo"></button><button class="cflip" data-a="camFlip" aria-label="Changer de caméra">🔄</button></div>`;document.body.appendChild(el);return el}
+function camGal(){const i=$('#storyIn');i.value='';i.click()}
+async function camOpen(){if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camGal();return}const el=camEl();el.hidden=false;document.documentElement.classList.add('cvopen');
+  try{await camStart()}catch(e){console.warn(e);camClose(1);toast('Caméra pas autorisée : choisis une photo');camGal()}}
+async function camStart(){camStop();const v=$('#cam video'),s=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:CAM.f,width:{ideal:1920},height:{ideal:1080}}});
+  if($('#cam').hidden){s.getTracks().forEach(t=>t.stop());return}CAM.s=s;v.srcObject=s;v.classList.toggle('mir',CAM.f==='user');try{await v.play()}catch(e){}}
+function camStop(){if(CAM.s){CAM.s.getTracks().forEach(t=>t.stop());CAM.s=null}const v=$('#cam video');if(v)v.srcObject=null}
+function camClose(keep){camStop();const el=$('#cam');if(el)el.hidden=true;if(!SV.on)document.documentElement.classList.remove('cvopen');else if(!keep&&!SV.edit)storyPause(0)}
+async function camShot(){const v=$('#cam video');if(CAM.busy||!v||!v.videoWidth)return;CAM.busy=1;
+  try{const vw=v.videoWidth,vh=v.videoHeight,r=9/16;let sw=vw,sh=vw/r;if(sh>vh){sh=vh;sw=vh*r}const W=Math.min(1080,Math.round(sw)),H=Math.round(W/r),c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');
+    if(CAM.f==='user'){x.translate(W,0);x.scale(-1,1)}x.drawImage(v,(vw-sw)/2,(vh-sh)/2,sw,sh,0,0,W,H);
+    const f=$('#cam .cflash');f.classList.remove('on');void f.offsetWidth;f.classList.add('on');
+    const b=await new Promise(res=>c.toBlob(res,'image/jpeg',.9));camClose(1);storyEdit(await storyImg(b))}
+  catch(e){console.warn(e);toast('Photo ratée, réessaie')}CAM.busy=0}
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&CAM.s)camClose()});
 async function storyImg(file){
   const url=URL.createObjectURL(file);
   try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=url});
@@ -3615,7 +3635,11 @@ const A={
   setFrame:el=>{P.frame=el.dataset.f;saveP();render()},
   setTitle:el=>{P.title=el.dataset.t;saveP();render();toast('Titre affiché : '+el.dataset.t)},
   seeUser:el=>{if(SV.on){if(!el.dataset.u)return;storyClose()}seeUser(el.dataset.u,el.dataset.p)},
-  storyAdd:()=>{if(!(FB&&FB.social&&S.user)){toast('Connecte-toi pour publier une story');return}storyPause(1);const i=$('#storyIn');i.value='';i.click()},
+  storyAdd:()=>{if(!(FB&&FB.social&&S.user)){toast('Connecte-toi pour publier une story');return}storyPause(1);camOpen()},
+  camShot:()=>camShot(),
+  camX:()=>camClose(),
+  camGal:()=>{camClose(1);camGal()},
+  camFlip:()=>{CAM.f=CAM.f==='user'?'environment':'user';camStart().catch(()=>toast('Pas d\'autre caméra'))},
   storyView:el=>storyOpen(el.dataset.k),
   storyX:()=>storyClose(),
   stTxt:()=>stxType(-1),
