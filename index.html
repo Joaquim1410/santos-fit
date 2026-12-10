@@ -568,8 +568,15 @@ function skyline(y0,w,col,seed){
   while(x<w){const bw=18+r()*40,bh=30+r()*110;out+=`<rect x="${x.toFixed(1)}" y="${(y0-bh).toFixed(1)}" width="${bw.toFixed(1)}" height="${bh+400}" fill="${col}"/>`;if(r()>.7)out+=`<rect x="${(x+bw/2-1).toFixed(1)}" y="${(y0-bh-26).toFixed(1)}" width="2" height="26" fill="${col}"/>`;x+=bw+2}
   return out;
 }
+const LOGO_K='santosfit-logo';
+function logoName(){try{const v=JSON.parse(localStorage.getItem(LOGO_K)||'null');if(v&&v.a)return v}catch(e){}return{a:'SANTOS',b:'FIT'}}
+function logoOf(p){const w=String((p&&p.name)||'').trim().split(/\s+/).filter(Boolean);if(!w.length)return{a:'SANTOS',b:'FIT'};
+  return{a:w[0].slice(0,16).toUpperCase(),b:(w.slice(1).join(' ').slice(0,24)||'Santos Fit').toUpperCase()}}
+function logoPaint(){try{$('#bootLogo')&&($('#bootLogo').innerHTML=logo('bl'));$('#whoLogo').innerHTML=logo('wl');$('#loginLogo').innerHTML=logo('ll')}catch(e){}}
+function logoSync(p){const v=logoOf(p),j=JSON.stringify(v);let o='';try{o=localStorage.getItem(LOGO_K)||''}catch(e){}if(o===j)return;try{localStorage.setItem(LOGO_K,j)}catch(e){}logoPaint()}
 function logo(id){
-  return `<svg viewBox="0 0 320 340" role="img" aria-label="Logo Joaquim Santos-Brousset"><defs>
+  const L=logoName(),fa=Math.min(64,Math.round(290/(Math.max(L.a.length,1)*.56))),fb=Math.min(21,Math.round(232/(Math.max(L.b.length,1)*.62)));
+  return `<svg viewBox="0 0 320 340" role="img" aria-label="Logo Santos Fit"><defs>
 <linearGradient id="${id}s" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe76a"/><stop offset=".55" stop-color="#ff7a2f"/><stop offset="1" stop-color="#ff2d78"/></linearGradient>
 <linearGradient id="${id}k" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b0b33"/><stop offset=".6" stop-color="#6a1b5e"/><stop offset="1" stop-color="#e0503a"/></linearGradient>
 <linearGradient id="${id}g" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ffd23f"/><stop offset="1" stop-color="#ff2d78"/></linearGradient>
@@ -583,9 +590,9 @@ ${palm(48,262,.78,'#0a0a10')}${palm(268,270,.68,'#0a0a10')}
 <g transform="translate(160 214)"><rect x="-70" y="-5" width="140" height="10" rx="3" fill="#e9e9ef"/><rect x="-70" y="-5" width="140" height="3" fill="#fff"/>
 <rect x="-62" y="-26" width="15" height="52" rx="4" fill="#111"/><rect x="-80" y="-19" width="14" height="38" rx="4" fill="#111"/><rect x="47" y="-26" width="15" height="52" rx="4" fill="#111"/><rect x="66" y="-19" width="14" height="38" rx="4" fill="#111"/>
 <rect x="-62" y="-26" width="15" height="4" rx="2" fill="#ff7a2f"/><rect x="47" y="-26" width="15" height="4" rx="2" fill="#ff7a2f"/></g></g>
-<text x="160" y="290" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="64" fill="#fff" stroke="#000" stroke-width="12" stroke-linejoin="round" paint-order="stroke" letter-spacing="1">JOAQUIM</text>
+<text x="160" y="290" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fa}" fill="#fff" stroke="#000" stroke-width="${Math.max(6,Math.round(fa*.19))}" stroke-linejoin="round" paint-order="stroke" letter-spacing="1">${esc(L.a)}</text>
 <g transform="translate(160 318)"><rect x="-128" y="-17" width="256" height="32" rx="4" fill="url(#${id}g)" stroke="#000" stroke-width="4"/>
-<text x="0" y="9" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="21" fill="#120612" letter-spacing="1">SANTOS-BROUSSET</text></g></svg>`;
+<text x="0" y="9" text-anchor="middle" font-family="Anton,Impact,sans-serif" font-size="${fb}" fill="#120612" letter-spacing="1">${esc(L.b)}</text></g></svg>`;
 }
 function bootScene(){
   return `<defs><linearGradient id="bk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#140826"/><stop offset=".45" stop-color="#4b1456"/><stop offset=".75" stop-color="#c2332f"/><stop offset="1" stop-color="#ff8a3d"/></linearGradient>
@@ -599,7 +606,7 @@ ${palm(70,1000,1.9,'#07030b')}${palm(720,1010,1.6,'#07030b')}${palm(640,1000,1.0
 $('#bootScene').innerHTML=bootScene();
 $('#bootLogo').innerHTML=logo('bl');
 $('#whoLogo').innerHTML=logo('wl');$('#loginLogo').innerHTML=logo('ll');
-try{document.fonts&&document.fonts.load('400 64px Anton').then(()=>{const r=()=>{$('#bootLogo')&&($('#bootLogo').innerHTML=logo('bl'));$('#whoLogo').innerHTML=logo('wl');$('#loginLogo').innerHTML=logo('ll')};r()}).catch(()=>{})}catch(e){}
+try{document.fonts&&document.fonts.load('400 64px Anton').then(()=>{logoPaint()}).catch(()=>{})}catch(e){}
 const TIPS=["Note chaque série : l'appli calcule ta progression et tes records.","Prise de masse propre : +300 kcal par jour suffisent pour garder les abdos.","Vise 2 g de protéines par kilo de poids de corps.","Ajoute 2,5 kg dès que tu fais le haut de la fourchette de reps sur toutes les séries.","Le sommeil, c'est là que le muscle se construit : 7 à 9 h.","Machine prise ? Onglet Salle, « Remplacer » : tu as un remplaçant en 2 secondes.","Raconte ta séance au Coach : il note tes charges tout seul.","Chaque séance, record et pesée te rapporte du respect."];
 {const F=[['🏋️','Le coach soulève toute l\'appli…'],['🍗','Recharge en protéines…'],['💪','Gonflage des biceps en cours…'],['🌴','Retour à Los Santos…'],['🚓','Les flics de Los Santos vérifient tes perfs…'],['🥚','Cuisson de 6 œufs durs…'],['🦍','Un gorille a pris la presse, on attend…'],['🥤','Shake de whey dans le mixeur…'],['🦵','On ne saute pas le leg day…'],['🛌','Réveil après 8 h de sommeil…']],f=F[Math.floor(Math.random()*F.length)];document.getElementById('bootFun').innerHTML='<span class="w"><span class="em">'+f[0]+'</span>'+f[1]+'</span>'}
 let tipI=0;const tipIv=setInterval(()=>{tipI=(tipI+1)%TIPS.length;$('#tipTxt').textContent=TIPS[tipI]},1800);
@@ -838,7 +845,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=77; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=78; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1176,7 +1183,7 @@ const spark=vals=>{if(vals.length<2)return'';const mn=Math.min(...vals),mx=Math.
 
 /* ---------- render: header & tabs ---------- */
 const TITLES={log:'Mes charges',gym:'Ma salle',prog:'Progression',food:'Nutrition',coach:'Coach',social:'Le Crew de Los Santos',me:'Mon profil'};
-function render(){try{if(P&&ui.convs)dmBadge()}catch(e){}try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
+function render(){try{if(P&&ui.convs)dmBadge()}catch(e){}try{if(P)logoSync(P)}catch(e){}try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
   if(!P)return;
   $('#htitle').textContent=TITLES[ui.tab];
   $('#hsub').textContent=new Date().toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long'});
@@ -3052,7 +3059,7 @@ const A={
   eLogin:()=>{if(!FB)return;FB.signInEmail($('#lgE').value.trim(),$('#lgP').value).then(r=>afterLogin(r.user)).catch(lgErr)},
   eSignup:()=>{if(!FB)return;FB.signUpEmail($('#lgE').value.trim(),$('#lgP').value).then(r=>afterLogin(r.user)).catch(lgErr)},
   pwReset:()=>{const e=$('#lgE').value.trim();if(!FB)return;if(!e){lgErr({code:'auth/invalid-email'});return}FB.resetPw(e).then(()=>{$('#lgErr').style.color='var(--cash)';$('#lgErr').textContent='E-mail de réinitialisation envoyé à '+e+'.'}).catch(lgErr)},
-  logout:()=>{if(FB)FB.signOut().then(()=>{try{localStorage.removeItem('santosfit-last')}catch(e){}location.reload()})},
+  logout:()=>{if(FB)FB.signOut().then(()=>{try{localStorage.removeItem('santosfit-last');localStorage.removeItem(LOGO_K)}catch(e){}location.reload()})},
   exportData:()=>{try{const b=new Blob([JSON.stringify(S.docs)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='santos-fit-'+dk()+'.json';document.body.appendChild(a);a.click();a.remove();toast('Sauvegarde téléchargée')}catch(e){toast('Téléchargement impossible ici')}},
   importData:()=>{const i=$('#impIn');i.value='';i.click()},
   quickAll:()=>quickSheet(),
