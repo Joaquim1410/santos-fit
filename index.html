@@ -1060,7 +1060,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=114; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=115; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1361,7 +1361,7 @@ function musicSheet(first){const M=P.music||{},cur=MUSIC[M.s],sp=M.s==='spotify'
    <div class="mlbl">Changer d'appli</div>${mTiles(M.s,'musSet','sm')}${con?'<button class="btn wide ghost" data-a="spoOut" style="margin-top:12px">Déconnecter mon compte Spotify</button>':''}`)}
 let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2400)}
 function gta(a,b){const g=$('#gta');$('#gtaA').textContent=a;$('#gtaB').textContent=b||'';g.classList.remove('on');void g.offsetWidth;g.classList.add('on');try{navigator.vibrate&&navigator.vibrate([60,40,120])}catch(e){}}
-function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;drawCharts();mvStart()}
+function sheet(html){$('#sheetIn').innerHTML=html;$('#sheet').hidden=false;drawCharts();mvStart();setTimeout(()=>{try{kbSync()}catch(e){}},80)}
 function pvOpen(html){let v=$('#pv');if(!v){v=document.createElement('div');v.id='pv';v.hidden=true;document.body.appendChild(v);pvGest(v)}v.innerHTML=`<div class="pvi">${html}</div>`;v.style.background='';v.hidden=false;requestAnimationFrame(()=>requestAnimationFrame(()=>v.classList.add('on')))}
 function pvClose(){const v=$('#pv');if(!v||v.hidden)return;v.classList.remove('on');setTimeout(()=>{v.hidden=true;v.innerHTML=''},210)}
 function pvGest(v){let y0=null,dy=0;const I=()=>v.querySelector('.pvi');
@@ -1377,7 +1377,7 @@ function pvGest(v){let y0=null,dy=0;const I=()=>v.querySelector('.pvi');
     if(dy>120||(v>.5&&dy>40)){p.style.transform='translate(-50%,105%)';if(s){s.style.transition='opacity .24s';s.style.opacity='0'}setTimeout(()=>{closeSheet();p.style.transform='';p.style.transition='';p.style.animation='';if(s){s.style.opacity='';s.style.transition=''}},230)}
     else{p.style.transform='';if(s)s.style.opacity='';setTimeout(()=>{p.style.transition='';p.style.animation=''},260)}};
   addEventListener('touchend',end);addEventListener('touchcancel',end)})();
-function closeSheet(){if(crop)cropEnd();$('#sheet').hidden=true;$('#sheetIn').innerHTML='';sheetCtx=null}
+function closeSheet(){if(crop)cropEnd();$('#sheet').hidden=true;$('#sheetIn').innerHTML='';sheetCtx=null;setTimeout(()=>{try{kbSync()}catch(e){}},80)}
 let sheetCtx=null;
 const head=(t,sub)=>`<div class="sh"><div><h3>${t}</h3>${sub?`<div class="mute" style="font-size:14px;margin-top:3px">${sub}</div>`:''}</div><button class="x" data-a="close" aria-label="Fermer">✕</button></div>`;
 
@@ -1487,7 +1487,7 @@ async function pushImport(){if(!P||!P.push||!P.push.on||!S.user||!FB||!FB.push)r
 const COACH_IN=(()=>{try{const u=new URL(location.href);if(!u.searchParams.has('coach'))return 0;u.searchParams.delete('coach');history.replaceState(null,'',u.pathname+u.search+u.hash);return 1}catch(e){return 0}})();
 function coachInbox(){if(!P)return;pushImport().finally(()=>{ui.tab='social';ui.sseg='dm';closeSheet();render();cdmOpen()})}
 try{navigator.serviceWorker&&navigator.serviceWorker.addEventListener('message',e=>{if(e.data&&e.data.coach)coachInbox()})}catch(e){}
-function render(){try{if(P)dmBadge()}catch(e){}try{nagTrack()}catch(e){}try{if(P)logoSync(P)}catch(e){}try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
+function render(){setTimeout(()=>{try{kbSync()}catch(e){}},80);try{if(P)dmBadge()}catch(e){}try{nagTrack()}catch(e){}try{if(P)logoSync(P)}catch(e){}try{const T=dk();if(ui.today!==T){if(ui.fdate===ui.today)ui.fdate=T;ui.today=T}}catch(e){}try{const b=$('#restMus'),k=(P&&P.music||{}).s,x=MUSIC[k];if(b){b.setAttribute('style',mVars(x));b.innerHTML=x?mGl(k):'♫'}}catch(e){}
   if(!P)return;
   if(ui.tab==='gym'){ui.tab='log';ui.lseg=ui.gseg==='lib'||ui.gseg==='alt'?'lib':'plan'}
   if(ui.tab==='prog'&&ui.pseg==='rank'){ui.tab='social';ui.sseg='rank'}
@@ -1837,14 +1837,14 @@ const MV3={
  'cable-cross':m3('Écartés poulie',{cam:60,p:['cab2','gripV'],cab:[-12,188,72],K:[{H:[0,78],p:15,f:[14,4,12],f2:[-16,4,11],a:[95,28,.93],e:[-1,.1,-.1]},{a:[-16,-42,.92],e:[-.1,-.2,1]}]}),
  'dips':m3('Dips',{p:['dipbar'],K:[{H:[-6,76],p:24,g:[10,85,3],aw:[4,100,24],e:[-1,-.2,.25]},{H:[-8,101],p:8}]}),
  'pushups':m3('Pompes',{K:[{H:[-3,15],p:84.6,g:[0,0,3],aw:[44,2,24],e:[-1,-.5,.6]},{H:[-8.2,36.5],p:68}]}),
- 'lat-pulldown':m3('Tirage vertical',{p:['seat','thighPad','cabTop','wbar'],K:[M3SEAT({p:-12,f:[40,4,13],aw:[-4,152,34],e:[-.5,-1,.6]}),{aw:[6,106,32]}]}),
- 'close-pulldown':m3('Tirage vertical serré',{p:['seat','thighPad','cabTop','vgrip'],K:[M3SEAT({p:-12,f:[40,4,13],aw:[-6,152,6],e:[-.6,-1,.3]}),{aw:[8,104,7]}]}),
+ 'lat-pulldown':m3('Tirage vertical',{cam:240,p:['seat','thighPad','cabTop','wbar'],K:[M3SEAT({p:-12,f:[40,4,13],aw:[-4,152,34],e:[-.5,-1,.6]}),{aw:[6,106,32]}]}),
+ 'close-pulldown':m3('Tirage vertical serré',{cam:215,p:['seat','thighPad','cabTop','vgrip'],K:[M3SEAT({p:-12,f:[40,4,13],aw:[-6,152,6],e:[-.6,-1,.3]}),{aw:[8,104,7]}]}),
  'seated-row':m3('Tirage horizontal',{p:['lowseat','footplate','cab','vgrip'],cab:[112,40,0],K:[{H:[0,32],p:20,f:[66,16,12],aw:[62,64,8],e:[-1,-.4,.3]},{p:-10,aw:[12,60,9]}]}),
  'machine-row':m3('Rowing machine',{p:['seat','chestPad','lever','gripV'],piv:[44,160,26],K:[M3SEAT({p:4,aw:[50,96,18],e:[-1,-.3,.3]}),{aw:[10,94,26]}]}),
  'tbar-row':m3('Rowing T-bar',{p:['lmine','vgrip'],K:[{H:[0,72],p:55,f:[6,4,13],aw:[44,50,7],e:[-1,-.5,.3]},{aw:[30,82,8]}]}),
  'db-row':m3('Rowing haltère',{p:['bench','db1'],bench:[-50,66,44],K:[{H:[0,79],p:78,f:[2,4,22],f2:[-36,50,10],kp2:[0,-1,0],fd2:[-1,0,0],ft2:30,aw:[52,40,22],aw2:[54,45,20],e:[-1,-.3,.3],e2:[-1,0,.3]},{aw:[20,80,20]}]}),
- 'pullups':m3('Tractions',{p:['pullbar'],K:[{H:[-2,95],p:0,g:[8,30,3],aw:[2,200,30],e:[-.2,-1,.7]},{H:[-5,138],p:-8}]}),
- 'chinups':m3('Tractions supination',{p:['pullbar'],K:[{H:[-2,95],p:0,g:[8,30,3],aw:[2,200,15],e:[.5,-1,.2]},{H:[-3,138],p:-4}]}),
+ 'pullups':m3('Tractions',{cam:240,p:['pullbar'],K:[{H:[-2,95],p:0,g:[8,30,3],aw:[2,200,30],e:[-.2,-1,.7]},{H:[-5,138],p:-8}]}),
+ 'chinups':m3('Tractions supination',{cam:240,p:['pullbar'],K:[{H:[-2,95],p:0,g:[8,30,3],aw:[2,200,15],e:[.5,-1,.2]},{H:[-3,138],p:-4}]}),
  'pullover-cable':m3('Pull-over poulie',{p:['cab','wbar'],cab:[100,196,0],wbl:24,K:[{H:[0,78],p:35,f:[2,4,12],a:[-4,62,.95],e:[-.4,0,1]},{a:[-4,-72,.95]}]}),
  'back-ext':m3('Extensions lombaires',{p:['hyper'],K:[{H:[0,64],p:130,f:[-52,10,10],ah:[12,-12,-8],e:[0,-1,.4],kp:[0,-1,0]},{p:42}]}),
  'shoulder-press':m3('Shoulder press',{cam:55,p:['seat','back','lever','gripH'],piv:[-34,118,30],K:[M3SEAT({p:-10,ah:[4,6,20],e:[0,-.6,1]}),{ah:[2,52,8]}]}),
@@ -1981,7 +1981,7 @@ function m3Body(S,J,col){const {u,f}=J,tor=J.r;
   S.cap(at(.96),V3.a(J.C,V3.k(u,-6)),4.6,W,ol);S.ell(J.C,tor,u,f,8.8,10.5,9.6,W,ol);S.ell(V3.a(V3.a(J.C,V3.k(f,9.2)),V3.k(u,-1.5)),tor,u,f,1.6,2.6,2,W,.5);
   const T={A:J.H,B:J.S,a:u,f,r:tor,len:52};
   [1,-1].forEach(sg=>{const t2=Object.assign({},T,{r:V3.k(tor,sg)});
-    mus(t2,.8,8.6,7.6,7.6,6.6,3.3,'pec');mus(t2,.45,4,11,3.2,9.5,4.4,'obl');mus(t2,.6,-4.6,10.4,5,13,4.2,'lat');mus(t2,.96,-4,6.2,7,4.6,4,'trap');mus(t2,.8,-8.4,4.2,3.6,6,2.4,'mid');mus(t2,.22,-7.8,4,3,8,2.6,'low');
+    mus(t2,.8,8.6,7.6,7.6,6.6,3.3,'pec');mus(t2,.45,4,11,3.2,9.5,4.4,'obl');mus(t2,.64,-5.6,9.2,4.6,10.5,4,'lat');mus(t2,.96,-4,6.2,7,4.6,4,'trap');mus(t2,.8,-8.4,4.2,3.6,6,2.4,'mid');mus(t2,.22,-7.8,4,3,8,2.6,'low');
     mus(t2,-.07,-6.6,6.2,7,8.4,4.6,'glute');mus(t2,.1,-1.5,11.2,3.6,4.6,3.6,'gmed');
     [.52,.63].forEach(t=>mus(t2,t,8.4,3.2,3,2.8,1.8,'absU'));[.3,.41].forEach(t=>mus(t2,t,8,3.2,3,2.8,1.8,'absL'))});
   /* membres */
@@ -1992,7 +1992,8 @@ function m3Body(S,J,col){const {u,f}=J,tor=J.r;
     const fd=V3.s(l.toe,l.an),fl=V3.l(fd)||1,fy=V3.n(fd),fz=ortho(u,fy,[0,1,0]);S.ell(V3.a(l.an,V3.k(fy,fl*.55)),V3.x(fy,fz),fy,fz,3.6,7,2.6,W,ol);
     /* muscles des bras */
     mus(ua,.12,3.4,1.2,4.6,7,3.4,'deltA');mus(ua,.12,0,3.6,4.2,7.6,3.8,'deltL');mus(ua,.12,-3.4,1.2,4.6,7,3.4,'deltP');
-    mus(ua,.56,2.8,0,3.1,8.4,2.8,'bic');mus(ua,.5,-2.9,0,3.6,10,3,'tri');
+    const flx=V3.s(fa.a,V3.k(ua.a,V3.d(fa.a,ua.a))),kf=Math.min(1,V3.l(flx)/.5),bf=V3.n(V3.a(V3.k(ua.f,1-kf),V3.k(V3.n(flx),kf))),uf=V3.l(bf)>.1?bf:ua.f;let ur=V3.n(V3.x(ua.a,uf));if(V3.d(ur,ua.r)<0)ur=V3.k(ur,-1);const ub=Object.assign({},ua,{f:uf,r:ur});
+    mus(ub,.56,2.8,0,3.1,8.4,2.8,'bic');mus(ub,.5,-2.9,0,3.6,10,3,'tri');
     mus(fa,.3,1.9,0,2.8,7.5,2.4,'fore');mus(fa,.3,-1.9,0,2.8,7.5,2.4,'fore');
     /* jambes */
     mus(th,.5,3.9,0,4.8,14,3.8,'quad');mus(th,.5,1,3.6,3,12,3,'quad');mus(th,.5,-3.9,0,4.6,14,3.6,'ham');mus(th,.36,0,-4.2,3,11,3,'add');
@@ -3024,9 +3025,12 @@ function convClose(fromPop){const c=$('#conv');if(!c||!c.classList.contains('on'
   document.documentElement.classList.remove('cvopen');ui.dmCur=null;ui.cvK=null;if(dmUnsub2){try{dmUnsub2()}catch(e){}dmUnsub2=null}const a=document.activeElement;if(a&&a.blur)a.blur();
   setTimeout(()=>{if(!c.classList.contains('on')){c.hidden=true;c.innerHTML=''}},420);if(!fromPop&&history.state&&history.state.cv)history.back();if(ui.tab==='social')render()}
 addEventListener('popstate',()=>{const c=$('#conv');if(c&&c.classList.contains('on'))convClose(true)});
-function vvBar(){const vv=window.visualViewport;if(!vv)return;const r=document.documentElement;r.classList.add('vvb');r.style.setProperty('--vvb',Math.round(vv.offsetTop+vv.height)+'px')}
-if(window.visualViewport){vvBar();visualViewport.addEventListener('resize',vvBar);visualViewport.addEventListener('scroll',vvBar);addEventListener('resize',vvBar);addEventListener('orientationchange',()=>setTimeout(vvBar,300))}
 const isField=t=>t&&t.matches&&t.matches('input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=file]),textarea,select');
+/* l'iPhone ne prévient pas toujours quand le clavier se ferme (champ retiré de l'écran pendant la saisie) :
+   la barre du bas ne doit jamais rester cachée si aucun champ n'est actif */
+function kbSync(){if(!isField(document.activeElement))document.documentElement.classList.remove('kb')}
+function vvBar(){kbSync();const vv=window.visualViewport;if(!vv)return;const r=document.documentElement;r.classList.add('vvb');r.style.setProperty('--vvb',Math.round(vv.offsetTop+vv.height)+'px')}
+if(window.visualViewport){vvBar();visualViewport.addEventListener('resize',vvBar);visualViewport.addEventListener('scroll',vvBar);addEventListener('resize',vvBar);addEventListener('orientationchange',()=>setTimeout(vvBar,300))}
 addEventListener('focusin',e=>{if(isField(e.target))document.documentElement.classList.add('kb')});
 addEventListener('focusout',()=>setTimeout(()=>{if(isField(document.activeElement))return;document.documentElement.classList.remove('kb');vvBar();
   setTimeout(()=>{const y=scrollY;scrollTo(scrollX,y+1);scrollTo(scrollX,y);vvBar()},250)},60));
