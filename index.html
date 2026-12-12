@@ -1154,7 +1154,7 @@ function tplSheet(){const rec=goalTpl(P.goal||'maintien',P.age).filter(id=>TPLB[
 function applyTpl(id){const old={};P.sessions.forEach(ss=>ss.ex.forEach(e=>{if(e.lib&&e.w)old[e.lib]=e.w}));
   const x=id==='empty'?{sessions:[],week:[null,null,null,null,null,null,null]}:TPLB[id]?TPLB[id].b():null;if(!x)return;
   x.sessions.forEach(ss=>ss.ex.forEach(e=>{const l=e.lib&&hist(e.lib);const last=l&&l.length?l[l.length-1].best:0;if(!e.w)e.w=last||old[e.lib]||0}));
-  P.sessions=x.sessions;P.week=x.week;saveP();closeSheet();ui.tab='gym';ui.gseg='plan';render();toast(id==='empty'?'Programme vidé : crée tes séances':'Programme « '+TPLB[id].n+' » en place')}
+  lockPast();P.sessions=x.sessions;P.week=x.week;saveP();closeSheet();ui.tab='gym';ui.gseg='plan';render();toast(id==='empty'?'Programme vidé : crée tes séances':'Programme « '+TPLB[id].n+' » en place')}
 
 /* ---------- storage: per-viewer db, else this browser ---------- */
 const S={mode:'local',docs:{},col:null};
@@ -1177,7 +1177,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=159; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=160; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -1374,7 +1374,13 @@ function stepsSheet(ask){const D=ui.tab==='food'?ui.fdate:dk(),d=getDay(D),u=loc
   ${ok?`<details class="hhelp" style="margin-top:14px"><summary>Réinstaller le raccourci Santé</summary>${steps}</details>`:`<div class="card" style="margin-top:14px"><h2>Relier l'app Santé (une fois)</h2>${steps}</div>`}`))}
 
 const sessById=id=>P.sessions.find(s=>s.id===id);
-const todayS=(D=dk())=>{const d=S.docs[dayKey(D)];return d&&d.sess!==undefined?(d.sess||null):P.week[dow(pd(D))]};
+/* séance d'un jour : celle choisie ce jour-là, sinon celle du planning. Un jour déjà fait garde la séance qui correspond aux exercices notés. */
+const todayS=(D=dk())=>{const d=S.docs[dayKey(D)];if(d&&d.sess!==undefined)return d.sess||null;const w=P.week[dow(pd(D))];
+  if(d&&D<=dk()&&d.lifts){const ks=Object.keys(d.lifts).filter(k=>d.lifts[k]&&d.lifts[k].s&&d.lifts[k].s.length);
+    if(ks.length){const sc=s=>s?s.ex.filter(e=>ks.includes(exKey(e))).length:0;let b=null,bs=sc(sessById(w));(P.sessions||[]).forEach(s=>{const v=sc(s);if(v>bs){bs=v;b=s.id}});if(b)return b}}
+  return w};
+/* avant de changer le planning : les jours déjà faits retiennent leur séance */
+function lockPast(){const T=dk();days().forEach(d=>{if(d.date<=T&&d.sess===undefined&&Object.values(d.lifts||{}).some(l=>l&&l.s&&l.s.length)){d.sess=todayS(d.date)||null;saveDay(d)}})}
 const addD=(D,n)=>{const x=pd(D);x.setDate(x.getDate()+n);return dk(x)};
 const LD=()=>{const t=dk(),m=addD(t,1),v=ui.lday||t;return v>m?m:v<addD(t,-30)?addD(t,-30):v};
 const dayLbl=D=>{const t=dk(),n=Math.round((pd(D)-pd(t))/864e5);return n===0?"Aujourd'hui":n===-1?'Hier':n===-2?'Avant-hier':n===1?'Demain':pd(D).toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'short'}).replace(/^./,c=>c.toUpperCase())};
@@ -3850,7 +3856,7 @@ function chatTools(){return[
     execute:i=>{const q=norm(i.seance||'');const s=/repos/.test(q)?null:P.sessions.find(x=>norm(x.code)===q||norm(x.name).includes(q)||q.includes(norm(x.name)));if(!s&&!/repos/.test(q))throw new Error('Séance introuvable. Choix : '+P.sessions.map(x=>x.code+' '+x.name).join(', '));const d=getDay(dk());d.sess=s?s.id:'';saveDay(d);if(s)ui.sess=s.id;return{seance_du_jour:s?s.name:'repos'}}},
   {name:'create_session',description:"Crée une nouvelle séance dans le programme de l'utilisateur, avec ses exercices et éventuellement ses jours (Lun…Dim). Utilise-la quand il veut créer sa séance ou son programme.",inputSchema:{type:'object',properties:{nom:{type:'string'},exercices:{type:'array',items:{type:'string'}},jours:{type:'array',items:{type:'string'},description:'ex. ["lundi","jeudi"]'}},required:['nom','exercices']},
     execute:i=>{const id='s'+rid(),name=String(i.nom||'Séance').slice(0,40);P.sessions.push({id,code:'S'+(P.sessions.length+1),name,ex:[]});saveP();const r=editSessOps(name,[],(i.exercices||[]).slice(0,10),'ajouter');
-      const js=(i.jours||[]).map(j=>DAYS.findIndex(d=>norm(d).slice(0,3)===norm(String(j)).slice(0,3))).filter(x=>x>=0);js.forEach(x=>P.week[x]=id);saveP();ui.sess=id;return{seance_creee:name,exercices:r.ajoutes,jours:js.map(x=>DAYS[x])}}},
+      const js=(i.jours||[]).map(j=>DAYS.findIndex(d=>norm(d).slice(0,3)===norm(String(j)).slice(0,3))).filter(x=>x>=0);lockPast();js.forEach(x=>P.week[x]=id);saveP();ui.sess=id;return{seance_creee:name,exercices:r.ajoutes,jours:js.map(x=>DAYS[x])}}},
   {name:'finish_session',description:"Clôture la séance du jour quand l'utilisateur dit qu'il a fini sa séance. Appelle-la après avoir enregistré ses séries.",inputSchema:{type:'object',properties:{}},
     execute:()=>{const r=finishDay();if(!r)throw new Error("Aucune série enregistrée aujourd'hui");return{exercices_faits:r.done,prevus:r.tot,series:r.sets,tonnage_kg:Math.round(r.ton),non_faits:r.miss}}},
   {name:'log_body',description:"Enregistre une pesée ou des mensurations quand l'utilisateur donne son poids, son tour de taille ou de bras.",inputSchema:{type:'object',properties:{poids:{type:'number'},tour_taille:{type:'number'},tour_bras:{type:'number'},date:{type:'string'}},required:['poids']},
@@ -4135,7 +4141,7 @@ const A={
   restAdd:()=>{RT.end+=15000;tickRest()},
   restStop:stopRest,
   day:el=>{const i=+el.dataset.i;sheet(head(DAYS[i],'Choisis la séance du jour')+P.sessions.map(s=>`<button class="pcard" style="margin-bottom:10px" data-a="setDay" data-i="${i}" data-s="${s.id}"><div class="pav" style="background:var(--sun);width:44px;height:44px;font-size:18px">${esc(s.code)}</div><div class="t">${esc(s.name)}</div></button>`).join('')+`<button class="pcard" data-a="setDay" data-i="${i}" data-s=""><div class="pav" style="background:#2a2a36;color:#fff;width:44px;height:44px;font-size:14px">Zz</div><div class="t">Repos</div></button>`)},
-  setDay:el=>{P.week[+el.dataset.i]=el.dataset.s||null;saveP();closeSheet();render()},
+  setDay:el=>{lockPast();P.week[+el.dataset.i]=el.dataset.s||null;saveP();closeSheet();render()},
   grp:el=>{ui.grp=el.dataset.g;render()},
   libInfo:el=>libInfo(el.dataset.id),
   libAdd:el=>libAdd(el.dataset.id),
@@ -4152,7 +4158,7 @@ const A={
   customEx:()=>{const s=readSessForm();s.ex.push({id:rid(),lib:null,name:'Exercice perso',sets:3,reps:'10-12',rest:90,w:0,note:''});saveP();editSess(s.id);toast('Renomme-le dans la note ou ci-dessous')},
   delSess:()=>{const id=sheetCtx.sess;if(P.sessions.length<=1){toast('Garde au moins une séance');return}
     sheet(head('Supprimer la séance ?','Tes charges déjà notées sont conservées.')+`<div class="grid2"><button class="btn" data-a="editSess" data-id="${id}">Annuler</button><button class="btn del" data-a="delSessOk" data-id="${id}">Supprimer</button></div>`)},
-  delSessOk:el=>{const id=el.dataset.id;P.sessions=P.sessions.filter(s=>s.id!==id);P.week=P.week.map(x=>x===id?null:x);saveP();closeSheet();render()},
+  delSessOk:el=>{const id=el.dataset.id;lockPast();P.sessions=P.sessions.filter(s=>s.id!==id);P.week=P.week.map(x=>x===id?null:x);saveP();closeSheet();render()},
   newSess:()=>{const id='s'+rid();P.sessions.push({id,code:'S'+(P.sessions.length+1),name:'Nouvelle séance',ex:[]});saveP();render();editSess(id)},
   bodyM:el=>{ui.bodyM=el.dataset.m;render()},
   addBody:()=>{const w=num($('#bW').value);if(w<25||w>300){toast('Poids invalide');return}const d=$('#bD').value||dk();
@@ -4382,7 +4388,7 @@ const A={
   pickAv:()=>{const i=$('#avIn');i.value='';i.click()},
   rmAv:()=>{delete P.photo;delete P.thumb;saveP();render()},
   chgToday:()=>{const D=LD(),i=dow(pd(D));sheet(head('Séance · '+dayLbl(D),DAYS[i]+' : choisis la séance faite ou prévue')+P.sessions.map(s=>`<button class="pcard" style="margin-bottom:10px" data-a="setToday" data-s="${s.id}"><div class="pav" style="background:var(--sun);width:44px;height:44px;font-size:18px">${esc(s.code)}</div><div class="t">${esc(s.name)}</div></button>`).join('')+`<button class="pcard" style="margin-bottom:10px" data-a="setToday" data-s=""><div class="pav" style="background:#2a2a36;color:#fff;width:44px;height:44px;font-size:14px">Zz</div><div class="t">Repos</div></button><label class="row" style="gap:10px;padding:8px 2px;font-size:15px"><input type="checkbox" id="chgAll" style="width:22px;height:22px;flex:none"> Garder ce choix tous les ${DAYS[i].toLowerCase()}s</label>`)},
-  setToday:el=>{const sid=el.dataset.s||'',D=LD(),d=getDay(D);d.sess=sid;saveDay(d);const all=$('#chgAll');if(all&&all.checked){P.week[dow(pd(D))]=sid||null;saveP()}if(sid)ui.sess=sid;closeSheet();render();const ss=sessById(sid);if(ss)gta('Nouvelle mission',ss.name+' · '+dayLbl(D).toLowerCase());else toast('Repos · '+dayLbl(D).toLowerCase())},
+  setToday:el=>{const sid=el.dataset.s||'',D=LD(),d=getDay(D);d.sess=sid;saveDay(d);const all=$('#chgAll');if(all&&all.checked){lockPast();P.week[dow(pd(D))]=sid||null;saveP()}if(sid)ui.sess=sid;closeSheet();render();const ss=sessById(sid);if(ss)gta('Nouvelle mission',ss.name+' · '+dayLbl(D).toLowerCase());else toast('Repos · '+dayLbl(D).toLowerCase())},
   gseg:el=>{ui.gseg=el.dataset.k;render()},
   tplSheet:()=>tplSheet(),
   useTpl:el=>{const id=el.dataset.id;if(P.sessions.length&&!confirm(id==='empty'?'Vider ton programme actuel ?':'Remplacer ton programme actuel par « '+TPLB[id].n+' » ? Ton historique de séances est gardé.'))return;applyTpl(id)},
