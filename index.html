@@ -1177,7 +1177,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=162; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=163; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2090,6 +2090,11 @@ function stopRest(){clearInterval(RT.iv);$('#rest').hidden=true;document.body.cl
 function beep(){try{if(!actx)return;const o=actx.createOscillator(),g=actx.createGain();o.frequency.value=880;g.gain.setValueAtTime(.2,actx.currentTime);g.gain.exponentialRampToValueAtTime(.001,actx.currentTime+.6);o.connect(g).connect(actx.destination);o.start();o.stop(actx.currentTime+.6)}catch(e){}}
 
 /* ---------- tab: salle ---------- */
+/* repos de tous les exercices d'un coup (hors cardio et circuits) */
+const REST_CH=[45,60,90,120,150,180];
+const restEx=sid=>(P.sessions||[]).filter(s=>!s.circ&&(!sid||s.id===sid)).flatMap(s=>s.ex.filter(e=>!isCardio(e)));
+function restChips(sid){const L=restEx(sid),one=L.length&&L.every(e=>+e.rest===+L[0].rest)?+L[0].rest:null;
+  return`<div class="chips" role="group" aria-label="Temps de repos" style="flex-wrap:wrap;overflow:visible">${REST_CH.map(v=>`<button class="chip${one===v?' on':''}" data-a="restAll" data-v="${v}"${sid?` data-s="${sid}"`:''}>${restTxt(v)}</button>`).join('')}</div>`}
 function planHtml(){
   const td=dow();
   const nTr=P.week.filter(Boolean).length;
@@ -2097,6 +2102,8 @@ function planHtml(){
 <div class="week">${P.week.map((sid,i)=>{const s=sessById(sid);return`<button class="wd ${i===td?'today':''} ${s?'tr':''}" data-a="day" data-i="${i}" aria-label="${DAYS[i]}"><div class="d">${DAYS[i].slice(0,3)}</div>${s?`<div class="s">${esc(s.code)}</div>`:'<div class="s r">Repos</div>'}</button>`}).join('')}</div>
 <p class="mute" style="font-size:13px;margin:8px 4px 0">Touche un jour pour changer sa séance.</p>
 ${reviewHtml()}
+<div class="sec">Temps de repos <small>tous les exercices</small></div>
+<div class="card" style="padding:12px 14px">${restChips()}<div class="mute" style="font-size:13px;margin-top:8px">${(()=>{const L=restEx(),one=L.length&&L.every(e=>+e.rest===+L[0].rest);return one?'Tous tes exercices ont '+restTxt(+L[0].rest)+' de repos.':'Chaque exercice a son propre repos. Touche une durée pour la mettre partout (hors cardio).'})()} Réglable aussi exercice par exercice dans « Modifier ».</div></div>
 <div class="sec">Mes séances <span><button class="lnk" data-a="sAll" style="margin-right:12px">${P.sessions.length&&P.sessions.every(x=>ui.sOpen&&ui.sOpen[x.id])?'Tout replier':'Tout déplier'}</button><button class="lnk" data-a="newSess">+ Nouvelle</button></span></div>
 ${P.sessions.map(s=>{const op=!!(ui.sOpen&&ui.sOpen[s.id]),I=sessInfo(s),jr=P.week.map((x,i)=>x===s.id?DAYS[i]:null).filter(Boolean).join(', ');
   return`<div class="card sfold${op?' open':''}" style="--ac:${I.F.c}"><div class="row sfh" data-a="sTog" data-id="${s.id}" role="button" aria-expanded="${op}"><div class="hud" style="font-size:24px;color:var(--ac);min-width:34px">${esc(s.code)}</div><div class="grow" style="min-width:0"><h2 style="margin:0;font-size:18px">${esc(s.name)}</h2><div class="mute" style="font-size:12.5px">${esc(jr||'Pas encore planifiée')} · ${s.ex.length} exo${s.ex.length>1?'s':''}${op?'':' · '+esc(I.zones.slice(0,3).join(', '))}</div></div>${op?`<button class="btn sm" data-a="editSess" data-id="${s.id}">Modifier</button>`:''}<span class="sch" aria-hidden="true">›</span></div>
@@ -2633,6 +2640,7 @@ function libAdd(id){const x=LB[id];
 function editSess(id){
   const s=sessById(id);if(!s)return;sheetCtx={sess:id};
   sheet(head('Modifier la séance')+`<div class="grid2" style="grid-template-columns:90px minmax(0,1fr)"><label class="f">Code<input id="sCode" value="${esc(s.code)}" maxlength="4"></label><label class="f">Nom<input id="sName" value="${esc(s.name)}"></label></div>
+  ${s.circ||!restEx(s.id).length?'':`<div class="f" style="margin-top:12px">Repos pour toute la séance</div>${restChips(s.id)}`}
   ${s.ex.map((e,i)=>`<div class="card" style="margin:12px 0 0;padding:12px"><div class="row">${exThS(e.lib,'edit')}<b class="grow">${i+1}. ${esc(exName(e))}</b><button class="x" data-a="mv" data-i="${i}" data-d="-1" aria-label="Monter">↑</button><button class="x" data-a="mv" data-i="${i}" data-d="1" aria-label="Descendre">↓</button><button class="x" data-a="rmEx" data-i="${i}" aria-label="Retirer" style="color:#ff6b6b">✕</button></div>
   <div class="grid2" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px"><label class="f">Séries<input data-f="sets" data-i="${i}" value="${esc(e.sets)}" inputmode="numeric"></label><label class="f">Reps<input data-f="reps" data-i="${i}" value="${esc(e.reps)}"></label><label class="f">Repos s<input data-f="rest" data-i="${i}" value="${esc(e.rest)}" inputmode="numeric"></label><label class="f">Kg<input data-f="w" data-i="${i}" value="${esc(e.w||'')}" inputmode="decimal"></label></div>
   <label class="f">Note<input data-f="note" data-i="${i}" value="${esc(e.note)}" placeholder="Réglage machine, sensation…"></label></div>`).join('')}
@@ -4155,6 +4163,9 @@ const A={
   libAddTo:el=>{const s=sessById(el.dataset.s),x=LB[el.dataset.id];const isAbs=x.g==='abdos';s.ex.push(E(x.id,3,isAbs?'12-15':'10-12',isAbs?60:90));saveP();
     if(sheetCtx&&sheetCtx.sess){editSess(sheetCtx.sess)}else{closeSheet();toast(x.n+' ajouté à '+s.name)}render()},
   editSess:el=>editSess(el.dataset.id),
+  restAll:el=>{const v=+el.dataset.v,sid=el.dataset.s;if(!(v>0))return;if(sid&&sheetCtx&&sheetCtx.sess===sid&&$('#sCode'))readSessForm();
+    const L=restEx(sid);L.forEach(e=>e.rest=v);saveP();toast(`Repos ${restTxt(v)} pour ${L.length} exercice${L.length>1?'s':''}`+(sid?'':' de toutes tes séances'));
+    if(sid&&sheetCtx&&sheetCtx.sess===sid){const y=$('#sheetIn').parentElement.scrollTop;editSess(sid);try{$('#sheetIn').parentElement.scrollTop=y}catch(_){}}render()},
   saveSess:()=>{if(readSessForm()){saveP();closeSheet();render();toast('Séance enregistrée')}},
   mv:el=>{const s=readSessForm(),i=+el.dataset.i,j=i+ +el.dataset.d;if(j<0||j>=s.ex.length)return;[s.ex[i],s.ex[j]]=[s.ex[j],s.ex[i]];saveP();editSess(s.id)},
   rmEx:el=>{const s=readSessForm();s.ex.splice(+el.dataset.i,1);saveP();editSess(s.id)},
