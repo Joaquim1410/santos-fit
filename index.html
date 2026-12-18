@@ -1177,7 +1177,7 @@ async function connectUser(user){
   SAMPLE=FB.sample;SAMPLE_IMG=true;
 }
 const authMsg=e=>{const c=(e&&e.code)||'';return({'auth/invalid-credential':'E-mail ou mot de passe incorrect.','auth/wrong-password':'Mot de passe incorrect.','auth/user-not-found':'Aucun compte avec cet e-mail : crée-le.','auth/email-already-in-use':'Un compte existe déjà avec cet e-mail : connecte-toi.','auth/weak-password':'Mot de passe trop court : 6 caractères minimum.','auth/invalid-email':'E-mail invalide.','auth/missing-password':'Entre ton mot de passe.','auth/popup-blocked':'Fenêtre bloquée : utilise ton e-mail.','auth/popup-closed-by-user':'Connexion annulée.','auth/network-request-failed':'Pas de connexion internet.','auth/too-many-requests':'Trop d\'essais, réessaie dans quelques minutes.','auth/unauthorized-domain':'Ce site n\'est pas autorisé dans Firebase (Domaines autorisés).','auth/api-key-not-valid.-please-pass-a-valid-api-key.':'Configuration Firebase invalide (config.js).','auth/operation-not-allowed':'Ce mode de connexion n\'est pas activé dans Firebase.'})[c]||'Connexion impossible ('+(c||'erreur')+').'};
-const APPV=161; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
+const APPV=162; // doit toujours être égal au numéro dans sw.js (santosfit-vXX)
 const IAB=/Snapchat|Instagram|FBAN|FBAV|FB_IAB|FBIOS|TikTok|musical_ly|BytedanceWebview|Line\/|Twitter|LinkedInApp|Pinterest|; wv\)/i.test(navigator.userAgent||'');
 function showLogin(){$('#app').hidden=true;$('#who').hidden=true;$('#login').hidden=false;const n=$('#iabNote');if(n)n.hidden=!IAB}
 async function afterLogin(user){$('#lgErr').style.color='var(--mute)';$('#lgErr').textContent='Connexion…';await connectUser(user);$('#login').hidden=true;
@@ -2115,7 +2115,8 @@ function altHtml(){
   const cur=ui.altEx&&LB[ui.altEx]?ui.altEx:null;
   const opts=P.sessions.map(s=>`<optgroup label="${esc(s.code+' · '+s.name)}">${s.ex.filter(e=>e.lib).map(e=>`<option value="${e.lib}">${esc(exName(e))}</option>`).join('')}</optgroup>`).join('')+GROUPS.map(([g,n])=>`<optgroup label="Tous · ${n}">${LIB.filter(x=>x.g===g).map(x=>`<option value="${x.id}">${esc(x.n)}</option>`).join('')}</optgroup>`).join('');
   let res='';
-  const fr=cur&&ui.altFor&&P.sessions.some(s=>s.ex.some(e=>e.id===ui.altFor.id))?ui.altFor:null;
+  /* exercice de la séance du jour : « Remplacer aujourd'hui » le met à sa place (pas en bonus), sans toucher au programme */
+  const fr=cur?(ui.altFor&&P.sessions.some(s=>s.ex.some(e=>e.id===ui.altFor.id))?ui.altFor:(()=>{const D=dk(),s=sessById(todayS(D)),m=subOf(D)||{},e=s&&!s.circ&&s.ex.find(e=>e.lib===cur&&!m[e.id]);return e?{id:e.id,date:D}:null})()):null;ui.altAuto=fr;
   if(cur){const x=LB[cur],a=alts(cur),inS=P.sessions.some(s=>s.ex.some(e=>e.lib===cur));
     const card=(y,best)=>`<div class="item" style="align-items:flex-start"><div class="grow"><div class="t">${esc(y.n)}${best?' <span class="tag p" style="margin:0 0 0 4px">idéal</span>':''}</div><div class="s">${esc(y.eq)} · ${esc(y.m.join(', '))}</div><div class="s" style="margin-top:2px">${esc(y.t)}</div><div class="row" style="gap:8px;margin-top:8px;flex-wrap:wrap">${fr?`<button class="btn sm pri" data-a="subAlt" data-id="${y.id}">Remplacer ${fr.date===dk()?"aujourd'hui":'ce jour-là'}</button>`:`<button class="btn sm" data-a="doAlt" data-id="${y.id}">Faire</button>`}${inS?`<button class="btn sm" data-a="swapAlt" data-id="${y.id}">${fr?'Pour toujours':'Mettre dans ma séance'}</button>`:''}</div></div></div>`;
     res=`<div class="card"><h2>Même zone travaillée</h2><div class="list">${a.same.map(y=>card(y,1)).join('')||'<div class="empty">Pas d\'équivalent direct : prends une variante ci-dessous.</div>'}</div></div>
@@ -4413,7 +4414,7 @@ Donne d'abord un avis en 2 phrases, puis les changements concrets (exos à ajout
   sAll:()=>{ui.sOpen=ui.sOpen||{};const all=P.sessions.every(x=>ui.sOpen[x.id]);P.sessions.forEach(x=>ui.sOpen[x.id]=!all);render()},
   rwTog:()=>{ui.rw=!ui.rw;render()},
   busy:el=>{ui.altFor=el.dataset.e?{id:el.dataset.e,date:(sheetCtx&&sheetCtx.date)||LD()}:null;closeSheet();ui.tab='gym';ui.gseg='alt';ui.altEx=el.dataset.id;render();scrollTo(0,0)},
-  subAlt:el=>{const A=ui.altFor,to=el.dataset.id;let o=null;P.sessions.forEach(s=>s.ex.forEach(e=>{if(e.id===(A&&A.id))o=e}));if(!o||!LB[to])return;
+  subAlt:el=>{const A=ui.altFor||ui.altAuto,to=el.dataset.id;let o=null;P.sessions.forEach(s=>s.ex.forEach(e=>{if(e.id===(A&&A.id))o=e}));if(!o||!LB[to])return;
     const d=getDay(A.date);d.sub=d.sub||{};if(to===o.lib)delete d.sub[o.id];else d.sub[o.id]=to;if(!Object.keys(d.sub).length)delete d.sub;saveDay(d);
     ui.altFor=null;ui.lday=A.date;ui.tab='log';ui.lseg='today';toast(LB[to].n+' remplace '+exName(o)+(A.date===dk()?" aujourd'hui":''));render();scrollTo(0,0)},
   subUndo:el=>{const D=LD(),d=getDay(D);if(!d.sub||!d.sub[el.dataset.id])return;delete d.sub[el.dataset.id];if(!Object.keys(d.sub).length)delete d.sub;saveDay(d);const y=scrollY;render();scrollTo(0,y);toast('Exercice prévu remis')},
